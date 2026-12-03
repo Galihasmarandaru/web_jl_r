@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "sync-data": "python3 scripts/sync_data.py",
+    "sync-data": "node scripts/sync_knowledge.mjs",
     "db:query": "node scripts/db_query.mjs",
     "db:status": "node scripts/db_query.mjs --status",
-    "dev": "npm run sync-data && vite",
-    "build": "npm run sync-data && tsc -b && vite build",
+    "dev": "node scripts/sync_knowledge.mjs && vite",
+    "build": "node scripts/sync_knowledge.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },

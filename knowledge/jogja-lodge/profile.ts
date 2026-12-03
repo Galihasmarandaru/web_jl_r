@@ -1,0 +1,50 @@
+import logoUrl from "./logo.png";
+
+export const PROFILE = {
+  slug: "jogja-lodge" as const,
+  name: "Jogja Lodge Kost",
+  shortName: "JOGJA LODGE KOST",
+  badge: "Eksklusif Campur",
+  description:
+    "Laporan Performa Media Sosial & Corong Konversi Properti Kost Eksklusif Campur Yogyakarta",
+  initials: "JL",
+  logoUrl,
+  version: "v2.0",
+  defaultUsername: "jogjalodge",
+  emailDomain: "jogjalodge.local",
+  instagramHandle: "@jogjalodge",
+  tiktokHandle: "@jogjalodge",
+  instagramInsightsUrl:
+    "https://business.facebook.com/latest/insights/overview?business_id=2049241912089830&asset_id=108529568964197&time_range=%257B%2522end%2522%253A%25222026-10-31%2522%252C%2522start%2522%253A%25222026-10-01%2522%257D&audience_tab=potential_audience",
+  tiktokAnalyticsUrl: "https://www.tiktok.com/tiktokstudio/analytics",
+  scheduleDefaultYear: 2026,
+  scheduleDefaultMonth: 11, // Desember 2026
+  scheduleActiveLabel: "Desember 2026",
+  enabledFeatures: ["report", "schedule", "cs-scripts"] as const,
+  palette: [
+    { name: "Hitam", hex: "#18181b", role: "Kontras Utama" },
+    { name: "Pink", hex: "#e11d48", role: "Primary Brand" },
+  ],
+  theme: {
+    background: "240 10% 98%",
+    foreground: "240 10% 3.9%",
+    card: "0 0% 100%",
+    cardForeground: "240 10% 3.9%",
+    popover: "0 0% 100%",
+    popoverForeground: "240 10% 3.9%",
+    primary: "346.8 77.2% 49.8%",
+    primaryForeground: "0 0% 98%",
+    secondary: "240 5.9% 10%",
+    secondaryForeground: "0 0% 98%",
+    muted: "240 4.8% 95.5%",
+    mutedForeground: "240 3.8% 42%",
+    accent: "346 85% 96%",
+    accentForeground: "346.8 77.2% 42%",
+    border: "240 5.9% 89%",
+    input: "240 5.9% 89%",
+    ring: "346.8 77.2% 49.8%",
+    chartPrimary: "#e11d48",
+    chartSecondary: "#18181b",
+    chartTertiary: "#a1a1aa",
+  },
+};
