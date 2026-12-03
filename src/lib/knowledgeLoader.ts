@@ -36,7 +36,6 @@ export function resolveTenantSlugFromIdentifier(identifier: string): TenantSlug 
     clean === "jogjalodge" ||
     clean === "jogja-lodge" ||
     clean === "jogja_lodge" ||
-    clean === "admin" ||
     clean.includes("@jogjalodge")
   ) {
     return "jogja-lodge";

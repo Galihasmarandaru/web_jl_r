@@ -66,9 +66,15 @@ export interface AuthUser {
 const LOCAL_SESSION_KEY = "white_label_portal_session_v2";
 
 const TENANT_DEFAULT_EMAIL: Record<TenantSlug, string> = {
-  "jogja-lodge": "admin@jogjalodge.local",
+  "jogja-lodge": "jogjalodge@jogjalodge.local",
   "bella-rhema-agnesia": "admin@bellasocial.local",
   "bingkai-rasa": "admin@bingkairasa.local",
+};
+
+const TENANT_LOCAL_FALLBACK_PASSWORD: Record<TenantSlug, string> = {
+  "jogja-lodge": "admin123!",
+  "bella-rhema-agnesia": "admin123",
+  "bingkai-rasa": "admin123",
 };
 
 const TENANT_DEFAULT_USERNAME: Record<TenantSlug, string> = {
@@ -163,7 +169,7 @@ export async function loginWithCredentials(
     }
   }
 
-  if (password === "admin123") {
+  if (password === TENANT_LOCAL_FALLBACK_PASSWORD[resolvedSlug]) {
     const localUser: AuthUser = {
       id: `local-${resolvedSlug}-uid`,
       email,
