@@ -522,9 +522,6 @@ export function ContentIdeasManagerView({
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 text-foreground">
             Kelola Ide Konten
           </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Tambah ide baru, baca detail naskah &amp; hook, edit, atau hapus ide konten per bulan. Semua perubahan langsung tersinkron ke kalender Jadwal Posting.
-          </p>
         </div>
 
         <Button

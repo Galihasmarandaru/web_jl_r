@@ -578,19 +578,24 @@ export function CsScriptsView({
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card border border-border p-4 sm:p-5 rounded-2xl shadow-xs">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="brand" className="gap-1 font-bold">
+              <MessageSquareText className="h-3 w-3" /> Operasional &amp; Layanan
+            </Badge>
+            <span className="text-xs text-muted-foreground">
+              Total {allScripts.length} script tersimpan
+            </span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 text-foreground">
             Script Balasan CS
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Panduan template balasan cepat siap copy-paste untuk WhatsApp dan DM. Klik <span className="font-semibold text-foreground">Salin Teks</span> untuk menyalin atau <span className="font-semibold text-foreground">Edit</span> untuk menyesuaikan isi.
-          </p>
         </div>
         <Button
           type="button"
           onClick={openCreateModal}
-          className="w-full gap-2 sm:w-auto cursor-pointer font-semibold"
+          className="w-full md:w-auto gap-1.5 font-bold cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           Tambah Script

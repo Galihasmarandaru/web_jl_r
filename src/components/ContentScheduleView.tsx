@@ -662,9 +662,6 @@ export function ContentScheduleView({
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 text-foreground">
             Jadwal Posting
           </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Tarik &amp; lepas (drag and drop) kartu untuk menukar jadwal antar-tanggal seketika, tambah ide baru, atau klik tombol ganti untuk memilih ide di bulan aktif. Perubahan tersimpan otomatis.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
