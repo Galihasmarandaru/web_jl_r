@@ -12,6 +12,10 @@
     --primary-foreground: 0 0% 98%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
+    --button-primary: var(--primary);
+    --button-primary-foreground: var(--primary-foreground);
+    --button-secondary: var(--secondary);
+    --button-secondary-foreground: var(--secondary-foreground);
     --muted: 240 4.8% 95.9%;
     --muted-foreground: 240 3.8% 44%;
     --accent: 240 4.8% 95.9%;
@@ -37,6 +41,10 @@
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-button-primary: hsl(var(--button-primary));
+  --color-button-primary-foreground: hsl(var(--button-primary-foreground));
+  --color-button-secondary: hsl(var(--button-secondary));
+  --color-button-secondary-foreground: hsl(var(--button-secondary-foreground));
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
   --color-accent: hsl(var(--accent));

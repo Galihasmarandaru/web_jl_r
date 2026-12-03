@@ -104,6 +104,16 @@ export function applyThemeTokens(theme: TenantThemeTokens): void {
   root.style.setProperty("--primary-foreground", theme.primaryForeground);
   root.style.setProperty("--secondary", theme.secondary);
   root.style.setProperty("--secondary-foreground", theme.secondaryForeground);
+  root.style.setProperty("--button-primary", theme.buttonPrimary ?? theme.primary);
+  root.style.setProperty(
+    "--button-primary-foreground",
+    theme.buttonPrimaryForeground ?? theme.primaryForeground
+  );
+  root.style.setProperty("--button-secondary", theme.buttonSecondary ?? theme.secondary);
+  root.style.setProperty(
+    "--button-secondary-foreground",
+    theme.buttonSecondaryForeground ?? theme.secondaryForeground
+  );
   root.style.setProperty("--muted", theme.muted);
   root.style.setProperty("--muted-foreground", theme.mutedForeground);
   root.style.setProperty("--accent", theme.accent);
@@ -134,7 +144,8 @@ export function loadTenantSchedule(
   try {
     const raw = localStorage.getItem(getScheduleStorageKey(slug));
     if (!raw) return { ...defaultMap };
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw) as Record<string, number | null>;
+    return { ...defaultMap, ...parsed };
   } catch {
     return { ...defaultMap };
   }

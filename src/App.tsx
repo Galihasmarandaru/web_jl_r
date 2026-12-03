@@ -26,6 +26,7 @@ import {
   ExternalLink,
   FileText,
   Handshake,
+  Lightbulb,
   Loader2,
   LogOut,
   MessageSquareText,
@@ -36,6 +37,7 @@ import {
 import { SiInstagram, SiTiktok } from "react-icons/si";
 import { AssetsInventoryView } from "@/components/AssetsInventoryView";
 import { ClientBriefView } from "@/components/ClientBriefView";
+import { ContentIdeasManagerView } from "@/components/ContentIdeasManagerView";
 import { ContentScheduleView } from "@/components/ContentScheduleView";
 import { CsScriptsView } from "@/components/CsScriptsView";
 import { FieldPlaybookView } from "@/components/FieldPlaybookView";
@@ -103,40 +105,55 @@ const HEADER_VIEW_META: Record<
   Exclude<PortalFeatureKey, "report" | "schedule">,
   { group: string; title: string; badge?: string }
 > = {
+  "content-ideas": {
+    group: "Konten Social Media",
+    title: "Kelola Ide Konten",
+  },
   "cs-scripts": {
-    group: "Layanan Pelanggan",
+    group: "Operasional & Layanan",
     title: "Script Balasan CS",
   },
   "work-schedule": {
-    group: "Operasional Tim",
+    group: "Operasional & Layanan",
     title: "Jadwal Kerja",
     badge: "Aktivitas & PIC",
   },
   "client-brief": {
-    group: "Navigasi Halaman",
+    group: "Operasional & Layanan",
     title: "Brief Klien & Momen",
   },
   "pricing-calculator": {
-    group: "Navigasi Halaman",
+    group: "Operasional & Layanan",
     title: "Kalkulator HPP & Harga",
   },
   "partners-creators": {
-    group: "Navigasi Halaman",
+    group: "Operasional & Layanan",
     title: "Mitra & Kreator",
   },
   "field-playbook": {
-    group: "Navigasi Halaman",
+    group: "Operasional & Layanan",
     title: "Panduan Lapangan",
   },
   "assets-inventory": {
-    group: "Navigasi Halaman",
+    group: "Operasional & Layanan",
     title: "Aset & Sewa Alat",
   },
   "proposal-generator": {
-    group: "Navigasi Halaman",
+    group: "Operasional & Layanan",
     title: "Generate Proposal",
   },
 };
+
+const OPERATIONAL_FEATURES: PortalFeatureKey[] = [
+  "cs-scripts",
+  "work-schedule",
+  "client-brief",
+  "pricing-calculator",
+  "partners-creators",
+  "field-playbook",
+  "assets-inventory",
+  "proposal-generator",
+];
 
 export function App() {
   const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
@@ -181,7 +198,7 @@ export function App() {
     ])
       .then(([bundle, remoteFeatures]) => {
         if (!mounted) return;
-        const mergedFeatures: PortalFeatureKey[] =
+        const baseMerged: PortalFeatureKey[] =
           remoteFeatures && remoteFeatures.length > 0
             ? Array.from(
                 new Set<PortalFeatureKey>([
@@ -189,7 +206,12 @@ export function App() {
                   ...remoteFeatures,
                 ])
               )
-            : bundle.profile.enabledFeatures;
+            : [...bundle.profile.enabledFeatures];
+
+        const mergedFeatures: PortalFeatureKey[] =
+          baseMerged.includes("schedule") && !baseMerged.includes("content-ideas")
+            ? [...baseMerged, "content-ideas"]
+            : baseMerged;
 
         const resolvedBundle: TenantKnowledgeBundle = {
           ...bundle,
@@ -317,16 +339,16 @@ export function App() {
           </div>
         </SidebarHeader>
 
-        {/* SIDEBAR CONTENT: NAVIGATION MENU (DYNAMIC BASED ON ENABLED FEATURES) */}
+        {/* SIDEBAR CONTENT: GROUPED NAVIGATION MENU FOR ALL ACCOUNTS */}
         <SidebarContent className="p-3 space-y-4">
-          <SidebarGroup>
-            <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
-              Navigasi Halaman
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {/* MENU 1: LAPORAN ANALISIS */}
-                {tenant.enabledFeatures.includes("report") && (
+          {/* GROUP 1: ANALITIK */}
+          {tenant.enabledFeatures.includes("report") && (
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
+                Analitik
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       isActive={activeView === "report"}
@@ -344,203 +366,250 @@ export function App() {
                       </div>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                )}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
 
-                {/* MENU 2: JADWAL KONTEN SOCIAL MEDIA */}
-                {tenant.enabledFeatures.includes("schedule") && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={activeView === "schedule"}
-                      onClick={() => setActiveView("schedule")}
-                      className="h-11 px-3 font-semibold cursor-pointer"
-                    >
-                      <CalendarDays className="h-4 w-4 shrink-0 text-primary" />
-                      <div className="flex flex-col text-left min-w-0">
-                        <span className="text-xs sm:text-sm font-bold truncate">
-                          Jadwal Konten Social Media
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-normal truncate">
-                          Kalender Publikasi
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
+          {/* GROUP 2: KONTEN SOCIAL MEDIA */}
+          {(tenant.enabledFeatures.includes("schedule") ||
+            tenant.enabledFeatures.includes("content-ideas")) && (
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
+                Konten Social Media
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {/* MENU: JADWAL POSTING */}
+                  {tenant.enabledFeatures.includes("schedule") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "schedule"}
+                        onClick={() => setActiveView("schedule")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <CalendarDays className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Jadwal Posting
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            Kalender Publikasi
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
 
-                {/* MENU 2B: SCRIPT BALASAN CS */}
-                {tenant.enabledFeatures.includes("cs-scripts") && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={activeView === "cs-scripts"}
-                      onClick={() => setActiveView("cs-scripts")}
-                      className="h-11 px-3 font-semibold cursor-pointer"
-                    >
-                      <MessageSquareText className="h-4 w-4 shrink-0 text-primary" />
-                      <div className="flex flex-col text-left min-w-0">
-                        <span className="text-xs sm:text-sm font-bold truncate">
-                          Script Balasan CS
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-normal truncate">
-                          {csReplyConfig?.subtitle ?? "Template Copy-Paste & Edit"}
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
+                  {/* MENU: KELOLA IDE KONTEN */}
+                  {(tenant.enabledFeatures.includes("content-ideas") ||
+                    tenant.enabledFeatures.includes("schedule")) && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "content-ideas"}
+                        onClick={() => setActiveView("content-ideas")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <Lightbulb className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Kelola Ide Konten
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            Tambah, Detail, Edit &amp; Hapus
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
 
-                {/* MENU 3: JADWAL KERJA (KHUSUS AKUN YANG MENGAKTIFKAN WORK-SCHEDULE) */}
-                {tenant.enabledFeatures.includes("work-schedule") && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={activeView === "work-schedule"}
-                      onClick={() => setActiveView("work-schedule")}
-                      className="h-11 px-3 font-semibold cursor-pointer"
-                    >
-                      <Briefcase className="h-4 w-4 shrink-0 text-red-600" />
-                      <div className="flex flex-col text-left min-w-0">
-                        <span className="text-xs sm:text-sm font-bold truncate">
-                          Jadwal Kerja
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-normal truncate">
-                          Aktivitas &amp; PIC
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
+          {/* GROUP 3: OPERASIONAL & LAYANAN (ONLY SHOWN WHEN ACCOUNT HAS EXTRA FEATURES) */}
+          {OPERATIONAL_FEATURES.some((f) => tenant.enabledFeatures.includes(f)) && (
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
+                Operasional &amp; Layanan
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {/* MENU: SCRIPT BALASAN CS */}
+                  {tenant.enabledFeatures.includes("cs-scripts") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "cs-scripts"}
+                        onClick={() => setActiveView("cs-scripts")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <MessageSquareText className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Script Balasan CS
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            {csReplyConfig?.subtitle ?? "Template Copy-Paste & Edit"}
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
 
-                {/* MENU 4: BRIEF KLIEN & MOMEN */}
-                {tenant.enabledFeatures.includes("client-brief") && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={activeView === "client-brief"}
-                      onClick={() => setActiveView("client-brief")}
-                      className="h-11 px-3 font-semibold cursor-pointer"
-                    >
-                      <ClipboardList className="h-4 w-4 shrink-0 text-primary" />
-                      <div className="flex flex-col text-left min-w-0">
-                        <span className="text-xs sm:text-sm font-bold truncate">
-                          Brief Klien &amp; Momen
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-normal truncate">
-                          Rundown, Transfer &amp; Revisi
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
+                  {/* MENU: JADWAL KERJA */}
+                  {tenant.enabledFeatures.includes("work-schedule") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "work-schedule"}
+                        onClick={() => setActiveView("work-schedule")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <Briefcase className="h-4 w-4 shrink-0 text-red-600" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Jadwal Kerja
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            Aktivitas &amp; PIC
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
 
-                {/* MENU 5: KALKULATOR HPP & HARGA */}
-                {tenant.enabledFeatures.includes("pricing-calculator") && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={activeView === "pricing-calculator"}
-                      onClick={() => setActiveView("pricing-calculator")}
-                      className="h-11 px-3 font-semibold cursor-pointer"
-                    >
-                      <Calculator className="h-4 w-4 shrink-0 text-primary" />
-                      <div className="flex flex-col text-left min-w-0">
-                        <span className="text-xs sm:text-sm font-bold truncate">
-                          Kalkulator HPP &amp; Harga
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-normal truncate">
-                          Floor Price &amp; Margin Paket
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
+                  {/* MENU: BRIEF KLIEN & MOMEN */}
+                  {tenant.enabledFeatures.includes("client-brief") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "client-brief"}
+                        onClick={() => setActiveView("client-brief")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <ClipboardList className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Brief Klien &amp; Momen
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            Rundown, Transfer &amp; Revisi
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
 
-                {/* MENU 6: MITRA & KREATOR */}
-                {tenant.enabledFeatures.includes("partners-creators") && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={activeView === "partners-creators"}
-                      onClick={() => setActiveView("partners-creators")}
-                      className="h-11 px-3 font-semibold cursor-pointer"
-                    >
-                      <Handshake className="h-4 w-4 shrink-0 text-primary" />
-                      <div className="flex flex-col text-left min-w-0">
-                        <span className="text-xs sm:text-sm font-bold truncate">
-                          Mitra &amp; Kreator
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-normal truncate">
-                          {operationsData?.featureSubtitles?.["partners-creators"] ??
-                            "Daftar Mitra & Tim"}
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
+                  {/* MENU: KALKULATOR HPP & HARGA */}
+                  {tenant.enabledFeatures.includes("pricing-calculator") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "pricing-calculator"}
+                        onClick={() => setActiveView("pricing-calculator")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <Calculator className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Kalkulator HPP &amp; Harga
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            Floor Price &amp; Margin Paket
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
 
-                {/* MENU 7: PANDUAN LAPANGAN */}
-                {tenant.enabledFeatures.includes("field-playbook") && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={activeView === "field-playbook"}
-                      onClick={() => setActiveView("field-playbook")}
-                      className="h-11 px-3 font-semibold cursor-pointer"
-                    >
-                      <Compass className="h-4 w-4 shrink-0 text-primary" />
-                      <div className="flex flex-col text-left min-w-0">
-                        <span className="text-xs sm:text-sm font-bold truncate">
-                          Panduan Lapangan
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-normal truncate">
-                          {operationsData?.featureSubtitles?.["field-playbook"] ??
-                            "SOP & Referensi"}
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
+                  {/* MENU: MITRA & KREATOR */}
+                  {tenant.enabledFeatures.includes("partners-creators") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "partners-creators"}
+                        onClick={() => setActiveView("partners-creators")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <Handshake className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Mitra &amp; Kreator
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            {operationsData?.featureSubtitles?.["partners-creators"] ??
+                              "Daftar Mitra & Tim"}
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
 
-                {/* MENU 8: ASET & SEWA ALAT */}
-                {tenant.enabledFeatures.includes("assets-inventory") && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={activeView === "assets-inventory"}
-                      onClick={() => setActiveView("assets-inventory")}
-                      className="h-11 px-3 font-semibold cursor-pointer"
-                    >
-                      <Package className="h-4 w-4 shrink-0 text-primary" />
-                      <div className="flex flex-col text-left min-w-0">
-                        <span className="text-xs sm:text-sm font-bold truncate">
-                          Aset &amp; Sewa Alat
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-normal truncate">
-                          {operationsData?.featureSubtitles?.["assets-inventory"] ??
-                            "Dimiliki, Sewa & Toko"}
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
+                  {/* MENU: PANDUAN LAPANGAN */}
+                  {tenant.enabledFeatures.includes("field-playbook") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "field-playbook"}
+                        onClick={() => setActiveView("field-playbook")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <Compass className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Panduan Lapangan
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            {operationsData?.featureSubtitles?.["field-playbook"] ??
+                              "SOP & Referensi"}
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
 
-                {/* MENU 9: GENERATE PROPOSAL */}
-                {tenant.enabledFeatures.includes("proposal-generator") && (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={activeView === "proposal-generator"}
-                      onClick={() => setActiveView("proposal-generator")}
-                      className="h-11 px-3 font-semibold cursor-pointer"
-                    >
-                      <FileText className="h-4 w-4 shrink-0 text-primary" />
-                      <div className="flex flex-col text-left min-w-0">
-                        <span className="text-xs sm:text-sm font-bold truncate">
-                          Generate Proposal
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-normal truncate">
-                          {operationsData?.featureSubtitles?.["proposal-generator"] ??
-                            "Editor & Live Preview"}
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+                  {/* MENU: ASET & SEWA ALAT */}
+                  {tenant.enabledFeatures.includes("assets-inventory") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "assets-inventory"}
+                        onClick={() => setActiveView("assets-inventory")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <Package className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Aset &amp; Sewa Alat
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            {operationsData?.featureSubtitles?.["assets-inventory"] ??
+                              "Dimiliki, Sewa & Toko"}
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
+
+                  {/* MENU: GENERATE PROPOSAL */}
+                  {tenant.enabledFeatures.includes("proposal-generator") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "proposal-generator"}
+                        onClick={() => setActiveView("proposal-generator")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <FileText className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Generate Proposal
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            {operationsData?.featureSubtitles?.["proposal-generator"] ??
+                              "Editor & Live Preview"}
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
         </SidebarContent>
 
         {/* SIDEBAR FOOTER */}
@@ -585,10 +654,10 @@ export function App() {
               ) : activeView === "schedule" ? (
                 <>
                   <span className="text-muted-foreground hidden md:inline truncate">
-                    Perencanaan Konten
+                    Konten Social Media
                   </span>
                   <span className="text-muted-foreground hidden md:inline">/</span>
-                  <span className="font-bold text-foreground truncate">Jadwal Konten Social Media</span>
+                  <span className="font-bold text-foreground truncate">Jadwal Posting</span>
                   <Badge variant="brand" className="text-[10px] px-1.5 py-0 font-medium shrink-0 hidden sm:inline-flex">
                     {tenant.scheduleActiveLabel}
                   </Badge>
@@ -840,12 +909,13 @@ export function App() {
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className="h-8 sm:h-9 px-2 sm:px-2.5 gap-1.5 sm:gap-2 bg-card hover:bg-muted/60 border-border text-xs sm:text-sm font-medium cursor-pointer"
+                  aria-label={`Akun ${currentUser.username}`}
+                  className="h-8 w-8 p-0 sm:h-9 sm:w-auto sm:px-2.5 gap-1.5 sm:gap-2 bg-card hover:bg-muted/60 border-border text-xs sm:text-sm font-medium cursor-pointer shrink-0"
                 >
                   <div className="h-5 w-5 rounded-full bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
                     <User className="h-3 w-3" />
                   </div>
-                  <span className="font-bold text-foreground max-w-[80px] sm:max-w-none truncate">
+                  <span className="hidden sm:inline font-bold text-foreground truncate">
                     {currentUser.username}
                   </span>
                   <ChevronsUpDown className="h-3 w-3 text-muted-foreground opacity-60 shrink-0 hidden sm:inline" />
@@ -935,6 +1005,14 @@ export function App() {
                   <ProposalGeneratorView
                     tenant={tenant}
                     operationsConfig={operationsData}
+                  />
+                );
+              case "content-ideas":
+                return (
+                  <ContentIdeasManagerView
+                    tenant={tenant}
+                    contentIdeas={contentIdeas}
+                    defaultScheduleMap={defaultScheduleMap}
                   />
                 );
               case "cs-scripts":

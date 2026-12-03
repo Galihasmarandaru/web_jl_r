@@ -6,12 +6,10 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  ChevronsUpDown,
   Clock,
   Eye,
   GripVertical,
   Layers,
-  List,
   Pencil,
   Plus,
   Trash2,
@@ -29,16 +27,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTenantCollection } from "@/hooks/useTenantCollection";
+import {
+  formatMonthKey,
+  formatMonthLabel,
+  mergeTenantContentIdeas,
+  resolveIdeaTargetMonth,
+} from "@/lib/contentIdeasMerge";
 import { loadTenantSchedule, saveTenantSchedule } from "@/lib/knowledgeLoader";
 import {
   clearIdeaFromContentSchedulesInSupabase,
@@ -73,15 +68,6 @@ const MONTH_NAMES_ID = [
 ];
 
 const DAY_NAMES_SHORT = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-const DAY_NAMES_FULL = [
-  "Minggu",
-  "Senin",
-  "Selasa",
-  "Rabu",
-  "Kamis",
-  "Jumat",
-  "Sabtu",
-];
 
 export function ContentScheduleView({
   tenant,
@@ -95,7 +81,11 @@ export function ContentScheduleView({
 }) {
   const [currentYear, setCurrentYear] = React.useState(tenant.scheduleDefaultYear);
   const [currentMonth, setCurrentMonth] = React.useState(tenant.scheduleDefaultMonth);
-  const [viewMode, setViewMode] = React.useState<"calendar" | "table">("calendar");
+  const defaultMonthKey = formatMonthKey(
+    tenant.scheduleDefaultYear,
+    tenant.scheduleDefaultMonth
+  );
+  const activeMonthKey = formatMonthKey(currentYear, currentMonth);
 
   const [schedule, setSchedule] = React.useState<Record<string, number | null>>(() =>
     loadTenantSchedule(tenant.slug, defaultScheduleMap)
@@ -111,29 +101,10 @@ export function ContentScheduleView({
     fetchManualContentIdeasFromSupabase
   );
 
-  const allContentIdeas = React.useMemo<ContentIdea[]>(() => {
-    const convertedManual: ContentIdea[] = manualIdeas.map((m) => ({
-      id: m.ideaNumber,
-      title: m.title,
-      defaultDate: "",
-      defaultDayName: "",
-      time: m.time || "19:00 WIB",
-      platform: m.platform,
-      format:
-        m.format ||
-        (m.platform === "instagram" ? "IG Reels · Video 20 dtk" : "TikTok · Video 30 dtk"),
-      pilar: m.pilar || "Umum",
-      weekGroup: m.weekGroup || "Ide Manual",
-      hook: m.hook,
-      alur: m.alur,
-      cta: m.cta,
-      dasarReport: m.dasarReport,
-      catatan: m.catatan || undefined,
-      isManual: true,
-      remoteId: m.id,
-    }));
-    return [...contentIdeas, ...convertedManual];
-  }, [contentIdeas, manualIdeas]);
+  const allContentIdeas = React.useMemo<ContentIdea[]>(
+    () => mergeTenantContentIdeas(contentIdeas, manualIdeas, defaultMonthKey),
+    [contentIdeas, manualIdeas, defaultMonthKey]
+  );
 
   const [selectedIdeaDetail, setSelectedIdeaDetail] = React.useState<{
     idea: ContentIdea;
@@ -293,31 +264,38 @@ export function ContentScheduleView({
     upsertContentScheduleToSupabase(tenant.slug, dateStr, ideaId).catch(() => {});
   };
 
-  const handleOpenAddIdea = React.useCallback((dateStr = "") => {
-    setIdeaFormError(null);
-    setIdeaFormModal(createInitialIdeaFormState(dateStr));
-  }, []);
+  const handleOpenAddIdea = React.useCallback(
+    (dateStr = "") => {
+      setIdeaFormError(null);
+      setIdeaFormModal(createInitialIdeaFormState(dateStr, activeMonthKey));
+    },
+    [activeMonthKey]
+  );
 
-  const handleOpenEditIdea = React.useCallback((idea: ContentIdea) => {
-    if (!idea.isManual || !idea.remoteId) return;
-    setIdeaFormError(null);
-    setIdeaFormModal({
-      mode: "edit",
-      remoteId: idea.remoteId,
-      ideaNumber: idea.id,
-      title: idea.title,
-      platform: idea.platform,
-      format: idea.format,
-      pilar: idea.pilar,
-      time: idea.time,
-      hook: idea.hook,
-      alur: idea.alur,
-      cta: idea.cta,
-      dasarReport: idea.dasarReport,
-      catatan: idea.catatan ?? "",
-      scheduleDate: "",
-    });
-  }, []);
+  const handleOpenEditIdea = React.useCallback(
+    (idea: ContentIdea) => {
+      setIdeaFormError(null);
+      setIdeaFormModal({
+        mode: "edit",
+        remoteId: idea.remoteId,
+        ideaNumber: idea.id,
+        baseIdeaId: idea.isManual ? null : idea.id,
+        targetMonth: resolveIdeaTargetMonth(idea) || activeMonthKey,
+        title: idea.title,
+        platform: idea.platform,
+        format: idea.format,
+        pilar: idea.pilar,
+        time: idea.time,
+        hook: idea.hook,
+        alur: idea.alur,
+        cta: idea.cta,
+        dasarReport: idea.dasarReport,
+        catatan: idea.catatan ?? "",
+        scheduleDate: "",
+      });
+    },
+    [activeMonthKey]
+  );
 
   const handleSaveIdeaForm = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -332,6 +310,7 @@ export function ContentScheduleView({
     const pilar = ideaFormModal.pilar.trim() || "Umum";
     const time = ideaFormModal.time.trim() || "19:00 WIB";
     const catatan = ideaFormModal.catatan.trim();
+    const targetMonth = ideaFormModal.targetMonth.trim() || activeMonthKey;
 
     if (!title || !hook || !alur || !cta) {
       setIdeaFormError(
@@ -348,17 +327,21 @@ export function ContentScheduleView({
       if (ideaFormModal.mode === "add") {
         const nextLocalNumber =
           Math.max(1000, ...allContentIdeas.map((item) => item.id)) + 1;
+        const weekGroupLabel = `${formatMonthLabel(targetMonth, true)} · Ide Manual`;
 
         let createdItem: ManualContentIdeaItem | null = null;
         if (isSupabaseConfigured()) {
           createdItem = await upsertManualContentIdeaToSupabase({
             tenantSlug: tenant.slug,
+            baseIdeaId: null,
+            targetMonth,
+            isDeleted: false,
             title,
             platform: ideaFormModal.platform,
             format,
             pilar,
             time,
-            weekGroup: "Ide Manual",
+            weekGroup: weekGroupLabel,
             hook,
             alur,
             cta,
@@ -371,12 +354,15 @@ export function ContentScheduleView({
           id: `local-idea-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           tenantSlug: tenant.slug,
           ideaNumber: nextLocalNumber,
+          baseIdeaId: null,
+          targetMonth,
+          isDeleted: false,
           title,
           platform: ideaFormModal.platform,
           format,
           pilar,
           time,
-          weekGroup: "Ide Manual",
+          weekGroup: weekGroupLabel,
           hook,
           alur,
           cta,
@@ -400,9 +386,14 @@ export function ContentScheduleView({
           );
         }
         setIdeaFormModal(null);
-      } else if (ideaFormModal.mode === "edit" && ideaFormModal.remoteId) {
-        const targetRemoteId = ideaFormModal.remoteId;
+      } else if (ideaFormModal.mode === "edit") {
+        const isBaseOverride =
+          ideaFormModal.baseIdeaId !== null && ideaFormModal.baseIdeaId !== undefined;
         const targetIdeaNumber = ideaFormModal.ideaNumber ?? 1001;
+        const targetRemoteId =
+          ideaFormModal.remoteId ?? `local-edit-${targetIdeaNumber}-${Date.now()}`;
+        const existingIdea = allContentIdeas.find((i) => i.id === targetIdeaNumber);
+        const weekGroupLabel = existingIdea?.weekGroup || "Ide Manual";
 
         let updatedRemote: ManualContentIdeaItem | null = null;
         if (isSupabaseConfigured()) {
@@ -410,12 +401,15 @@ export function ContentScheduleView({
             id: targetRemoteId.startsWith("local-") ? undefined : targetRemoteId,
             tenantSlug: tenant.slug,
             ideaNumber: targetIdeaNumber,
+            baseIdeaId: isBaseOverride ? ideaFormModal.baseIdeaId ?? null : null,
+            targetMonth,
+            isDeleted: false,
             title,
             platform: ideaFormModal.platform,
             format,
             pilar,
             time,
-            weekGroup: "Ide Manual",
+            weekGroup: weekGroupLabel,
             hook,
             alur,
             cta,
@@ -433,28 +427,38 @@ export function ContentScheduleView({
           );
         }
 
-        updateManualIdeas((prev) =>
-          prev.map((m) =>
-            m.id === targetRemoteId
-              ? {
-                  ...m,
-                  id: nextRemoteId,
-                  ideaNumber: nextIdeaNumber,
-                  title,
-                  platform: ideaFormModal.platform,
-                  format,
-                  pilar,
-                  time,
-                  hook,
-                  alur,
-                  cta,
-                  dasarReport,
-                  catatan,
-                  updatedAt: new Date().toISOString(),
-                }
-              : m
-          )
-        );
+        const nextRecord: ManualContentIdeaItem = {
+          id: nextRemoteId,
+          tenantSlug: tenant.slug,
+          ideaNumber: nextIdeaNumber,
+          baseIdeaId: isBaseOverride ? ideaFormModal.baseIdeaId ?? null : null,
+          targetMonth,
+          isDeleted: false,
+          title,
+          platform: ideaFormModal.platform,
+          format,
+          pilar,
+          time,
+          weekGroup: weekGroupLabel,
+          hook,
+          alur,
+          cta,
+          dasarReport,
+          catatan,
+          updatedAt: new Date().toISOString(),
+        };
+
+        updateManualIdeas((prev) => {
+          if (isBaseOverride) {
+            const exists = prev.some((m) => m.baseIdeaId === nextRecord.baseIdeaId);
+            return exists
+              ? prev.map((m) =>
+                  m.baseIdeaId === nextRecord.baseIdeaId ? nextRecord : m
+                )
+              : [...prev, nextRecord];
+          }
+          return prev.map((m) => (m.id === targetRemoteId ? nextRecord : m));
+        });
 
         setSelectedIdeaDetail((prev) => {
           if (!prev || prev.idea.id !== targetIdeaNumber) return prev;
@@ -464,6 +468,8 @@ export function ContentScheduleView({
               ...prev.idea,
               id: nextIdeaNumber,
               remoteId: nextRemoteId,
+              targetMonth,
+              isEditedDefault: isBaseOverride,
               title,
               platform: ideaFormModal.platform,
               format:
@@ -490,39 +496,96 @@ export function ContentScheduleView({
   };
 
   const handleDeleteManualIdea = async () => {
-    if (!ideaFormModal?.remoteId) return;
+    if (!ideaFormModal || ideaFormModal.ideaNumber === undefined) return;
+    const isBaseOverride =
+      ideaFormModal.baseIdeaId !== null && ideaFormModal.baseIdeaId !== undefined;
     const targetRemoteId = ideaFormModal.remoteId;
     const targetIdeaNumber = ideaFormModal.ideaNumber;
 
     setIsSavingIdea(true);
     setIdeasSyncError(null);
     try {
-      updateManualIdeas((prev) => prev.filter((m) => m.id !== targetRemoteId));
-
-      if (targetIdeaNumber !== undefined) {
-        updateSchedule((prev) => {
-          const next = { ...prev };
-          for (const [d, assignedId] of Object.entries(next)) {
-            if (assignedId === targetIdeaNumber) {
-              next[d] = null;
-            }
+      updateSchedule((prev) => {
+        const next = { ...prev };
+        for (const [d, assignedId] of Object.entries(next)) {
+          if (assignedId === targetIdeaNumber) {
+            next[d] = null;
           }
-          return next;
-        });
+        }
+        return next;
+      });
 
-        setSelectedIdeaDetail((prev) =>
-          prev?.idea.id === targetIdeaNumber ? null : prev
-        );
-
-        await clearIdeaFromContentSchedulesInSupabase(tenant.slug, targetIdeaNumber);
-      }
-
-      const ok = await deleteManualContentIdeaFromSupabase(
-        tenant.slug,
-        targetRemoteId
+      setSelectedIdeaDetail((prev) =>
+        prev?.idea.id === targetIdeaNumber ? null : prev
       );
-      if (!ok) {
-        setIdeasSyncError("Gagal menghapus ide dari server.");
+
+      await clearIdeaFromContentSchedulesInSupabase(tenant.slug, targetIdeaNumber);
+
+      if (isBaseOverride) {
+        const existingOverride = manualIdeas.find(
+          (m) => m.baseIdeaId === targetIdeaNumber
+        );
+        const tombstone: ManualContentIdeaItem = {
+          id: existingOverride?.id ?? `local-del-${targetIdeaNumber}-${Date.now()}`,
+          tenantSlug: tenant.slug,
+          ideaNumber: targetIdeaNumber,
+          baseIdeaId: targetIdeaNumber,
+          targetMonth: ideaFormModal.targetMonth || activeMonthKey,
+          isDeleted: true,
+          title: ideaFormModal.title.trim() || "Dihapus",
+          platform: ideaFormModal.platform,
+          format: ideaFormModal.format,
+          pilar: ideaFormModal.pilar || "Umum",
+          time: ideaFormModal.time || "19:00 WIB",
+          weekGroup: "Dihapus",
+          hook: ideaFormModal.hook.trim() || "-",
+          alur: ideaFormModal.alur.trim() || "-",
+          cta: ideaFormModal.cta.trim() || "-",
+          dasarReport: ideaFormModal.dasarReport,
+          catatan: ideaFormModal.catatan,
+        };
+        updateManualIdeas((prev) => {
+          const exists = prev.some((m) => m.baseIdeaId === targetIdeaNumber);
+          return exists
+            ? prev.map((m) => (m.baseIdeaId === targetIdeaNumber ? tombstone : m))
+            : [...prev, tombstone];
+        });
+        const saved = await upsertManualContentIdeaToSupabase({
+          id:
+            existingOverride && !existingOverride.id.startsWith("local-")
+              ? existingOverride.id
+              : undefined,
+          ideaNumber: targetIdeaNumber,
+          tenantSlug: tenant.slug,
+          baseIdeaId: targetIdeaNumber,
+          targetMonth: tombstone.targetMonth,
+          isDeleted: true,
+          title: tombstone.title,
+          platform: tombstone.platform,
+          format: tombstone.format,
+          pilar: tombstone.pilar,
+          time: tombstone.time,
+          weekGroup: tombstone.weekGroup,
+          hook: tombstone.hook,
+          alur: tombstone.alur,
+          cta: tombstone.cta,
+          dasarReport: tombstone.dasarReport,
+          catatan: tombstone.catatan,
+        });
+        if (!saved) {
+          setIdeasSyncError("Ide dihapus lokal, gagal sinkron ke server.");
+        }
+      } else if (targetRemoteId) {
+        updateManualIdeas((prev) => prev.filter((m) => m.id !== targetRemoteId));
+        if (!targetRemoteId.startsWith("local-")) {
+          const ok = await deleteManualContentIdeaFromSupabase(
+            tenant.slug,
+            targetRemoteId
+          );
+          if (!ok) {
+            setIdeasSyncError("Gagal menghapus ide dari server.");
+          }
+        }
       }
       setIdeaFormModal(null);
     } finally {
@@ -590,17 +653,17 @@ export function ContentScheduleView({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="brand" className="gap-1 font-bold">
-              <CalendarIcon className="h-3 w-3" /> Jadwal Konten Social Media
+              <CalendarIcon className="h-3 w-3" /> Konten Social Media
             </Badge>
             <span className="text-xs text-muted-foreground">
               Berdasarkan Rencana 30 Hari
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 text-foreground">
-            Kalender Publikasi Media Sosial
+            Jadwal Posting
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Tarik &amp; lepas (drag and drop) kartu untuk menukar jadwal antar-tanggal seketika, tambah ide baru secara manual, atau klik tombol ganti untuk memilih ide lain. Perubahan tersimpan otomatis.
+            Tarik &amp; lepas (drag and drop) kartu untuk menukar jadwal antar-tanggal seketika, tambah ide baru, atau klik tombol ganti untuk memilih ide di bulan aktif. Perubahan tersimpan otomatis.
           </p>
         </div>
 
@@ -613,27 +676,6 @@ export function ContentScheduleView({
           >
             <Plus className="h-3.5 w-3.5" /> Tambah Ide
           </Button>
-
-          {/* VIEW MODE TOGGLE (SHADCN TABS) */}
-          <Tabs
-            value={viewMode}
-            onValueChange={(val) => setViewMode(val as "calendar" | "table")}
-          >
-            <TabsList className="h-8 p-0.5 bg-muted/60">
-              <TabsTrigger
-                value="calendar"
-                className="h-7 px-3 text-xs gap-1.5 font-bold cursor-pointer"
-              >
-                <CalendarIcon className="h-3.5 w-3.5" /> Kalender
-              </TabsTrigger>
-              <TabsTrigger
-                value="table"
-                className="h-7 px-3 text-xs gap-1.5 font-bold cursor-pointer"
-              >
-                <List className="h-3.5 w-3.5" /> Tabel Daftar
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
         </div>
       </div>
 
@@ -711,24 +753,16 @@ export function ContentScheduleView({
       </div>
 
       {/* VIEW: CALENDAR GRID */}
-      {viewMode === "calendar" ? (
-        <Card className="overflow-hidden border border-border">
-          {/* MOBILE SWIPE AFFORDANCE HINT */}
-          <div className="md:hidden flex items-center justify-between text-[11px] text-muted-foreground bg-muted/40 px-3 py-2 border-b border-border">
-            <span className="flex items-center gap-1.5 font-medium">
-              ↔ <span>Geser kalender ke samping</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setViewMode("table")}
-              className="text-primary font-bold hover:underline cursor-pointer"
-            >
-              Lihat Mode Tabel →
-            </button>
-          </div>
+      <Card className="overflow-hidden border border-border">
+        {/* MOBILE & TABLET SWIPE AFFORDANCE HINT */}
+        <div className="xl:hidden flex items-center justify-between text-[11px] text-muted-foreground bg-muted/40 px-3 py-2 border-b border-border">
+          <span className="flex items-center gap-1.5 font-medium">
+            ↔ <span>Geser kalender ke samping</span>
+          </span>
+        </div>
 
           <CardContent className="p-0 overflow-x-auto">
-            <div className="min-w-[720px] lg:min-w-0">
+            <div className="min-w-[980px] xl:min-w-0">
               {/* DAY HEADERS */}
               <div className="grid grid-cols-7 border-b border-border bg-muted/60 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground py-2.5">
               {DAY_NAMES_SHORT.map((day, idx) => (
@@ -800,7 +834,7 @@ export function ContentScheduleView({
                       setDragOverDate(null);
                     }}
                     className={cn(
-                      "min-h-40 bg-card p-2 flex flex-col justify-between transition-all duration-150 relative group",
+                      "min-h-40 min-w-0 overflow-hidden bg-card p-2 flex flex-col justify-between transition-all duration-150 relative group",
                       idea && "bg-muted/5",
                       isDragTarget && (
                         idea
@@ -811,11 +845,11 @@ export function ContentScheduleView({
                     )}
                   >
                     {/* DATE HEADER + DAY LABEL */}
-                    <div className="flex items-center justify-between mb-1.5">
-                      <div className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-between gap-1 mb-1.5 min-w-0">
+                      <div className="flex items-center gap-1 shrink-0">
                         <span
                           className={cn(
-                            "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold",
+                            "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                             idea
                               ? "bg-red-600 text-white"
                               : isWeekend
@@ -825,14 +859,14 @@ export function ContentScheduleView({
                         >
                           {dayNum}
                         </span>
-                        <span className="text-[10px] text-muted-foreground font-medium hidden sm:inline">
+                        <span className="text-[10px] text-muted-foreground font-medium hidden xl:inline">
                           {DAY_NAMES_SHORT[dayOfWeek]}
                         </span>
                       </div>
 
                       {/* QUICK HEADER ACTIONS */}
                       {idea ? (
-                        <div className="flex items-center gap-0.5">
+                        <div className="flex items-center gap-0.5 shrink-0">
                           {/* QUICK CHANGE BUTTON WITH POPOVER */}
                           <IdeaSelector
                             contentIdeas={allContentIdeas}
@@ -846,10 +880,10 @@ export function ContentScheduleView({
                             trigger={
                               <button
                                 type="button"
-                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-border/80 bg-card text-[10px] font-bold text-foreground hover:bg-muted hover:border-foreground/30 transition-colors cursor-pointer shadow-2xs"
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-border/80 bg-card text-[10px] font-bold text-foreground hover:bg-muted hover:border-foreground/30 transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
                                 title="Ganti ide konten ini langsung lewat popover"
                               >
-                                <ArrowLeftRight className="h-2.5 w-2.5 text-primary" />
+                                <ArrowLeftRight className="h-2.5 w-2.5 text-primary shrink-0" />
                                 <span>Ganti</span>
                               </button>
                             }
@@ -862,7 +896,7 @@ export function ContentScheduleView({
                               e.stopPropagation();
                               handleSetContent(dateStr, "none");
                             }}
-                            className="p-1 rounded-md text-muted-foreground/60 hover:text-red-600 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            className="p-1 rounded-md text-muted-foreground/60 hover:text-red-600 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
                             title="Hapus / kosongkan jadwal pada tanggal ini"
                           >
                             <Trash2 className="h-3 w-3" />
@@ -905,7 +939,7 @@ export function ContentScheduleView({
                           setDragOverDate(null);
                         }}
                         className={cn(
-                          "rounded-xl border p-2 text-left transition-all duration-200 flex-1 flex flex-col justify-between gap-1.5 select-none",
+                          "rounded-xl border p-2 text-left transition-all duration-200 flex-1 min-w-0 flex flex-col justify-between gap-1.5 select-none overflow-hidden",
                           isDraggingCurrent ? (
                             "border-2 border-dashed border-primary/50 bg-primary/5 opacity-60 shadow-none"
                           ) : (
@@ -928,7 +962,7 @@ export function ContentScheduleView({
                         ) : (
                           <>
                             <div className="space-y-1">
-                              {/* PLATFORM & PILAR + GRIP INDICATOR */}
+                              {/* PLATFORM & GRIP INDICATOR */}
                               <div className="flex items-center justify-between gap-1">
                                 <span className="flex items-center gap-1 text-[11px] font-bold">
                                   <GripVertical className="h-3 w-3 text-muted-foreground/60 shrink-0 opacity-40 group-hover:opacity-100 transition-opacity cursor-grab" />
@@ -939,18 +973,12 @@ export function ContentScheduleView({
                                   )}
                                   <span className="text-muted-foreground">#{idea.id}</span>
                                 </span>
-                                <Badge
-                                  variant="outline"
-                                  className="text-[9px] px-1.5 py-0 font-medium bg-card/90 shrink-0"
-                                >
-                                  {idea.pilar}
-                                </Badge>
                               </div>
 
                               {/* TITLE - CLICKABLE TO VIEW DETAIL */}
                               <div
                                 onClick={() => setSelectedIdeaDetail({ idea, dateStr })}
-                                className="text-xs font-bold text-foreground line-clamp-2 leading-snug cursor-pointer hover:text-primary transition-colors"
+                                className="text-xs font-bold text-foreground line-clamp-2 leading-snug break-words cursor-pointer hover:text-primary transition-colors"
                                 title="Klik untuk membaca naskah & hook lengkap"
                               >
                                 {idea.title}
@@ -958,16 +986,18 @@ export function ContentScheduleView({
                             </div>
 
                             {/* CARD FOOTER: TIME & DETAIL LINK */}
-                            <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-1.5 border-t border-border/50">
-                              <span className="flex items-center gap-1">
-                                <Clock className="h-2.5 w-2.5" /> {idea.time}
+                            <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1 text-[10px] text-muted-foreground pt-1.5 border-t border-border/50 min-w-0">
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                                <Clock className="h-2.5 w-2.5 shrink-0" />
+                                <span>{idea.time}</span>
                               </span>
                               <button
                                 type="button"
                                 onClick={() => setSelectedIdeaDetail({ idea, dateStr })}
-                                className="text-primary font-bold hover:underline flex items-center gap-0.5 cursor-pointer"
+                                className="text-primary font-bold hover:underline inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 cursor-pointer ml-auto"
                               >
-                                <Eye className="h-2.5 w-2.5" /> Detail
+                                <Eye className="h-2.5 w-2.5 shrink-0" />
+                                <span>Detail</span>
                               </button>
                             </div>
                           </>
@@ -1037,207 +1067,6 @@ export function ContentScheduleView({
             </div>
           </CardContent>
         </Card>
-      ) : (
-        /* VIEW: TABLE LIST */
-        <Card className="border border-border">
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/50">
-                  <TableHead className="w-44 font-bold">Tanggal &amp; Urutan</TableHead>
-                  <TableHead className="w-32 font-bold">Platform</TableHead>
-                  <TableHead className="w-64 font-bold">Konten (Select Popover)</TableHead>
-                  <TableHead className="font-bold">Hook &amp; Alur Ringkas</TableHead>
-                  <TableHead className="w-36 text-right font-bold">Aksi</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {Array.from({ length: daysInMonth }).map((_, i) => {
-                  const dayNum = i + 1;
-                  const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(
-                    2,
-                    "0"
-                  )}-${String(dayNum).padStart(2, "0")}`;
-                  const ideaId = schedule[dateStr];
-                  const idea = ideaId
-                    ? allContentIdeas.find((item) => item.id === ideaId)
-                    : null;
-                  const dayOfWeek = (startOffset + i) % 7;
-                  const dayName = DAY_NAMES_FULL[new Date(currentYear, currentMonth, dayNum).getDay()];
-
-                  return (
-                    <TableRow
-                      key={dateStr}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        e.dataTransfer.dropEffect = "move";
-                        if (draggedDate && draggedDate !== dateStr && dragOverDate !== dateStr) {
-                          setDragOverDate(dateStr);
-                        }
-                      }}
-                      onDragLeave={(e) => {
-                        if (e.currentTarget.contains(e.relatedTarget as Node)) return;
-                        if (dragOverDate === dateStr) {
-                          setDragOverDate(null);
-                        }
-                      }}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        const sourceDate = e.dataTransfer.getData("text/plain") || draggedDate;
-                        if (sourceDate && sourceDate !== dateStr) {
-                          handleSwapOrMove(sourceDate, dateStr);
-                        }
-                        setDraggedDate(null);
-                        setDragOverDate(null);
-                      }}
-                      className={cn(
-                        "transition-colors duration-150",
-                        idea ? "bg-muted/10" : "hover:bg-muted/20",
-                        dayOfWeek >= 5 && "border-l-2 border-l-red-600",
-                        dragOverDate === dateStr && draggedDate !== dateStr && (
-                          idea
-                            ? "bg-amber-500/20 ring-2 ring-amber-500 ring-inset"
-                            : "bg-primary/15 ring-2 ring-primary ring-inset"
-                        ),
-                        draggedDate === dateStr && "opacity-40 bg-muted/40"
-                      )}
-                    >
-                      <TableCell className="font-medium">
-                        <div className="flex items-center gap-2">
-                          {idea ? (
-                            <div
-                              draggable={true}
-                              onDragStart={(e) => {
-                                setDraggedDate(dateStr);
-                                e.dataTransfer.setData("text/plain", dateStr);
-                                e.dataTransfer.effectAllowed = "move";
-                              }}
-                              onDragEnd={() => {
-                                setDraggedDate(null);
-                                setDragOverDate(null);
-                              }}
-                              className="cursor-grab active:cursor-grabbing p-1 text-muted-foreground/60 hover:text-foreground hover:bg-muted rounded transition-colors"
-                              title="Tarik untuk menukar jadwal tanggal ini dengan tanggal lain"
-                            >
-                              <GripVertical className="h-4 w-4" />
-                            </div>
-                          ) : (
-                            <div className="w-6" />
-                          )}
-                          <div>
-                            <div className="font-bold text-foreground">
-                              {dayName}, {dayNum} {MONTH_NAMES_ID[currentMonth]}
-                            </div>
-                            <div className="text-[11px] text-muted-foreground">{dateStr}</div>
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      <TableCell>
-                        {idea ? (
-                          <div className="flex items-center gap-1.5">
-                            {idea.platform === "instagram" ? (
-                              <SiInstagram className="h-4 w-4 text-red-600" />
-                            ) : (
-                              <SiTiktok className="h-4 w-4 text-zinc-900" />
-                            )}
-                            <span className="text-xs font-semibold">
-                              {idea.platform === "instagram" ? "Instagram" : "TikTok"}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-muted-foreground/60 italic">
-                            Kosong
-                          </span>
-                        )}
-                      </TableCell>
-
-                      <TableCell>
-                        <div className="w-72">
-                          <IdeaSelector
-                            contentIdeas={allContentIdeas}
-                            currentIdeaId={ideaId ?? null}
-                            onSelectIdea={(id) => handleSetContent(dateStr, id)}
-                            onAddNewIdea={() => handleOpenAddIdea(dateStr)}
-                            onEditIdea={handleOpenEditIdea}
-                            scheduleMap={schedule}
-                            currentYear={currentYear}
-                            currentMonth={currentMonth}
-                            trigger={
-                              <button
-                                type="button"
-                                className="flex h-8 w-full items-center justify-between gap-2 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium shadow-2xs hover:bg-muted/70 hover:border-foreground/30 transition-colors cursor-pointer text-left"
-                              >
-                                {idea ? (
-                                  <span className="flex items-center gap-1.5 truncate min-w-0">
-                                    {idea.platform === "instagram" ? (
-                                      <SiInstagram className="h-3.5 w-3.5 text-red-600 shrink-0" />
-                                    ) : (
-                                      <SiTiktok className="h-3.5 w-3.5 text-zinc-900 shrink-0" />
-                                    )}
-                                    <span className="font-bold shrink-0">#{idea.id}</span>
-                                    <span className="truncate">{idea.title}</span>
-                                  </span>
-                                ) : (
-                                  <span className="text-muted-foreground/60 italic">
-                                    + Pilih ide konten...
-                                  </span>
-                                )}
-                                <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0 opacity-70 ml-auto" />
-                              </button>
-                            }
-                          />
-                        </div>
-                      </TableCell>
-
-                      <TableCell>
-                        {idea ? (
-                          <div className="space-y-0.5 text-xs max-w-lg">
-                            <div className="font-semibold text-foreground">
-                              {idea.hook}
-                            </div>
-                            <div className="text-muted-foreground text-[11px] line-clamp-1">
-                              {idea.alur}
-                            </div>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-muted-foreground/60">
-                            Belum ada materi tayang.
-                          </span>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="text-right">
-                        {idea && (
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setSelectedIdeaDetail({ idea, dateStr })}
-                              className="h-7 px-2 text-xs text-primary font-bold cursor-pointer"
-                            >
-                              <Eye className="h-3.5 w-3.5" /> Detail
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleSetContent(dateStr, "none")}
-                              className="h-7 w-7 text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
-                              title="Hapus jadwal"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
 
       {/* DETAIL MODAL / DRAWER */}
       {selectedIdeaDetail && (
@@ -1374,16 +1203,14 @@ export function ContentScheduleView({
               </Button>
 
               <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
-                {selectedIdeaDetail.idea.isManual && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleOpenEditIdea(selectedIdeaDetail.idea)}
-                    className="text-xs gap-1.5 cursor-pointer font-bold flex-1 sm:flex-none justify-center"
-                  >
-                    <Pencil className="h-3.5 w-3.5 text-primary" /> Edit Ide
-                  </Button>
-                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleOpenEditIdea(selectedIdeaDetail.idea)}
+                  className="text-xs gap-1.5 cursor-pointer font-bold flex-1 sm:flex-none justify-center"
+                >
+                  <Pencil className="h-3.5 w-3.5 text-primary" /> Edit Ide
+                </Button>
 
                 {/* GANTI BUTTON INSIDE MODAL */}
                 <IdeaSelector
@@ -1532,21 +1359,30 @@ function IdeaSelector({
     return map;
   }, [scheduleMap, currentMonthStr]);
 
-  const scheduledCount = React.useMemo(() => {
-    return contentIdeas.filter((i) => (scheduledDaysMap[i.id]?.length ?? 0) > 0).length;
-  }, [contentIdeas, scheduledDaysMap]);
+  // Filter ide khusus bulan yang sedang dibuka
+  const monthIdeas = React.useMemo(() => {
+    if (!currentMonthStr) return contentIdeas;
+    return contentIdeas.filter((idea) => {
+      const targetMonth = resolveIdeaTargetMonth(idea);
+      return targetMonth === currentMonthStr || idea.id === currentIdeaId;
+    });
+  }, [contentIdeas, currentMonthStr, currentIdeaId]);
 
-  const unscheduledCount = contentIdeas.length - scheduledCount;
+  const scheduledCount = React.useMemo(() => {
+    return monthIdeas.filter((i) => (scheduledDaysMap[i.id]?.length ?? 0) > 0).length;
+  }, [monthIdeas, scheduledDaysMap]);
+
+  const unscheduledCount = monthIdeas.length - scheduledCount;
 
   const filteredIdeas = React.useMemo(() => {
     if (filterMode === "unscheduled") {
-      return contentIdeas.filter((i) => (scheduledDaysMap[i.id]?.length ?? 0) === 0);
+      return monthIdeas.filter((i) => (scheduledDaysMap[i.id]?.length ?? 0) === 0);
     }
     if (filterMode === "scheduled") {
-      return contentIdeas.filter((i) => (scheduledDaysMap[i.id]?.length ?? 0) > 0);
+      return monthIdeas.filter((i) => (scheduledDaysMap[i.id]?.length ?? 0) > 0);
     }
-    return contentIdeas;
-  }, [contentIdeas, filterMode, scheduledDaysMap]);
+    return monthIdeas;
+  }, [monthIdeas, filterMode, scheduledDaysMap]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -1559,7 +1395,9 @@ function IdeaSelector({
                 Pilih Ide untuk Tanggal Ini
               </div>
               <div className="text-[11px] text-muted-foreground">
-                Pilihan ide konten &amp; ide manual
+                {currentMonth !== undefined && currentYear !== undefined
+                  ? `Ide konten ${MONTH_NAMES_ID[currentMonth]} ${currentYear} (${monthIdeas.length} ide)`
+                  : "Pilihan ide konten & ide manual"}
               </div>
             </div>
             {onAddNewIdea && (
@@ -1589,7 +1427,7 @@ function IdeaSelector({
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              Semua ({contentIdeas.length})
+              Semua ({monthIdeas.length})
             </button>
             <button
               type="button"
@@ -1735,7 +1573,7 @@ function IdeaSelector({
                     )}
                   </button>
 
-                  {idea.isManual && onEditIdea && (
+                  {onEditIdea && (
                     <button
                       type="button"
                       onClick={(e) => {
@@ -1744,7 +1582,7 @@ function IdeaSelector({
                         onEditIdea(idea);
                       }}
                       className="p-1.5 mt-1.5 mr-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
-                      title="Edit atau hapus ide manual ini"
+                      title="Edit atau hapus ide ini"
                     >
                       <Pencil className="h-3 w-3" />
                     </button>

@@ -3,6 +3,7 @@ export type TenantSlug = "jogja-lodge" | "bella-rhema-agnesia" | "bingkai-rasa";
 export type PortalFeatureKey =
   | "report"
   | "schedule"
+  | "content-ideas"
   | "cs-scripts"
   | "work-schedule"
   | "client-brief"
@@ -414,6 +415,7 @@ export type ContentIdea = {
   title: string;
   defaultDate: string; // YYYY-MM-DD
   defaultDayName: string;
+  targetMonth?: string; // YYYY-MM
   time: string;
   platform: "instagram" | "tiktok";
   format: string;
@@ -425,6 +427,8 @@ export type ContentIdea = {
   dasarReport: string;
   catatan?: string;
   isManual?: boolean;
+  isEditedDefault?: boolean;
+  baseIdeaId?: number | null;
   remoteId?: string;
 };
 
@@ -432,6 +436,9 @@ export interface ManualContentIdeaItem {
   id: string;
   tenantSlug: TenantSlug;
   ideaNumber: number;
+  baseIdeaId?: number | null;
+  targetMonth?: string; // YYYY-MM
+  isDeleted?: boolean;
   title: string;
   platform: "instagram" | "tiktok";
   format: string;
@@ -464,6 +471,10 @@ export interface TenantThemeTokens {
   primaryForeground: string;
   secondary: string;
   secondaryForeground: string;
+  buttonPrimary?: string;
+  buttonPrimaryForeground?: string;
+  buttonSecondary?: string;
+  buttonSecondaryForeground?: string;
   muted: string;
   mutedForeground: string;
   accent: string;

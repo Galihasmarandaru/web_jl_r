@@ -19,6 +19,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -597,13 +598,12 @@ export function ClientBriefView({
 
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold">Tanggal Acara</Label>
-                <Input
-                  type="date"
-                  required
+                <DatePicker
                   value={modalBrief.eventDate}
-                  onChange={(e) =>
-                    setModalBrief((p) => (p ? { ...p, eventDate: e.target.value } : null))
+                  onChange={(nextDate) =>
+                    setModalBrief((p) => (p ? { ...p, eventDate: nextDate } : null))
                   }
+                  placeholder="Pilih tanggal acara..."
                 />
               </div>
               <div className="space-y-1.5">

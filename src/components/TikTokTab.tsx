@@ -557,7 +557,7 @@ export function TikTokTab({
           }}
         >
           <Tabs defaultValue="posts" className="w-full">
-            <TabsList className="mb-3">
+            <TabsList className="mb-3 flex-wrap h-auto">
               <TabsTrigger value="posts" className="text-xs">
                 Video ({d.competitorsAndInterests.posts.length} video)
               </TabsTrigger>
@@ -607,12 +607,12 @@ export function TikTokTab({
                     <div
                       key={c.name}
                       className={cn(
-                        "rounded-lg border p-3.5 space-y-1",
+                        "rounded-lg border p-3 sm:p-3.5 space-y-1 min-w-0 overflow-hidden",
                         c.highlight ? "border-zinc-400" : "border-border"
                       )}
                     >
-                      <div className="font-bold text-sm text-foreground">{c.name}</div>
-                      <div className="text-xs text-muted-foreground">{c.category}</div>
+                      <div className="font-bold text-sm text-foreground break-words">{c.name}</div>
+                      <div className="text-xs text-muted-foreground break-words">{c.category}</div>
                       <div>
                         <CellUnit val={numOnly} unit="pengikut" bold />
                       </div>

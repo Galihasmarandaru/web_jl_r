@@ -17,6 +17,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -800,17 +801,15 @@ export function WorkScheduleView({
               <Label htmlFor="work-date" className="text-xs font-bold text-foreground">
                 Tanggal Kerja
               </Label>
-              <Input
+              <DatePicker
                 id="work-date"
-                type="date"
                 value={formModal.dateStr}
-                onChange={(e) =>
+                onChange={(nextDate) =>
                   setFormModal((prev) =>
-                    prev ? { ...prev, dateStr: e.target.value } : null
+                    prev ? { ...prev, dateStr: nextDate } : null
                   )
                 }
-                required
-                className="text-sm"
+                placeholder="Pilih tanggal kerja..."
               />
             </div>
 

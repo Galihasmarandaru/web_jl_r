@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ResponsiveModal } from "@/components/ui/ResponsiveModal";
 import {
   Select,
@@ -99,7 +98,7 @@ export function CsScriptsView({
   const [selectedCategory, setSelectedCategory] = React.useState<string>("Semua");
   const [search, setSearch] = React.useState("");
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
-  const [deleteConfirmId, setDeleteConfirmId] = React.useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = React.useState<CsReplyScriptItem | null>(null);
 
   // Modal Tambah / Edit
   const [modalOpen, setModalOpen] = React.useState(false);
@@ -120,7 +119,7 @@ export function CsScriptsView({
     setSearch("");
     setModalOpen(false);
     setEditingItem(null);
-    setDeleteConfirmId(null);
+    setDeleteTarget(null);
     setFormError(null);
     setCategorySelect(defaultCategories[0] ?? "Info Dasar");
     setCustomCategory("");
@@ -413,7 +412,7 @@ export function CsScriptsView({
   };
 
   const handleDeleteScript = async (item: CsReplyScriptItem) => {
-    setDeleteConfirmId(null);
+    setDeleteTarget(null);
     setSyncError(null);
 
     if (item.templateKey) {
@@ -474,7 +473,6 @@ export function CsScriptsView({
 
   const renderScriptCard = (item: CsReplyScriptItem) => {
     const isCopied = copiedId === item.id;
-    const isDeleteOpen = deleteConfirmId === item.id;
 
     return (
       <Card
@@ -508,66 +506,18 @@ export function CsScriptsView({
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center">
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer"
-                onClick={() => openEditModal(item)}
-                aria-label={`Edit script ${item.title}`}
-                title="Edit teks balasan"
+                className="h-8 w-8 text-muted-foreground hover:text-red-600 cursor-pointer"
+                onClick={() => setDeleteTarget(item)}
+                aria-label={`Hapus script ${item.title}`}
+                title="Hapus script"
               >
-                <Pencil className="h-3.5 w-3.5" />
+                <Trash2 className="h-3.5 w-3.5" />
               </Button>
-
-              <Popover
-                open={isDeleteOpen}
-                onOpenChange={(open) =>
-                  setDeleteConfirmId(open ? item.id : null)
-                }
-              >
-                <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-red-600 cursor-pointer"
-                    aria-label={`Hapus script ${item.title}`}
-                    title="Hapus script"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent align="end" className="w-64 p-3">
-                  <div className="text-xs font-bold text-foreground mb-1">
-                    Hapus script ini?
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mb-3 leading-relaxed">
-                    Script <span className="font-semibold text-foreground">{item.title}</span> akan dihapus dari daftar balasan.
-                  </p>
-                  <div className="flex items-center justify-end gap-2">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 text-xs cursor-pointer"
-                      onClick={() => setDeleteConfirmId(null)}
-                    >
-                      Batal
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      className="h-7 text-xs font-bold cursor-pointer"
-                      onClick={() => void handleDeleteScript(item)}
-                    >
-                      Hapus
-                    </Button>
-                  </div>
-                </PopoverContent>
-              </Popover>
             </div>
           </div>
 
@@ -582,11 +532,11 @@ export function CsScriptsView({
           </div>
         </CardContent>
 
-        <CardFooter className="pt-2 pb-4 flex items-center justify-between gap-2 border-t border-border/50">
-          <span className="text-[11px] text-muted-foreground">
+        <CardFooter className="pt-2 pb-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/50">
+          <span className="text-[11px] text-muted-foreground whitespace-nowrap">
             {item.body.length} karakter
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto">
             <Button
               type="button"
               variant="outline"
@@ -841,6 +791,49 @@ export function CsScriptsView({
             </div>
           </div>
         </form>
+      </ResponsiveModal>
+
+      {/* DIALOG KONFIRMASI HAPUS SCRIPT */}
+      <ResponsiveModal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Hapus Script Balasan CS?"
+        subtitle={deleteTarget ? `Kategori: ${deleteTarget.category}` : undefined}
+        maxWidthClass="max-w-md"
+      >
+        {deleteTarget && (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Apakah Anda yakin ingin menghapus script{" "}
+              <span className="font-bold text-foreground">“{deleteTarget.title}”</span>{" "}
+              dari daftar balasan CS?
+            </p>
+            <div className="rounded-lg border border-border/70 bg-muted/35 p-3 text-xs text-muted-foreground line-clamp-3 whitespace-pre-line">
+              {deleteTarget.body}
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="cursor-pointer"
+                onClick={() => setDeleteTarget(null)}
+              >
+                Batal
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                className="font-bold gap-1.5 cursor-pointer"
+                onClick={() => void handleDeleteScript(deleteTarget)}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Ya, Hapus Script
+              </Button>
+            </div>
+          </div>
+        )}
       </ResponsiveModal>
     </div>
   );

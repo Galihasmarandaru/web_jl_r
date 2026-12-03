@@ -117,17 +117,17 @@ export function MetricVal({
       ? "text-rose-600/85"
       : "text-muted-foreground";
   return (
-    <span className="inline-flex items-baseline gap-1.5 flex-wrap">
+    <span className="inline-flex items-baseline gap-x-1 gap-y-0.5 flex-wrap leading-tight max-w-full">
       <span
         className={cn(
-          size === "lg" ? "text-xl sm:text-2xl" : "text-base sm:text-lg",
+          size === "lg" ? "text-lg sm:text-2xl" : "text-sm sm:text-lg",
           "font-extrabold tabular-nums tracking-tight",
           numColor
         )}
       >
         {num}
       </span>
-      {unit && <span className={cn("text-xs font-semibold", unitColor)}>{unit}</span>}
+      {unit && <span className={cn("text-[11px] sm:text-xs font-semibold", unitColor)}>{unit}</span>}
     </span>
   );
 }
@@ -341,10 +341,10 @@ export function FunnelSummary({
       </div>
 
       <Card>
-        <CardContent className="p-4 space-y-4">
+        <CardContent className="p-3 sm:p-4 space-y-3.5 sm:space-y-4">
           <div
             className={cn(
-              "grid grid-cols-2 gap-2.5",
+              "grid grid-cols-2 gap-2 sm:gap-2.5",
               stages.length === 5 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4"
             )}
           >
@@ -354,21 +354,26 @@ export function FunnelSummary({
                 type="button"
                 onClick={() => scrollToId(st.targetId)}
                 className={cn(
-                  "relative rounded-lg border bg-card p-3.5 text-left transition-colors cursor-pointer hover:bg-muted/50",
+                  "relative rounded-lg border bg-card p-2.5 sm:p-3.5 text-left transition-colors cursor-pointer hover:bg-muted/50 min-w-0 overflow-hidden flex flex-col justify-between",
+                  stages.length === 5 && idx === 4 && "col-span-2 sm:col-span-1",
                   st.problem ? "border-amber-300" : "border-border"
                 )}
               >
-                <div className="flex items-center justify-between gap-1 mb-1">
-                  <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {idx + 1}. {st.label}
-                    {st.problem && <AlertTriangle className="h-3 w-3 text-amber-500" />}
+                <div className="flex flex-wrap items-start justify-between gap-1 mb-1 min-w-0">
+                  <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-muted-foreground leading-tight min-w-0 break-words">
+                    <span className="break-words">{idx + 1}. {st.label}</span>
+                    {st.problem && <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0" />}
                   </span>
-                  <MoMBadge curr={st.curr} prev={st.prev} />
+                  <div className="shrink-0">
+                    <MoMBadge curr={st.curr} prev={st.prev} />
+                  </div>
                 </div>
-                <div className="mt-0.5">
+                <div className="mt-0.5 min-w-0">
                   <MetricVal num={st.value} unit={st.unit} tone={st.tone} />
                 </div>
-                <div className="text-xs text-muted-foreground mt-1">{st.sub}</div>
+                <div className="text-[11px] sm:text-xs text-muted-foreground mt-1 leading-snug break-words">
+                  {st.sub}
+                </div>
                 {idx < stages.length - 1 && (
                   <ArrowRight className="hidden lg:block absolute -right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/40 z-10" />
                 )}
@@ -376,7 +381,7 @@ export function FunnelSummary({
             ))}
           </div>
 
-          <p className="text-sm text-muted-foreground leading-relaxed border-t border-border pt-3 [&_strong]:font-bold [&_strong]:text-foreground">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border pt-3 [&_strong]:font-bold [&_strong]:text-foreground break-words">
             {summary}
           </p>
         </CardContent>
@@ -439,11 +444,11 @@ export function InsightRow({ insight }: { insight: ConciseInsight }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 border-t border-border divide-y md:divide-y-0 md:divide-x divide-border">
       {cols.map((c) => (
-        <div key={c.label} className="px-5 py-3.5 space-y-1">
+        <div key={c.label} className="px-3.5 py-3 sm:px-5 sm:py-3.5 space-y-1 min-w-0">
           <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             {c.label}
           </div>
-          <p className="text-sm text-muted-foreground leading-relaxed [&_strong]:font-bold [&_strong]:text-foreground">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed [&_strong]:font-bold [&_strong]:text-foreground break-words">
             {c.text}
           </p>
         </div>
@@ -503,15 +508,15 @@ export function ReportModule({
   const [range, setRange] = React.useState<RangeKey>("all");
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-border">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold tabular-nums text-muted-foreground">{num}</span>
-          <h3 className="text-base font-bold text-foreground">{title}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-3 sm:px-5 sm:py-3.5 border-b border-border min-w-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+          <span className="text-xs sm:text-sm font-bold tabular-nums text-muted-foreground shrink-0">{num}</span>
+          <h3 className="text-sm sm:text-base font-bold text-foreground leading-snug break-words">{title}</h3>
           {badge}
         </div>
         {withRange && <RangeFilterPills value={range} onChange={setRange} />}
       </div>
-      <div className="p-5">{typeof children === "function" ? children(range) : children}</div>
+      <div className="p-3.5 sm:p-5 min-w-0 overflow-hidden">{typeof children === "function" ? children(range) : children}</div>
       <InsightRow insight={insight} />
     </Card>
   );
@@ -534,15 +539,15 @@ export function StatTile({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-border p-4">
-      <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-        <span>{label}</span>
+    <div className="rounded-lg border border-border p-3 sm:p-4 min-w-0 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs font-semibold text-muted-foreground">
+        <span className="break-words">{label}</span>
         {icon}
       </div>
-      <div className="mt-1">
+      <div className="mt-1 min-w-0">
         <MetricVal num={value} unit={unit} tone={tone} />
       </div>
-      {sub && <div className="text-xs text-muted-foreground mt-1">{sub}</div>}
+      {sub && <div className="text-[11px] sm:text-xs text-muted-foreground mt-1 leading-snug break-words">{sub}</div>}
     </div>
   );
 }
@@ -599,14 +604,14 @@ export function InteractiveActionPlan({
 
   return (
     <Card>
-      <CardContent className="p-5 space-y-4">
-        <div className="flex items-center gap-3">
-          <Progress value={pct} className="h-2" />
+      <CardContent className="p-3.5 sm:p-5 space-y-4">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3">
+          <Progress value={pct} className="h-2 flex-1 min-w-[140px]" />
           <span className="text-xs font-bold tabular-nums text-muted-foreground shrink-0">
             {doneCount}/{tasks.length} tugas selesai ({pct}%)
           </span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
           {tasks.map((t) => {
             const checked = !!doneMap[t.id];
             return (
@@ -615,7 +620,7 @@ export function InteractiveActionPlan({
                 type="button"
                 onClick={() => toggleTask(t.id)}
                 className={cn(
-                  "rounded-lg border p-4 text-left transition-colors cursor-pointer flex flex-col justify-between gap-3",
+                  "rounded-lg border p-3.5 sm:p-4 text-left transition-colors cursor-pointer flex flex-col justify-between gap-3 min-w-0 overflow-hidden",
                   checked ? "border-border bg-muted/40" : "border-border bg-card hover:bg-muted/30"
                 )}
               >

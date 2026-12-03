@@ -412,6 +412,12 @@ function mapManualContentIdeaRow(
     id: String(row.id),
     tenantSlug: row.tenant_slug as TenantSlug,
     ideaNumber: Number(row.idea_number ?? 1001),
+    baseIdeaId:
+      row.base_idea_id !== null && row.base_idea_id !== undefined
+        ? Number(row.base_idea_id)
+        : null,
+    targetMonth: row.target_month ? String(row.target_month) : "",
+    isDeleted: Boolean(row.is_deleted ?? false),
     title: String(row.title ?? ""),
     platform: row.platform === "tiktok" ? "tiktok" : "instagram",
     format: String(row.format ?? ""),
@@ -449,6 +455,9 @@ export async function upsertManualContentIdeaToSupabase(
   if (!isSupabaseConfigured()) return null;
   const basePayload = {
     tenant_slug: idea.tenantSlug,
+    base_idea_id: idea.baseIdeaId ?? null,
+    target_month: (idea.targetMonth ?? "").trim(),
+    is_deleted: Boolean(idea.isDeleted ?? false),
     title: idea.title.trim(),
     platform: idea.platform,
     format: idea.format.trim(),
@@ -467,16 +476,24 @@ export async function upsertManualContentIdeaToSupabase(
     ...(idea.ideaNumber !== undefined ? { idea_number: idea.ideaNumber } : {}),
   };
 
-  const query =
-    idea.id && isUuid(idea.id)
-      ? supabase
-          .from("content_ideas")
-          .update(basePayload)
-          .eq("id", idea.id)
-          .eq("tenant_slug", idea.tenantSlug)
-          .select("*")
-          .single()
-      : supabase.from("content_ideas").insert(insertPayload).select("*").single();
+  let query;
+  if (idea.id && isUuid(idea.id)) {
+    query = supabase
+      .from("content_ideas")
+      .update(basePayload)
+      .eq("id", idea.id)
+      .eq("tenant_slug", idea.tenantSlug)
+      .select("*")
+      .single();
+  } else if (basePayload.base_idea_id !== null) {
+    query = supabase
+      .from("content_ideas")
+      .upsert(insertPayload, { onConflict: "tenant_slug,base_idea_id" })
+      .select("*")
+      .single();
+  } else {
+    query = supabase.from("content_ideas").insert(insertPayload).select("*").single();
+  }
 
   const { data, error } = await query;
   if (error || !data) return null;

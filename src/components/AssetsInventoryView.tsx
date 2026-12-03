@@ -15,6 +15,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -1750,21 +1751,21 @@ export function AssetsInventoryView({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="rent-start">Tanggal Mulai Sewa *</Label>
-              <Input
+              <DatePicker
                 id="rent-start"
-                type="date"
                 value={rentedForm.rentalStartDate}
-                onChange={(e) => handleRentalDateChange("rentalStartDate", e.target.value)}
+                onChange={(nextDate) => handleRentalDateChange("rentalStartDate", nextDate)}
+                placeholder="Pilih tanggal mulai..."
               />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="rent-end">Tanggal Kembali *</Label>
-              <Input
+              <DatePicker
                 id="rent-end"
-                type="date"
                 min={rentedForm.rentalStartDate || undefined}
                 value={rentedForm.rentalEndDate}
-                onChange={(e) => handleRentalDateChange("rentalEndDate", e.target.value)}
+                onChange={(nextDate) => handleRentalDateChange("rentalEndDate", nextDate)}
+                placeholder="Pilih tanggal kembali..."
               />
             </div>
           </div>

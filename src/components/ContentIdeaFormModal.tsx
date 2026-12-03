@@ -1,7 +1,8 @@
 import * as React from "react";
-import { Calendar as CalendarIcon, Loader2, Save, Trash2, X } from "lucide-react";
+import { Calendar as CalendarIcon, Loader2, RotateCcw, Save, Trash2 } from "lucide-react";
 import { SiInstagram, SiTiktok } from "react-icons/si";
 import { Button } from "@/components/ui/button";
+import { DatePicker, MonthPicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ResponsiveModal } from "@/components/ui/ResponsiveModal";
@@ -11,6 +12,8 @@ export interface ContentIdeaFormState {
   mode: "add" | "edit";
   remoteId?: string;
   ideaNumber?: number;
+  baseIdeaId?: number | null;
+  targetMonth: string; // YYYY-MM
   title: string;
   platform: "instagram" | "tiktok";
   format: string;
@@ -44,10 +47,17 @@ const DEFAULT_TIME_BY_PLATFORM: Record<"instagram" | "tiktok", string> = {
 };
 
 export function createInitialIdeaFormState(
-  scheduleDate = ""
+  scheduleDate = "",
+  defaultTargetMonth = ""
 ): ContentIdeaFormState {
+  const inferredMonth =
+    scheduleDate && /^\d{4}-\d{2}-\d{2}$/.test(scheduleDate)
+      ? scheduleDate.slice(0, 7)
+      : defaultTargetMonth;
   return {
     mode: "add",
+    baseIdeaId: null,
+    targetMonth: inferredMonth,
     title: "",
     platform: "instagram",
     format: DEFAULT_FORMAT_BY_PLATFORM.instagram,
@@ -68,6 +78,8 @@ export function ContentIdeaFormModal({
   onClose,
   onSubmit,
   onDelete,
+  onRestoreDefault,
+  canRestoreDefault,
   formError,
   isSaving,
 }: {
@@ -76,6 +88,8 @@ export function ContentIdeaFormModal({
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
   onDelete?: () => void;
+  onRestoreDefault?: () => void;
+  canRestoreDefault?: boolean;
   formError: string | null;
   isSaving: boolean;
 }) {
@@ -327,6 +341,23 @@ export function ContentIdeaFormModal({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div className="space-y-1.5">
+              <Label htmlFor="idea-target-month" className="text-xs font-bold flex items-center gap-1.5">
+                <CalendarIcon className="h-3.5 w-3.5 text-primary" />
+                Bulan Target <span className="text-red-600">*</span>
+              </Label>
+              <MonthPicker
+                id="idea-target-month"
+                value={formState.targetMonth}
+                onChange={(nextMonth) =>
+                  onChange((prev) =>
+                    prev ? { ...prev, targetMonth: nextMonth } : null
+                  )
+                }
+                placeholder="Pilih bulan target..."
+              />
+            </div>
+
             {!isEdit && (
               <div className="space-y-1.5">
                 <Label htmlFor="idea-schedule-date" className="text-xs font-bold flex items-center gap-1.5">
@@ -334,38 +365,27 @@ export function ContentIdeaFormModal({
                   Langsung Jadwalkan ke Tanggal{" "}
                   <span className="text-muted-foreground font-normal">(Opsional)</span>
                 </Label>
-                <div className="flex items-center gap-1.5">
-                  <Input
-                    id="idea-schedule-date"
-                    type="date"
-                    value={formState.scheduleDate}
-                    onChange={(e) =>
-                      onChange((prev) =>
-                        prev ? { ...prev, scheduleDate: e.target.value } : null
-                      )
-                    }
-                  />
-                  {formState.scheduleDate && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() =>
-                        onChange((prev) =>
-                          prev ? { ...prev, scheduleDate: "" } : null
-                        )
-                      }
-                      title="Kosongkan tanggal (simpan ke daftar ide saja)"
-                      className="h-9 w-9 shrink-0 cursor-pointer"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
+                <DatePicker
+                  id="idea-schedule-date"
+                  value={formState.scheduleDate}
+                  defaultMonth={formState.targetMonth}
+                  clearable
+                  placeholder="Pilih tanggal tayang (opsional)..."
+                  onChange={(nextDate) =>
+                    onChange((prev) => {
+                      if (!prev) return null;
+                      const nextMonth =
+                        nextDate && /^\d{4}-\d{2}-\d{2}$/.test(nextDate)
+                          ? nextDate.slice(0, 7)
+                          : prev.targetMonth;
+                      return { ...prev, scheduleDate: nextDate, targetMonth: nextMonth };
+                    })
+                  }
+                />
               </div>
             )}
 
-            <div className={cn("space-y-1.5", isEdit && "sm:col-span-2")}>
+            <div className={cn("space-y-1.5", !isEdit && "sm:col-span-2")}>
               <Label htmlFor="idea-catatan" className="text-xs font-bold">
                 Catatan Khusus{" "}
                 <span className="text-muted-foreground font-normal">(Opsional)</span>
@@ -384,7 +404,7 @@ export function ContentIdeaFormModal({
 
         {/* FOOTER ACTIONS */}
         <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-border">
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
             {isEdit && onDelete && (
               confirmDelete ? (
                 <div className="flex items-center gap-2">
@@ -424,6 +444,18 @@ export function ContentIdeaFormModal({
                   <Trash2 className="h-3.5 w-3.5" /> Hapus Ide
                 </Button>
               )
+            )}
+            {isEdit && canRestoreDefault && onRestoreDefault && !confirmDelete && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={isSaving}
+                onClick={onRestoreDefault}
+                className="text-xs gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Pulihkan Bawaan
+              </Button>
             )}
           </div>
 

@@ -18,6 +18,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -771,25 +772,26 @@ export function ProposalGeneratorView({
               <div className="grid grid-cols-1 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="prop-date">Tanggal Proposal</Label>
-                  <Input
+                  <DatePicker
                     id="prop-date"
-                    type="date"
                     value={draft.proposalDate}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, proposalDate: e.target.value }))
+                    onChange={(nextDate) =>
+                      setDraft((prev) => ({ ...prev, proposalDate: nextDate }))
                     }
+                    placeholder="Pilih tanggal proposal..."
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="prop-valid">Berlaku Hingga (Opsional)</Label>
-                  <Input
+                  <DatePicker
                     id="prop-valid"
-                    type="date"
                     min={draft.proposalDate || undefined}
                     value={draft.validUntil}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, validUntil: e.target.value }))
+                    clearable
+                    onChange={(nextDate) =>
+                      setDraft((prev) => ({ ...prev, validUntil: nextDate }))
                     }
+                    placeholder="Pilih batas berlaku..."
                   />
                 </div>
               </div>
