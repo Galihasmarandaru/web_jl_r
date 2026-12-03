@@ -1,0 +1,1024 @@
+import * as React from "react";
+import {
+  ArcElement,
+  BarController,
+  BarElement,
+  CategoryScale,
+  Chart as ChartJS,
+  Filler,
+  Legend,
+  LinearScale,
+  LineController,
+  LineElement,
+  PointElement,
+  Tooltip,
+} from "chart.js";
+import {
+  BarChart3,
+  Briefcase,
+  Calculator,
+  Calendar,
+  CalendarDays,
+  Check,
+  ChevronsUpDown,
+  ClipboardList,
+  Compass,
+  ExternalLink,
+  FileText,
+  Handshake,
+  Loader2,
+  LogOut,
+  MessageSquareText,
+  Package,
+  Printer,
+  User,
+} from "lucide-react";
+import { SiInstagram, SiTiktok } from "react-icons/si";
+import { AssetsInventoryView } from "@/components/AssetsInventoryView";
+import { ClientBriefView } from "@/components/ClientBriefView";
+import { ContentScheduleView } from "@/components/ContentScheduleView";
+import { CsScriptsView } from "@/components/CsScriptsView";
+import { FieldPlaybookView } from "@/components/FieldPlaybookView";
+import { InstagramTab } from "@/components/InstagramTab";
+import { LoginPage } from "@/components/LoginPage";
+import { PartnersCreatorsView } from "@/components/PartnersCreatorsView";
+import { PricingCalculatorView } from "@/components/PricingCalculatorView";
+import { ProposalGeneratorView } from "@/components/ProposalGeneratorView";
+import { TikTokTab } from "@/components/TikTokTab";
+import { WorkScheduleView } from "@/components/WorkScheduleView";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Sidebar,
+  SidebarCloseButton,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import {
+  applyThemeTokens,
+  loadTenantKnowledge,
+  resetWhiteLabelTheme,
+} from "@/lib/knowledgeLoader";
+import {
+  type AuthUser,
+  fetchEnabledFeaturesFromSupabase,
+  getActiveSession,
+  logoutUser,
+} from "@/lib/supabase";
+import { cn } from "@/lib/utils";
+import type {
+  PeriodKey,
+  PortalFeatureKey,
+  TenantKnowledgeBundle,
+} from "@/types/knowledge";
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarController,
+  LineController,
+  BarElement,
+  PointElement,
+  LineElement,
+  ArcElement,
+  Filler,
+  Tooltip,
+  Legend
+);
+
+type PlatformKey = "instagram" | "tiktok";
+
+const HEADER_VIEW_META: Record<
+  Exclude<PortalFeatureKey, "report" | "schedule">,
+  { group: string; title: string; badge?: string }
+> = {
+  "cs-scripts": {
+    group: "Layanan Pelanggan",
+    title: "Script Balasan CS",
+  },
+  "work-schedule": {
+    group: "Operasional Tim",
+    title: "Jadwal Kerja",
+    badge: "Aktivitas & PIC",
+  },
+  "client-brief": {
+    group: "Navigasi Halaman",
+    title: "Brief Klien & Momen",
+  },
+  "pricing-calculator": {
+    group: "Navigasi Halaman",
+    title: "Kalkulator HPP & Harga",
+  },
+  "partners-creators": {
+    group: "Navigasi Halaman",
+    title: "Mitra & Kreator",
+  },
+  "field-playbook": {
+    group: "Navigasi Halaman",
+    title: "Panduan Lapangan",
+  },
+  "assets-inventory": {
+    group: "Navigasi Halaman",
+    title: "Aset & Sewa Alat",
+  },
+  "proposal-generator": {
+    group: "Navigasi Halaman",
+    title: "Generate Proposal",
+  },
+};
+
+export function App() {
+  const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
+  const [isSessionLoading, setIsSessionLoading] = React.useState<boolean>(true);
+  const [knowledge, setKnowledge] = React.useState<TenantKnowledgeBundle | null>(null);
+  const [isKnowledgeLoading, setIsKnowledgeLoading] = React.useState<boolean>(false);
+
+  const [periodKey, setPeriodKey] = React.useState<PeriodKey>("");
+  const [platform, setPlatform] = React.useState<PlatformKey>("instagram");
+  const [activeView, setActiveView] = React.useState<PortalFeatureKey>("report");
+  const [platformOpen, setPlatformOpen] = React.useState(false);
+  const [periodOpen, setPeriodOpen] = React.useState(false);
+  const [userMenuOpen, setUserMenuOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    let mounted = true;
+    getActiveSession().then((user) => {
+      if (mounted) {
+        setCurrentUser(user);
+        setIsSessionLoading(false);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Saat pengguna berhasil login, muat data secara dinamis dari /knowledge/<tenantSlug>
+  React.useEffect(() => {
+    if (!currentUser) {
+      setKnowledge(null);
+      resetWhiteLabelTheme();
+      return;
+    }
+
+    let mounted = true;
+    setIsKnowledgeLoading(true);
+
+    Promise.all([
+      loadTenantKnowledge(currentUser.tenantSlug),
+      fetchEnabledFeaturesFromSupabase(currentUser.tenantSlug).catch(() => null),
+    ])
+      .then(([bundle, remoteFeatures]) => {
+        if (!mounted) return;
+        const mergedFeatures: PortalFeatureKey[] =
+          remoteFeatures && remoteFeatures.length > 0
+            ? Array.from(
+                new Set<PortalFeatureKey>([
+                  ...bundle.profile.enabledFeatures,
+                  ...remoteFeatures,
+                ])
+              )
+            : bundle.profile.enabledFeatures;
+
+        const resolvedBundle: TenantKnowledgeBundle = {
+          ...bundle,
+          profile: {
+            ...bundle.profile,
+            enabledFeatures: mergedFeatures,
+          },
+        };
+
+        setKnowledge(resolvedBundle);
+        setPeriodKey(resolvedBundle.reportData.defaultPeriod || "");
+        const firstFeature = resolvedBundle.profile.enabledFeatures[0] ?? "report";
+        setActiveView((prev) =>
+          resolvedBundle.profile.enabledFeatures.includes(prev) ? prev : firstFeature
+        );
+        applyThemeTokens(resolvedBundle.profile.theme);
+        document.title = `${resolvedBundle.profile.name} — Laporan Performa Media Sosial & Corong Konversi`;
+      })
+      .finally(() => {
+        if (mounted) {
+          setIsKnowledgeLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [currentUser]);
+
+  const handleLogout = async () => {
+    await logoutUser();
+    setCurrentUser(null);
+    setKnowledge(null);
+    resetWhiteLabelTheme();
+  };
+
+  if (isSessionLoading || (currentUser && (isKnowledgeLoading || !knowledge))) {
+    return (
+      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-background text-foreground gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="text-xs text-muted-foreground font-medium animate-pulse">
+          {currentUser ? "Memuat halaman..." : "Memeriksa sesi login..."}
+        </span>
+      </div>
+    );
+  }
+
+  if (!currentUser || !knowledge) {
+    return <LoginPage onLoginSuccess={(user) => setCurrentUser(user)} />;
+  }
+
+  const {
+    profile: tenant,
+    reportData,
+    contentIdeas,
+    defaultScheduleMap,
+    operationsData,
+    csReplyConfig,
+  } = knowledge;
+
+  const igData = periodKey ? reportData.instagram[periodKey] : undefined;
+  const ttData = periodKey ? reportData.tiktok[periodKey] : undefined;
+  const activePeriodData = platform === "instagram" ? igData : ttData;
+
+  const activePeriodMeta =
+    reportData.periods.find((p) => p.key === periodKey) ?? reportData.periods[0];
+
+  const platformOptions: {
+    key: PlatformKey;
+    label: string;
+    handle: string;
+    available: boolean;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      key: "instagram",
+      label: "Instagram",
+      handle: tenant.instagramHandle,
+      available: Boolean(igData?.available),
+      icon: <SiInstagram className="h-4 w-4 text-[#E4405F] shrink-0" />,
+    },
+    {
+      key: "tiktok",
+      label: "TikTok",
+      handle: tenant.tiktokHandle,
+      available: Boolean(ttData?.available),
+      icon: <SiTiktok className="h-4 w-4 text-zinc-900 shrink-0" />,
+    },
+  ];
+
+  const activePlatformMeta =
+    platformOptions.find((p) => p.key === platform) ?? platformOptions[0];
+
+  return (
+    <SidebarProvider defaultOpen={true}>
+      {/* SHADCN SIDEBAR */}
+      <Sidebar collapsible="offcanvas" className="no-print">
+        {/* SIDEBAR HEADER: DYNAMIC BRAND LOGO / INITIALS & NAME */}
+        <SidebarHeader className="p-4 border-b border-border bg-card">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              {tenant.logoUrl ? (
+                <div className="h-10 w-10 px-2 rounded-xl border border-border bg-muted/40 flex items-center justify-center shrink-0">
+                  <img
+                    src={tenant.logoUrl}
+                    alt={tenant.name}
+                    className="h-7 w-auto object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="h-10 w-10 rounded-xl border border-primary/20 bg-primary/10 text-primary flex items-center justify-center shrink-0 font-extrabold text-sm shadow-2xs">
+                  {tenant.initials}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-extrabold tracking-tight text-foreground truncate">
+                  {tenant.shortName}
+                </div>
+                <Badge variant="brand" className="text-[9px] px-1.5 py-0 mt-0.5 font-bold">
+                  {tenant.badge}
+                </Badge>
+              </div>
+            </div>
+            <SidebarCloseButton className="shrink-0" />
+          </div>
+        </SidebarHeader>
+
+        {/* SIDEBAR CONTENT: NAVIGATION MENU (DYNAMIC BASED ON ENABLED FEATURES) */}
+        <SidebarContent className="p-3 space-y-4">
+          <SidebarGroup>
+            <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
+              Navigasi Halaman
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {/* MENU 1: LAPORAN ANALISIS */}
+                {tenant.enabledFeatures.includes("report") && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeView === "report"}
+                      onClick={() => setActiveView("report")}
+                      className="h-11 px-3 font-semibold cursor-pointer"
+                    >
+                      <BarChart3 className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          Laporan Analisis
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-normal truncate">
+                          Corong konversi IG &amp; TikTok
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+
+                {/* MENU 2: JADWAL KONTEN SOCIAL MEDIA */}
+                {tenant.enabledFeatures.includes("schedule") && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeView === "schedule"}
+                      onClick={() => setActiveView("schedule")}
+                      className="h-11 px-3 font-semibold cursor-pointer"
+                    >
+                      <CalendarDays className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          Jadwal Konten Social Media
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-normal truncate">
+                          Kalender Publikasi
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+
+                {/* MENU 2B: SCRIPT BALASAN CS */}
+                {tenant.enabledFeatures.includes("cs-scripts") && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeView === "cs-scripts"}
+                      onClick={() => setActiveView("cs-scripts")}
+                      className="h-11 px-3 font-semibold cursor-pointer"
+                    >
+                      <MessageSquareText className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          Script Balasan CS
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-normal truncate">
+                          {csReplyConfig?.subtitle ?? "Template Copy-Paste & Edit"}
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+
+                {/* MENU 3: JADWAL KERJA (KHUSUS AKUN YANG MENGAKTIFKAN WORK-SCHEDULE) */}
+                {tenant.enabledFeatures.includes("work-schedule") && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeView === "work-schedule"}
+                      onClick={() => setActiveView("work-schedule")}
+                      className="h-11 px-3 font-semibold cursor-pointer"
+                    >
+                      <Briefcase className="h-4 w-4 shrink-0 text-red-600" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          Jadwal Kerja
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-normal truncate">
+                          Aktivitas &amp; PIC
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+
+                {/* MENU 4: BRIEF KLIEN & MOMEN */}
+                {tenant.enabledFeatures.includes("client-brief") && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeView === "client-brief"}
+                      onClick={() => setActiveView("client-brief")}
+                      className="h-11 px-3 font-semibold cursor-pointer"
+                    >
+                      <ClipboardList className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          Brief Klien &amp; Momen
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-normal truncate">
+                          Rundown, Transfer &amp; Revisi
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+
+                {/* MENU 5: KALKULATOR HPP & HARGA */}
+                {tenant.enabledFeatures.includes("pricing-calculator") && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeView === "pricing-calculator"}
+                      onClick={() => setActiveView("pricing-calculator")}
+                      className="h-11 px-3 font-semibold cursor-pointer"
+                    >
+                      <Calculator className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          Kalkulator HPP &amp; Harga
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-normal truncate">
+                          Floor Price &amp; Margin Paket
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+
+                {/* MENU 6: MITRA & KREATOR */}
+                {tenant.enabledFeatures.includes("partners-creators") && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeView === "partners-creators"}
+                      onClick={() => setActiveView("partners-creators")}
+                      className="h-11 px-3 font-semibold cursor-pointer"
+                    >
+                      <Handshake className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          Mitra &amp; Kreator
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-normal truncate">
+                          {operationsData?.featureSubtitles?.["partners-creators"] ??
+                            "Daftar Mitra & Tim"}
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+
+                {/* MENU 7: PANDUAN LAPANGAN */}
+                {tenant.enabledFeatures.includes("field-playbook") && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeView === "field-playbook"}
+                      onClick={() => setActiveView("field-playbook")}
+                      className="h-11 px-3 font-semibold cursor-pointer"
+                    >
+                      <Compass className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          Panduan Lapangan
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-normal truncate">
+                          {operationsData?.featureSubtitles?.["field-playbook"] ??
+                            "SOP & Referensi"}
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+
+                {/* MENU 8: ASET & SEWA ALAT */}
+                {tenant.enabledFeatures.includes("assets-inventory") && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeView === "assets-inventory"}
+                      onClick={() => setActiveView("assets-inventory")}
+                      className="h-11 px-3 font-semibold cursor-pointer"
+                    >
+                      <Package className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          Aset &amp; Sewa Alat
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-normal truncate">
+                          {operationsData?.featureSubtitles?.["assets-inventory"] ??
+                            "Dimiliki, Sewa & Toko"}
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+
+                {/* MENU 9: GENERATE PROPOSAL */}
+                {tenant.enabledFeatures.includes("proposal-generator") && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      isActive={activeView === "proposal-generator"}
+                      onClick={() => setActiveView("proposal-generator")}
+                      className="h-11 px-3 font-semibold cursor-pointer"
+                    >
+                      <FileText className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="flex flex-col text-left min-w-0">
+                        <span className="text-xs sm:text-sm font-bold truncate">
+                          Generate Proposal
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-normal truncate">
+                          {operationsData?.featureSubtitles?.["proposal-generator"] ??
+                            "Editor & Live Preview"}
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+
+        {/* SIDEBAR FOOTER */}
+        <SidebarFooter className="p-3 border-t border-border mt-auto bg-card text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between">
+            <span className="font-medium truncate">{tenant.name}</span>
+            <span className="font-bold text-foreground">{tenant.version}</span>
+          </div>
+        </SidebarFooter>
+      </Sidebar>
+
+      {/* MAIN INSET CONTENT */}
+      <SidebarInset className="min-w-0 flex flex-col bg-background">
+        {/* SLIM, TIDY TOP HEADER */}
+        <header className="sticky top-0 z-30 flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-card/95 backdrop-blur-xs px-3 py-2 sm:px-6 no-print">
+          {/* LEFT: SIDEBAR TOGGLE + BREADCRUMB CONTEXT */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <SidebarTrigger className="shrink-0" />
+            <div className="h-4 w-px bg-border hidden sm:block shrink-0" />
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm min-w-0">
+              {activeView === "report" ? (
+                <>
+                  <span className="text-muted-foreground hidden md:inline truncate">
+                    Laporan Analisis
+                  </span>
+                  <span className="text-muted-foreground hidden md:inline">/</span>
+                  <span className="font-bold text-foreground capitalize flex items-center gap-1.5 shrink-0">
+                    {platform === "instagram" ? (
+                      <SiInstagram className="h-3.5 w-3.5 text-[#E4405F]" />
+                    ) : (
+                      <SiTiktok className="h-3.5 w-3.5 text-zinc-900" />
+                    )}
+                    <span className="hidden xs:inline sm:inline">{activePlatformMeta.label}</span>
+                  </span>
+                  <Badge
+                    variant="secondary"
+                    className="text-[10px] px-1.5 py-0 font-medium truncate max-w-[115px] sm:max-w-none"
+                  >
+                    {activePeriodData?.monthTitle ?? activePeriodMeta?.label ?? "Belum Ada Periode"}
+                  </Badge>
+                </>
+              ) : activeView === "schedule" ? (
+                <>
+                  <span className="text-muted-foreground hidden md:inline truncate">
+                    Perencanaan Konten
+                  </span>
+                  <span className="text-muted-foreground hidden md:inline">/</span>
+                  <span className="font-bold text-foreground truncate">Jadwal Konten Social Media</span>
+                  <Badge variant="brand" className="text-[10px] px-1.5 py-0 font-medium shrink-0 hidden sm:inline-flex">
+                    {tenant.scheduleActiveLabel}
+                  </Badge>
+                </>
+              ) : (
+                <>
+                  <span className="text-muted-foreground hidden md:inline truncate">
+                    {HEADER_VIEW_META[activeView].group}
+                  </span>
+                  <span className="text-muted-foreground hidden md:inline">/</span>
+                  <span className="font-bold text-foreground truncate">
+                    {HEADER_VIEW_META[activeView].title}
+                  </span>
+                  {HEADER_VIEW_META[activeView].badge && (
+                    <Badge className="text-[10px] px-1.5 py-0 font-medium shrink-0 bg-red-600 text-white border-transparent hidden sm:inline-flex">
+                      {HEADER_VIEW_META[activeView].badge}
+                    </Badge>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* RIGHT: PLATFORM POPOVER + PERIOD POPOVER + PRINT + USER */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {activeView === "report" && (
+              <>
+                {/* POPOVER 1: PLATFORM SELECTOR */}
+                <Popover open={platformOpen} onOpenChange={setPlatformOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={platformOpen}
+                      className="h-8 sm:h-9 px-2 sm:px-3 justify-between gap-1.5 sm:gap-2 bg-card hover:bg-muted/60 border-border text-xs sm:text-sm font-medium cursor-pointer"
+                    >
+                      <span className="flex items-center gap-1.5 sm:gap-2">
+                        {platform === "instagram" ? (
+                          <SiInstagram className="h-3.5 w-3.5 text-[#E4405F] shrink-0" />
+                        ) : (
+                          <SiTiktok className="h-3.5 w-3.5 text-zinc-900 shrink-0" />
+                        )}
+                        <span className="text-muted-foreground hidden lg:inline">
+                          Platform:
+                        </span>
+                        <span className="font-bold text-foreground">
+                          {activePlatformMeta.label}
+                        </span>
+                        {!activePlatformMeta.available && (
+                          <Badge
+                            variant="secondary"
+                            className="text-[9px] px-1 py-0 font-medium hidden sm:inline"
+                          >
+                            Kosong
+                          </Badge>
+                        )}
+                      </span>
+                      <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0 opacity-70" />
+                    </Button>
+                  </PopoverTrigger>
+
+                  <PopoverContent align="end" className="w-72 p-2">
+                    <div className="px-2.5 py-1.5 border-b border-border mb-1">
+                      <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Pilih Platform
+                      </div>
+                      <div className="text-[11px] text-muted-foreground">
+                        Periode aktif: {activePeriodData?.monthTitle ?? "Belum Ada Data"}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      {platformOptions.map((item) => {
+                        const isSelected = item.key === platform;
+                        return (
+                          <button
+                            key={item.key}
+                            type="button"
+                            onClick={() => {
+                              setPlatform(item.key);
+                              setPlatformOpen(false);
+                            }}
+                            className={cn(
+                              "w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer",
+                              isSelected
+                                ? "bg-accent text-accent-foreground"
+                                : "hover:bg-muted/70 text-foreground"
+                            )}
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card">
+                                {item.icon}
+                              </div>
+                              <div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs sm:text-sm font-bold">
+                                    {item.label}
+                                  </span>
+                                  <span className="text-[11px] text-muted-foreground">
+                                    {item.handle}
+                                  </span>
+                                </div>
+                                <div className="pt-0.5">
+                                  <Badge
+                                    variant={item.available ? "success" : "secondary"}
+                                    className="text-[10px] px-1.5 py-0"
+                                  >
+                                    {item.available
+                                      ? "Data Tersedia"
+                                      : "Kosong di periode ini"}
+                                  </Badge>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div
+                              className={cn(
+                                "flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+                                isSelected ? "bg-primary text-white" : "text-transparent"
+                              )}
+                            >
+                              <Check className="h-3 w-3" />
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+
+                {/* POPOVER 2: PERIOD SELECTOR */}
+                {reportData.periods.length > 0 && (
+                  <Popover open={periodOpen} onOpenChange={setPeriodOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={periodOpen}
+                        className="h-8 sm:h-9 px-2 sm:px-3 justify-between gap-1.5 sm:gap-2 bg-card hover:bg-muted/60 border-border text-xs sm:text-sm font-medium cursor-pointer"
+                      >
+                        <span className="flex items-center gap-1.5 sm:gap-2">
+                          <Calendar className="h-3.5 w-3.5 text-primary shrink-0" />
+                          <span className="text-muted-foreground hidden lg:inline">
+                            Periode:
+                          </span>
+                          <span className="font-bold text-foreground truncate max-w-[85px] sm:max-w-none">
+                            {activePeriodMeta?.label ?? "Pilih Periode"}
+                          </span>
+                        </span>
+                        <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0 opacity-70" />
+                      </Button>
+                    </PopoverTrigger>
+
+                    <PopoverContent align="end" className="w-80 p-2">
+                      <div className="px-2.5 py-1.5 border-b border-border mb-1">
+                        <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                          Pilih Periode Laporan
+                        </div>
+                        <div className="text-[11px] text-muted-foreground">
+                          Mengatur data untuk Instagram &amp; TikTok
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        {reportData.periods.map((p) => {
+                          const isSelected = p.key === periodKey;
+                          return (
+                            <button
+                              key={p.key}
+                              type="button"
+                              onClick={() => {
+                                setPeriodKey(p.key);
+                                setPeriodOpen(false);
+                              }}
+                              className={cn(
+                                "w-full flex items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer",
+                                isSelected
+                                  ? "bg-accent text-accent-foreground"
+                                  : "hover:bg-muted/70 text-foreground"
+                              )}
+                            >
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs sm:text-sm font-bold">
+                                    {p.label}
+                                  </span>
+                                  {p.key === reportData.defaultPeriod && (
+                                    <Badge
+                                      variant="brand"
+                                      className="text-[10px] px-1.5 py-0"
+                                    >
+                                      Terbaru
+                                    </Badge>
+                                  )}
+                                </div>
+                                <div className="text-[11px] text-muted-foreground">
+                                  {p.sub}
+                                </div>
+                                <div className="flex items-center gap-1.5 pt-0.5">
+                                  <Badge
+                                    variant={p.hasIG ? "success" : "secondary"}
+                                    className="text-[10px] px-1.5 py-0 gap-1"
+                                  >
+                                    <SiInstagram className="h-2.5 w-2.5" />{" "}
+                                    {p.hasIG ? "IG Tersedia" : "IG Kosong"}
+                                  </Badge>
+                                  <Badge
+                                    variant={p.hasTT ? "success" : "secondary"}
+                                    className="text-[10px] px-1.5 py-0 gap-1"
+                                  >
+                                    <SiTiktok className="h-2.5 w-2.5" />{" "}
+                                    {p.hasTT ? "TikTok Tersedia" : "TikTok Kosong"}
+                                  </Badge>
+                                </div>
+                              </div>
+
+                              <div
+                                className={cn(
+                                  "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+                                  isSelected
+                                    ? "bg-primary text-white"
+                                    : "text-transparent"
+                                )}
+                              >
+                                <Check className="h-3 w-3" />
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                )}
+              </>
+            )}
+
+            {/* PRINT PDF BUTTON */}
+            <Button
+              size="sm"
+              onClick={() => window.print()}
+              className="h-8 sm:h-9 px-2.5 sm:px-3 text-xs gap-1.5 cursor-pointer"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Cetak PDF</span>
+            </Button>
+
+            {/* USER PROFILE POPOVER & LOGOUT */}
+            <Popover open={userMenuOpen} onOpenChange={setUserMenuOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="h-8 sm:h-9 px-2 sm:px-2.5 gap-1.5 sm:gap-2 bg-card hover:bg-muted/60 border-border text-xs sm:text-sm font-medium cursor-pointer"
+                >
+                  <div className="h-5 w-5 rounded-full bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
+                    <User className="h-3 w-3" />
+                  </div>
+                  <span className="font-bold text-foreground max-w-[80px] sm:max-w-none truncate">
+                    {currentUser.username}
+                  </span>
+                  <ChevronsUpDown className="h-3 w-3 text-muted-foreground opacity-60 shrink-0 hidden sm:inline" />
+                </Button>
+              </PopoverTrigger>
+
+              <PopoverContent align="end" className="w-64 p-3 space-y-3">
+                <div className="flex items-center gap-2.5 pb-2.5 border-b border-border">
+                  <div className="h-10 w-10 rounded-full bg-muted border border-border flex items-center justify-center text-foreground shrink-0 shadow-2xs">
+                    <User className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-foreground text-sm truncate">
+                      {tenant.name}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground truncate">
+                      {currentUser.email}
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    setUserMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="w-full h-8 text-xs font-semibold gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Keluar</span>
+                </Button>
+              </PopoverContent>
+            </Popover>
+          </div>
+        </header>
+
+        {/* MAIN BODY CONTAINER */}
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-12 flex-1 w-full">
+          {(() => {
+            switch (activeView) {
+              case "work-schedule":
+                return (
+                  <WorkScheduleView
+                    tenant={tenant}
+                    operationsConfig={operationsData}
+                  />
+                );
+              case "client-brief":
+                return (
+                  <ClientBriefView
+                    tenant={tenant}
+                    operationsConfig={operationsData}
+                  />
+                );
+              case "pricing-calculator":
+                return (
+                  <PricingCalculatorView
+                    tenant={tenant}
+                    operationsConfig={operationsData}
+                  />
+                );
+              case "partners-creators":
+                return (
+                  <PartnersCreatorsView
+                    tenant={tenant}
+                    operationsConfig={operationsData}
+                  />
+                );
+              case "field-playbook":
+                return (
+                  <FieldPlaybookView
+                    tenant={tenant}
+                    operationsConfig={operationsData}
+                  />
+                );
+              case "assets-inventory":
+                return (
+                  <AssetsInventoryView
+                    tenant={tenant}
+                    operationsConfig={operationsData}
+                  />
+                );
+              case "proposal-generator":
+                return (
+                  <ProposalGeneratorView
+                    tenant={tenant}
+                    operationsConfig={operationsData}
+                  />
+                );
+              case "cs-scripts":
+                return (
+                  <CsScriptsView
+                    tenant={tenant}
+                    csReplyConfig={csReplyConfig}
+                  />
+                );
+              case "schedule":
+                return (
+                  <ContentScheduleView
+                    tenant={tenant}
+                    contentIdeas={contentIdeas}
+                    defaultScheduleMap={defaultScheduleMap}
+                    onBackToReport={() => setActiveView("report")}
+                  />
+                );
+              case "report":
+              default:
+                return platform === "instagram" ? (
+                  <InstagramTab
+                    periodKey={periodKey}
+                    reportData={reportData}
+                    tenant={tenant}
+                  />
+                ) : (
+                  <TikTokTab
+                    periodKey={periodKey}
+                    onSwitchPeriod={setPeriodKey}
+                    reportData={reportData}
+                    tenant={tenant}
+                  />
+                );
+            }
+          })()}
+        </main>
+
+        {/* FOOTER */}
+        <footer className="border-t border-border bg-card py-5 mt-auto no-print">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+            <div>
+              <strong className="text-foreground">{tenant.name}</strong> — Laporan Performa Media Sosial &amp; Corong Konversi
+            </div>
+
+            {/* DYNAMIC DATA SOURCE LINKS */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+              <span className="text-muted-foreground font-medium">Sumber:</span>
+
+              {(activeView === "schedule" || platform === "instagram") && (
+                <a
+                  href={tenant.instagramInsightsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-primary hover:underline transition-colors cursor-pointer"
+                  title="Buka dashboard resmi Meta Business Suite Insights (Instagram)"
+                >
+                  <SiInstagram className="h-3.5 w-3.5 text-[#E4405F]" />
+                  <span>Instagram Insights</span>
+                  <ExternalLink className="h-3 w-3 opacity-70" />
+                </a>
+              )}
+
+              {activeView === "schedule" && (
+                <span className="text-muted-foreground/50">·</span>
+              )}
+
+              {(activeView === "schedule" || platform === "tiktok") && (
+                <a
+                  href={tenant.tiktokAnalyticsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-primary hover:underline transition-colors cursor-pointer"
+                  title="Buka dashboard resmi TikTok Studio Analytics"
+                >
+                  <SiTiktok className="h-3.5 w-3.5 text-zinc-900" />
+                  <span>TikTok Analytics</span>
+                  <ExternalLink className="h-3 w-3 opacity-70" />
+                </a>
+              )}
+            </div>
+          </div>
+        </footer>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}

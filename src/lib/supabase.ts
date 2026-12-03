@@ -1,0 +1,1298 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { resolveTenantSlugFromIdentifier } from "@/lib/knowledgeLoader";
+import type {
+  B2BPartnerItem,
+  ClientBriefItem,
+  CsReplyScriptItem,
+  ManualContentIdeaItem,
+  MomentChecklistItem,
+  PlaybookItem,
+  PortalFeatureKey,
+  PricingPackageItem,
+  ProposalItem,
+  ProposalPackageRow,
+  RentalStoreCatalogItem,
+  RentalStoreItem,
+  TalentCreatorItem,
+  TenantAssetItem,
+  TenantSlug,
+  WorkScheduleItem,
+} from "@/types/knowledge";
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined;
+
+export const isSupabaseConfigured = (): boolean => {
+  if (!supabaseUrl || !supabaseAnonKey) return false;
+  if (
+    supabaseUrl.includes("your-project") ||
+    supabaseAnonKey.includes("your-anon-key") ||
+    supabaseAnonKey.includes("placeholder")
+  ) {
+    return false;
+  }
+  try {
+    const url = new URL(supabaseUrl);
+    return Boolean(url.protocol && url.host && !url.host.includes("placeholder"));
+  } catch {
+    return false;
+  }
+};
+
+const dummyUrl = "https://placeholder-project.supabase.co";
+const dummyKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.placeholder";
+
+export const supabase: SupabaseClient = createClient(
+  isSupabaseConfigured() ? (supabaseUrl as string) : dummyUrl,
+  isSupabaseConfigured() ? (supabaseAnonKey as string) : dummyKey,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  }
+);
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  username: string;
+  tenantSlug: TenantSlug;
+  isLocalFallback?: boolean;
+}
+
+const LOCAL_SESSION_KEY = "white_label_portal_session_v2";
+
+const TENANT_DEFAULT_EMAIL: Record<TenantSlug, string> = {
+  "jogja-lodge": "admin@jogjalodge.local",
+  "bella-rhema-agnesia": "admin@bellasocial.local",
+  "bingkai-rasa": "admin@bingkairasa.local",
+};
+
+const TENANT_DEFAULT_USERNAME: Record<TenantSlug, string> = {
+  "jogja-lodge": "jogjalodge",
+  "bella-rhema-agnesia": "bella",
+  "bingkai-rasa": "bingkairasa",
+};
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isUuid(id: string): boolean {
+  return UUID_REGEX.test(id);
+}
+
+export function normalizeLoginIdentifier(
+  identifier: string,
+  tenantSlug: TenantSlug
+): string {
+  const trimmed = identifier.trim();
+  if (!trimmed.includes("@")) {
+    return TENANT_DEFAULT_EMAIL[tenantSlug];
+  }
+  return trimmed;
+}
+
+function isValidTenantSlug(val: unknown): val is TenantSlug {
+  return (
+    val === "jogja-lodge" ||
+    val === "bella-rhema-agnesia" ||
+    val === "bingkai-rasa"
+  );
+}
+
+export async function loginWithCredentials(
+  identifier: string,
+  password: string
+): Promise<{
+  success: boolean;
+  error?: string;
+  user?: AuthUser;
+  isLocalFallback?: boolean;
+}> {
+  const trimmedIdentifier = identifier.trim();
+  const resolvedSlug = resolveTenantSlugFromIdentifier(trimmedIdentifier);
+
+  if (!resolvedSlug) {
+    return {
+      success: false,
+      error: "Username atau kata sandi tidak valid.",
+    };
+  }
+
+  const email = normalizeLoginIdentifier(trimmedIdentifier, resolvedSlug);
+
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      if (data?.user) {
+        const appMetaSlug = data.user.app_metadata?.tenant_slug;
+        const tenantSlug: TenantSlug = isValidTenantSlug(appMetaSlug)
+          ? appMetaSlug
+          : resolvedSlug;
+        const userMetaUsername = data.user.user_metadata?.username;
+        const username =
+          typeof userMetaUsername === "string" && userMetaUsername
+            ? userMetaUsername
+            : TENANT_DEFAULT_USERNAME[tenantSlug];
+
+        const authUser: AuthUser = {
+          id: data.user.id,
+          email: data.user.email ?? email,
+          username,
+          tenantSlug,
+          isLocalFallback: false,
+        };
+        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(authUser));
+        return { success: true, user: authUser, isLocalFallback: false };
+      }
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Gagal terhubung ke Supabase Auth";
+      return { success: false, error: message };
+    }
+  }
+
+  if (password === "admin123") {
+    const localUser: AuthUser = {
+      id: `local-${resolvedSlug}-uid`,
+      email,
+      username: TENANT_DEFAULT_USERNAME[resolvedSlug],
+      tenantSlug: resolvedSlug,
+      isLocalFallback: true,
+    };
+    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(localUser));
+    return { success: true, user: localUser, isLocalFallback: true };
+  }
+
+  return {
+    success: false,
+    error: "Username atau kata sandi tidak valid.",
+  };
+}
+
+export async function getActiveSession(): Promise<AuthUser | null> {
+  if (isSupabaseConfigured()) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data?.session?.user) {
+        localStorage.removeItem(LOCAL_SESSION_KEY);
+        return null;
+      }
+
+      const u = data.session.user;
+      const email = u.email ?? "";
+      const appMetaSlug = u.app_metadata?.tenant_slug;
+      const resolved = isValidTenantSlug(appMetaSlug)
+        ? appMetaSlug
+        : resolveTenantSlugFromIdentifier(email);
+
+      if (!resolved) {
+        localStorage.removeItem(LOCAL_SESSION_KEY);
+        return null;
+      }
+
+      const userMetaUsername = u.user_metadata?.username;
+      const username =
+        typeof userMetaUsername === "string" && userMetaUsername
+          ? userMetaUsername
+          : TENANT_DEFAULT_USERNAME[resolved];
+
+      const authUser: AuthUser = {
+        id: u.id,
+        email,
+        username,
+        tenantSlug: resolved,
+        isLocalFallback: false,
+      };
+      localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(authUser));
+      return authUser;
+    } catch {
+      return null;
+    }
+  }
+
+  const raw = localStorage.getItem(LOCAL_SESSION_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as AuthUser;
+      if (parsed && isValidTenantSlug(parsed.tenantSlug)) {
+        return parsed;
+      }
+    } catch {
+      localStorage.removeItem(LOCAL_SESSION_KEY);
+    }
+  }
+
+  return null;
+}
+
+export async function logoutUser(): Promise<void> {
+  localStorage.removeItem(LOCAL_SESSION_KEY);
+  if (isSupabaseConfigured()) {
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      /* ignore offline signout */
+    }
+  }
+}
+
+export async function fetchEnabledFeaturesFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<PortalFeatureKey[] | null> {
+  if (!isSupabaseConfigured()) return null;
+  try {
+    const { data, error } = await supabase
+      .from("brand_profiles")
+      .select("enabled_features")
+      .eq("slug", tenantSlug)
+      .single();
+
+    if (error || !data || !Array.isArray(data.enabled_features)) return null;
+    return data.enabled_features as PortalFeatureKey[];
+  } catch {
+    return null;
+  }
+}
+
+/* ============================================================================
+ * SHARED CRUD HELPERS
+ * ========================================================================== */
+
+async function fetchTenantRows(
+  table: string,
+  tenantSlug: TenantSlug,
+  orderBy: { column: string; ascending: boolean }[]
+): Promise<Record<string, unknown>[] | null> {
+  if (!isSupabaseConfigured()) return null;
+  let q = supabase.from(table).select("*").eq("tenant_slug", tenantSlug);
+  for (const o of orderBy) {
+    q = q.order(o.column, { ascending: o.ascending });
+  }
+  const { data, error } = await q;
+  if (error || !data) {
+    throw new Error(error?.message || `Gagal membaca ${table}`);
+  }
+  return data as Record<string, unknown>[];
+}
+
+async function deleteTenantRow(
+  table: string,
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  if (!isSupabaseConfigured()) return true;
+  if (!isUuid(id)) return true;
+  const { error } = await supabase
+    .from(table)
+    .delete()
+    .eq("id", id)
+    .eq("tenant_slug", tenantSlug);
+  return !error;
+}
+
+/* ============================================================================
+ * CONTENT SCHEDULES
+ * ========================================================================== */
+
+export async function fetchContentSchedulesFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<Record<string, number | null> | null> {
+  if (!isSupabaseConfigured()) return null;
+  try {
+    const { data, error } = await supabase
+      .from("content_schedules")
+      .select("publish_date, idea_id")
+      .eq("tenant_slug", tenantSlug);
+
+    if (error || !data) return null;
+
+    const map: Record<string, number | null> = {};
+    for (const row of data) {
+      if (row.publish_date) {
+        map[row.publish_date] = row.idea_id ?? null;
+      }
+    }
+    return map;
+  } catch {
+    return null;
+  }
+}
+
+export async function upsertContentScheduleToSupabase(
+  tenantSlug: TenantSlug,
+  publishDate: string,
+  ideaId: number | null
+): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const { error } = await supabase.from("content_schedules").upsert(
+      {
+        tenant_slug: tenantSlug,
+        publish_date: publishDate,
+        idea_id: ideaId,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "tenant_slug,publish_date" }
+    );
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function swapContentSchedulesInSupabase(
+  tenantSlug: TenantSlug,
+  dateA: string,
+  ideaIdA: number | null,
+  dateB: string,
+  ideaIdB: number | null
+): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const rows = [
+      {
+        tenant_slug: tenantSlug,
+        publish_date: dateA,
+        idea_id: ideaIdA,
+        updated_at: new Date().toISOString(),
+      },
+      {
+        tenant_slug: tenantSlug,
+        publish_date: dateB,
+        idea_id: ideaIdB,
+        updated_at: new Date().toISOString(),
+      },
+    ];
+    const { error } = await supabase.from("content_schedules").upsert(rows, {
+      onConflict: "tenant_slug,publish_date",
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function clearIdeaFromContentSchedulesInSupabase(
+  tenantSlug: TenantSlug,
+  ideaId: number
+): Promise<boolean> {
+  if (!isSupabaseConfigured()) return true;
+  try {
+    const { error } = await supabase
+      .from("content_schedules")
+      .update({ idea_id: null, updated_at: new Date().toISOString() })
+      .eq("tenant_slug", tenantSlug)
+      .eq("idea_id", ideaId);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/* ============================================================================
+ * CONTENT IDEAS (MANUAL USER-CREATED IDEAS PER TENANT)
+ * ========================================================================== */
+
+function mapManualContentIdeaRow(
+  row: Record<string, unknown>
+): ManualContentIdeaItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    ideaNumber: Number(row.idea_number ?? 1001),
+    title: String(row.title ?? ""),
+    platform: row.platform === "tiktok" ? "tiktok" : "instagram",
+    format: String(row.format ?? ""),
+    pilar: String(row.pilar ?? "Umum"),
+    time: String(row.publish_time ?? "19:00 WIB"),
+    weekGroup: String(row.week_group ?? "Ide Manual"),
+    hook: String(row.hook ?? ""),
+    alur: String(row.alur ?? ""),
+    cta: String(row.cta ?? ""),
+    dasarReport: String(row.dasar_report ?? ""),
+    catatan: String(row.catatan ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchManualContentIdeasFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<ManualContentIdeaItem[] | null> {
+  const rows = await fetchTenantRows("content_ideas", tenantSlug, [
+    { column: "idea_number", ascending: true },
+  ]);
+  return rows ? rows.map(mapManualContentIdeaRow) : null;
+}
+
+export async function upsertManualContentIdeaToSupabase(
+  idea: Omit<
+    ManualContentIdeaItem,
+    "id" | "ideaNumber" | "createdAt" | "updatedAt"
+  > & {
+    id?: string;
+    ideaNumber?: number;
+  }
+): Promise<ManualContentIdeaItem | null> {
+  if (!isSupabaseConfigured()) return null;
+  const basePayload = {
+    tenant_slug: idea.tenantSlug,
+    title: idea.title.trim(),
+    platform: idea.platform,
+    format: idea.format.trim(),
+    pilar: idea.pilar.trim() || "Umum",
+    publish_time: idea.time.trim() || "19:00 WIB",
+    week_group: idea.weekGroup.trim() || "Ide Manual",
+    hook: idea.hook.trim(),
+    alur: idea.alur.trim(),
+    cta: idea.cta.trim(),
+    dasar_report: idea.dasarReport.trim(),
+    catatan: idea.catatan.trim(),
+  };
+
+  const insertPayload: Record<string, unknown> = {
+    ...basePayload,
+    ...(idea.ideaNumber !== undefined ? { idea_number: idea.ideaNumber } : {}),
+  };
+
+  const query =
+    idea.id && isUuid(idea.id)
+      ? supabase
+          .from("content_ideas")
+          .update(basePayload)
+          .eq("id", idea.id)
+          .eq("tenant_slug", idea.tenantSlug)
+          .select("*")
+          .single()
+      : supabase.from("content_ideas").insert(insertPayload).select("*").single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapManualContentIdeaRow(data as Record<string, unknown>);
+}
+
+export async function deleteManualContentIdeaFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("content_ideas", tenantSlug, id);
+}
+
+/* ============================================================================
+ * WORK SCHEDULES (Aktivitas & PIC)
+ * ========================================================================== */
+
+function mapWorkScheduleRow(row: Record<string, unknown>): WorkScheduleItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    workDate: String(row.work_date),
+    activity: String(row.activity),
+    pic: String(row.pic),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchWorkSchedulesFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<WorkScheduleItem[] | null> {
+  const rows = await fetchTenantRows("work_schedules", tenantSlug, [
+    { column: "work_date", ascending: true },
+    { column: "created_at", ascending: true },
+  ]);
+  return rows ? rows.map(mapWorkScheduleRow) : null;
+}
+
+export async function insertWorkScheduleToSupabase(
+  tenantSlug: TenantSlug,
+  workDate: string,
+  activity: string,
+  pic: string
+): Promise<WorkScheduleItem | null> {
+  if (!isSupabaseConfigured()) return null;
+  const { data, error } = await supabase
+    .from("work_schedules")
+    .insert({
+      tenant_slug: tenantSlug,
+      work_date: workDate,
+      activity: activity.trim(),
+      pic: pic.trim(),
+    })
+    .select("*")
+    .single();
+  if (error || !data) return null;
+  return mapWorkScheduleRow(data as Record<string, unknown>);
+}
+
+export async function updateWorkScheduleInSupabase(
+  tenantSlug: TenantSlug,
+  id: string,
+  updates: { workDate?: string; activity?: string; pic?: string }
+): Promise<boolean> {
+  if (!isSupabaseConfigured() || !isUuid(id)) return false;
+  const payload: Record<string, unknown> = {};
+  if (updates.workDate !== undefined) payload.work_date = updates.workDate;
+  if (updates.activity !== undefined) payload.activity = updates.activity.trim();
+  if (updates.pic !== undefined) payload.pic = updates.pic.trim();
+
+  const { error } = await supabase
+    .from("work_schedules")
+    .update(payload)
+    .eq("id", id)
+    .eq("tenant_slug", tenantSlug);
+  return !error;
+}
+
+export async function deleteWorkScheduleFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("work_schedules", tenantSlug, id);
+}
+
+/* ============================================================================
+ * CLIENT BRIEFS
+ * ========================================================================== */
+
+function mapClientBriefRow(row: Record<string, unknown>): ClientBriefItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    clientName: String(row.client_name ?? ""),
+    serviceType: String(row.service_type ?? ""),
+    eventDate: String(row.event_date ?? ""),
+    location: String(row.location ?? ""),
+    rundownUrl: String(row.rundown_url ?? ""),
+    rundownNotes: String(row.rundown_notes ?? ""),
+    songReference: String(row.song_reference ?? ""),
+    videoReference: String(row.video_reference ?? ""),
+    vipList: String(row.vip_list ?? ""),
+    traditionType: String(row.tradition_type ?? "Umum"),
+    momentChecklist: Array.isArray(row.moment_checklist)
+      ? (row.moment_checklist as MomentChecklistItem[])
+      : [],
+    fastTransferMethod: String(row.fast_transfer_method ?? "Google Drive"),
+    fastTransferStatus:
+      (row.fast_transfer_status as ClientBriefItem["fastTransferStatus"]) ?? "Belum",
+    revisionCount: Number(row.revision_count ?? 0),
+    maxRevisions: Number(row.max_revisions ?? 2),
+    status: (row.status as ClientBriefItem["status"]) ?? "Briefing",
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchClientBriefsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<ClientBriefItem[] | null> {
+  const rows = await fetchTenantRows("client_briefs", tenantSlug, [
+    { column: "event_date", ascending: false },
+  ]);
+  return rows ? rows.map(mapClientBriefRow) : null;
+}
+
+export async function upsertClientBriefToSupabase(
+  brief: Omit<ClientBriefItem, "id" | "createdAt" | "updatedAt"> & { id?: string }
+): Promise<ClientBriefItem | null> {
+  if (!isSupabaseConfigured()) return null;
+  const payload = {
+    tenant_slug: brief.tenantSlug,
+    client_name: brief.clientName.trim(),
+    service_type: brief.serviceType,
+    event_date: brief.eventDate,
+    location: brief.location.trim(),
+    rundown_url: brief.rundownUrl.trim(),
+    rundown_notes: brief.rundownNotes.trim(),
+    song_reference: brief.songReference.trim(),
+    video_reference: brief.videoReference.trim(),
+    vip_list: brief.vipList.trim(),
+    tradition_type: brief.traditionType,
+    moment_checklist: brief.momentChecklist,
+    fast_transfer_method: brief.fastTransferMethod,
+    fast_transfer_status: brief.fastTransferStatus,
+    revision_count: Math.min(brief.revisionCount, brief.maxRevisions),
+    max_revisions: brief.maxRevisions,
+    status: brief.status,
+  };
+
+  const query =
+    brief.id && isUuid(brief.id)
+      ? supabase
+          .from("client_briefs")
+          .update(payload)
+          .eq("id", brief.id)
+          .eq("tenant_slug", brief.tenantSlug)
+          .select("*")
+          .single()
+      : supabase.from("client_briefs").insert(payload).select("*").single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapClientBriefRow(data as Record<string, unknown>);
+}
+
+export async function deleteClientBriefFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("client_briefs", tenantSlug, id);
+}
+
+/* ============================================================================
+ * PRICING PACKAGES
+ * ========================================================================== */
+
+function mapPricingPackageRow(row: Record<string, unknown>): PricingPackageItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    packageName: String(row.package_name ?? ""),
+    serviceType: String(row.service_type ?? ""),
+    durationHours: Number(row.duration_hours ?? 6),
+    crewCount: Number(row.crew_count ?? 1),
+    deviceRentCost: Number(row.device_rent_cost ?? 0),
+    transportCost: Number(row.transport_cost ?? 0),
+    crewFeeTotal: Number(row.crew_fee_total ?? 0),
+    editingCost: Number(row.editing_cost ?? 0),
+    giftCost: Number(row.gift_cost ?? 0),
+    marginPct: Number(row.margin_pct ?? 30),
+    floorPrice: Number(row.floor_price ?? 0),
+    recommendedPrice: Number(row.recommended_price ?? 0),
+    notes: String(row.notes ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchPricingPackagesFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<PricingPackageItem[] | null> {
+  const rows = await fetchTenantRows("pricing_packages", tenantSlug, [
+    { column: "created_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapPricingPackageRow) : null;
+}
+
+export async function upsertPricingPackageToSupabase(
+  pkg: Omit<PricingPackageItem, "id" | "createdAt" | "updatedAt"> & { id?: string }
+): Promise<PricingPackageItem | null> {
+  if (!isSupabaseConfigured()) return null;
+  const payload = {
+    tenant_slug: pkg.tenantSlug,
+    package_name: pkg.packageName.trim(),
+    service_type: pkg.serviceType,
+    duration_hours: pkg.durationHours,
+    crew_count: pkg.crewCount,
+    device_rent_cost: pkg.deviceRentCost,
+    transport_cost: pkg.transportCost,
+    crew_fee_total: pkg.crewFeeTotal,
+    editing_cost: pkg.editingCost,
+    gift_cost: pkg.giftCost,
+    margin_pct: pkg.marginPct,
+    floor_price: pkg.floorPrice,
+    recommended_price: pkg.recommendedPrice,
+    notes: pkg.notes.trim(),
+  };
+
+  const query =
+    pkg.id && isUuid(pkg.id)
+      ? supabase
+          .from("pricing_packages")
+          .update(payload)
+          .eq("id", pkg.id)
+          .eq("tenant_slug", pkg.tenantSlug)
+          .select("*")
+          .single()
+      : supabase.from("pricing_packages").insert(payload).select("*").single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapPricingPackageRow(data as Record<string, unknown>);
+}
+
+export async function deletePricingPackageFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("pricing_packages", tenantSlug, id);
+}
+
+/* ============================================================================
+ * B2B PARTNERS & TALENT CREATORS
+ * ========================================================================== */
+
+function mapB2BPartnerRow(row: Record<string, unknown>): B2BPartnerItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    partnerName: String(row.partner_name ?? ""),
+    category: String(row.category ?? ""),
+    contactPerson: String(row.contact_person ?? ""),
+    phone: String(row.phone ?? ""),
+    proposalStatus:
+      (row.proposal_status as B2BPartnerItem["proposalStatus"]) ?? "Belum Dikirim",
+    notes: String(row.notes ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchB2BPartnersFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<B2BPartnerItem[] | null> {
+  const rows = await fetchTenantRows("b2b_partners", tenantSlug, [
+    { column: "created_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapB2BPartnerRow) : null;
+}
+
+export async function upsertB2BPartnerToSupabase(
+  partner: Omit<B2BPartnerItem, "id" | "createdAt" | "updatedAt"> & { id?: string }
+): Promise<B2BPartnerItem | null> {
+  if (!isSupabaseConfigured()) return null;
+  const payload = {
+    tenant_slug: partner.tenantSlug,
+    partner_name: partner.partnerName.trim(),
+    category: partner.category,
+    contact_person: partner.contactPerson.trim(),
+    phone: partner.phone.trim(),
+    proposal_status: partner.proposalStatus,
+    notes: partner.notes.trim(),
+  };
+
+  const query =
+    partner.id && isUuid(partner.id)
+      ? supabase
+          .from("b2b_partners")
+          .update(payload)
+          .eq("id", partner.id)
+          .eq("tenant_slug", partner.tenantSlug)
+          .select("*")
+          .single()
+      : supabase.from("b2b_partners").insert(payload).select("*").single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapB2BPartnerRow(data as Record<string, unknown>);
+}
+
+export async function deleteB2BPartnerFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("b2b_partners", tenantSlug, id);
+}
+
+function mapTalentCreatorRow(row: Record<string, unknown>): TalentCreatorItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    creatorName: String(row.creator_name ?? ""),
+    role: String(row.role ?? ""),
+    phone: String(row.phone ?? ""),
+    gearOwned: String(row.gear_owned ?? ""),
+    qualityStandardPassed: Boolean(row.quality_standard_passed),
+    status: (row.status as TalentCreatorItem["status"]) ?? "Aktif",
+    notes: String(row.notes ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchTalentCreatorsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<TalentCreatorItem[] | null> {
+  const rows = await fetchTenantRows("talent_creators", tenantSlug, [
+    { column: "created_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapTalentCreatorRow) : null;
+}
+
+export async function upsertTalentCreatorToSupabase(
+  creator: Omit<TalentCreatorItem, "id" | "createdAt" | "updatedAt"> & { id?: string }
+): Promise<TalentCreatorItem | null> {
+  if (!isSupabaseConfigured()) return null;
+  const payload = {
+    tenant_slug: creator.tenantSlug,
+    creator_name: creator.creatorName.trim(),
+    role: creator.role,
+    phone: creator.phone.trim(),
+    gear_owned: creator.gearOwned.trim(),
+    quality_standard_passed: creator.qualityStandardPassed,
+    status: creator.status,
+    notes: creator.notes.trim(),
+  };
+
+  const query =
+    creator.id && isUuid(creator.id)
+      ? supabase
+          .from("talent_creators")
+          .update(payload)
+          .eq("id", creator.id)
+          .eq("tenant_slug", creator.tenantSlug)
+          .select("*")
+          .single()
+      : supabase.from("talent_creators").insert(payload).select("*").single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapTalentCreatorRow(data as Record<string, unknown>);
+}
+
+export async function deleteTalentCreatorFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("talent_creators", tenantSlug, id);
+}
+
+/* ============================================================================
+ * FIELD PLAYBOOK ITEMS
+ * ========================================================================== */
+
+function mapPlaybookRow(row: Record<string, unknown>): PlaybookItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    category: String(row.category ?? ""),
+    title: String(row.title ?? ""),
+    content: String(row.content ?? ""),
+    tags: String(row.tags ?? ""),
+    isDefault: false,
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchPlaybookItemsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<PlaybookItem[] | null> {
+  const rows = await fetchTenantRows("field_playbook_items", tenantSlug, [
+    { column: "created_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapPlaybookRow) : null;
+}
+
+export async function upsertPlaybookItemToSupabase(
+  tenantSlug: TenantSlug,
+  item: { id?: string; category: string; title: string; content: string; tags: string }
+): Promise<PlaybookItem | null> {
+  if (!isSupabaseConfigured()) return null;
+  const payload = {
+    tenant_slug: tenantSlug,
+    category: item.category,
+    title: item.title.trim(),
+    content: item.content.trim(),
+    tags: item.tags.trim(),
+  };
+
+  const query =
+    item.id && isUuid(item.id)
+      ? supabase
+          .from("field_playbook_items")
+          .update(payload)
+          .eq("id", item.id)
+          .eq("tenant_slug", tenantSlug)
+          .select("*")
+          .single()
+      : supabase.from("field_playbook_items").insert(payload).select("*").single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapPlaybookRow(data as Record<string, unknown>);
+}
+
+export async function deletePlaybookItemFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("field_playbook_items", tenantSlug, id);
+}
+
+/* ============================================================================
+ * ASSET INVENTORY & RENTAL STORES
+ * ========================================================================== */
+
+function mapRentalStoreRow(row: Record<string, unknown>): RentalStoreItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    storeName: String(row.store_name ?? ""),
+    phone: String(row.phone ?? ""),
+    address: String(row.address ?? ""),
+    notes: String(row.notes ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchRentalStoresFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<RentalStoreItem[] | null> {
+  const rows = await fetchTenantRows("rental_stores", tenantSlug, [
+    { column: "store_name", ascending: true },
+  ]);
+  return rows ? rows.map(mapRentalStoreRow) : null;
+}
+
+export async function upsertRentalStoreToSupabase(
+  store: Omit<RentalStoreItem, "id" | "createdAt" | "updatedAt"> & { id?: string }
+): Promise<RentalStoreItem | null> {
+  if (!isSupabaseConfigured()) return null;
+  const payload = {
+    tenant_slug: store.tenantSlug,
+    store_name: store.storeName.trim(),
+    phone: store.phone.trim(),
+    address: store.address.trim(),
+    notes: store.notes.trim(),
+  };
+
+  const query =
+    store.id && isUuid(store.id)
+      ? supabase
+          .from("rental_stores")
+          .update(payload)
+          .eq("id", store.id)
+          .eq("tenant_slug", store.tenantSlug)
+          .select("*")
+          .single()
+      : supabase.from("rental_stores").insert(payload).select("*").single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapRentalStoreRow(data as Record<string, unknown>);
+}
+
+export async function deleteRentalStoreFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("rental_stores", tenantSlug, id);
+}
+
+function mapRentalStoreCatalogRow(row: Record<string, unknown>): RentalStoreCatalogItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    storeId: String(row.store_id ?? ""),
+    itemName: String(row.item_name ?? ""),
+    dailyPrice: Number(row.daily_price ?? 0),
+    notes: String(row.notes ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchRentalStoreItemsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<RentalStoreCatalogItem[] | null> {
+  const rows = await fetchTenantRows("rental_store_items", tenantSlug, [
+    { column: "item_name", ascending: true },
+  ]);
+  return rows ? rows.map(mapRentalStoreCatalogRow) : null;
+}
+
+export async function upsertRentalStoreItemToSupabase(
+  item: Omit<RentalStoreCatalogItem, "id" | "createdAt" | "updatedAt"> & { id?: string }
+): Promise<RentalStoreCatalogItem | null> {
+  if (!isSupabaseConfigured() || !isUuid(item.storeId)) return null;
+  const payload = {
+    tenant_slug: item.tenantSlug,
+    store_id: item.storeId,
+    item_name: item.itemName.trim(),
+    daily_price: Math.max(0, Math.round(item.dailyPrice)),
+    notes: item.notes.trim(),
+  };
+
+  const query =
+    item.id && isUuid(item.id)
+      ? supabase
+          .from("rental_store_items")
+          .update(payload)
+          .eq("id", item.id)
+          .eq("tenant_slug", item.tenantSlug)
+          .select("*")
+          .single()
+      : supabase.from("rental_store_items").insert(payload).select("*").single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapRentalStoreCatalogRow(data as Record<string, unknown>);
+}
+
+export async function deleteRentalStoreItemFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("rental_store_items", tenantSlug, id);
+}
+
+function mapTenantAssetRow(row: Record<string, unknown>): TenantAssetItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    ownershipType: (row.ownership_type as TenantAssetItem["ownershipType"]) ?? "owned",
+    assetName: String(row.asset_name ?? ""),
+    category: String(row.category ?? "Peralatan"),
+    quantity: Number(row.quantity ?? 1),
+    assetCondition:
+      (row.asset_condition as TenantAssetItem["assetCondition"]) ?? "Baik",
+    rentalStoreId: row.rental_store_id ? String(row.rental_store_id) : null,
+    rentalStoreItemId: row.rental_store_item_id ? String(row.rental_store_item_id) : null,
+    storeNameSnapshot: String(row.store_name_snapshot ?? ""),
+    dailyRentalPrice: Number(row.daily_rental_price ?? 0),
+    rentalStartDate: row.rental_start_date ? String(row.rental_start_date) : null,
+    rentalEndDate: row.rental_end_date ? String(row.rental_end_date) : null,
+    rentalDays: Number(row.rental_days ?? 1),
+    totalRentalCost: Number(row.total_rental_cost ?? 0),
+    rentalStatus:
+      (row.rental_status as TenantAssetItem["rentalStatus"]) ?? "Sedang Disewa",
+    notes: String(row.notes ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchTenantAssetsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<TenantAssetItem[] | null> {
+  const rows = await fetchTenantRows("tenant_assets", tenantSlug, [
+    { column: "created_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapTenantAssetRow) : null;
+}
+
+export async function upsertTenantAssetToSupabase(
+  asset: Omit<TenantAssetItem, "id" | "createdAt" | "updatedAt"> & { id?: string }
+): Promise<TenantAssetItem | null> {
+  if (!isSupabaseConfigured()) return null;
+  const payload = {
+    tenant_slug: asset.tenantSlug,
+    ownership_type: asset.ownershipType,
+    asset_name: asset.assetName.trim(),
+    category: asset.category,
+    quantity: Math.max(1, Math.round(asset.quantity)),
+    asset_condition: asset.assetCondition,
+    rental_store_id:
+      asset.rentalStoreId && isUuid(asset.rentalStoreId) ? asset.rentalStoreId : null,
+    rental_store_item_id:
+      asset.rentalStoreItemId && isUuid(asset.rentalStoreItemId)
+        ? asset.rentalStoreItemId
+        : null,
+    store_name_snapshot: asset.storeNameSnapshot.trim(),
+    daily_rental_price: Math.max(0, Math.round(asset.dailyRentalPrice)),
+    rental_start_date: asset.rentalStartDate || null,
+    rental_end_date: asset.rentalEndDate || null,
+    rental_days: Math.max(1, Math.round(asset.rentalDays)),
+    total_rental_cost: Math.max(0, Math.round(asset.totalRentalCost)),
+    rental_status: asset.rentalStatus,
+    notes: asset.notes.trim(),
+  };
+
+  const query =
+    asset.id && isUuid(asset.id)
+      ? supabase
+          .from("tenant_assets")
+          .update(payload)
+          .eq("id", asset.id)
+          .eq("tenant_slug", asset.tenantSlug)
+          .select("*")
+          .single()
+      : supabase.from("tenant_assets").insert(payload).select("*").single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapTenantAssetRow(data as Record<string, unknown>);
+}
+
+export async function deleteTenantAssetFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("tenant_assets", tenantSlug, id);
+}
+
+/* ============================================================================
+ * PROPOSALS (SPLIT-VIEW PROPOSAL GENERATOR)
+ * ========================================================================== */
+
+function mapProposalRow(row: Record<string, unknown>): ProposalItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    title: String(row.title ?? ""),
+    templateKey: String(row.template_key ?? "client-offer"),
+    recipientName: String(row.recipient_name ?? ""),
+    recipientRole: String(row.recipient_role ?? ""),
+    proposalDate: String(row.proposal_date ?? ""),
+    validUntil: row.valid_until ? String(row.valid_until) : null,
+    openingLetter: String(row.opening_letter ?? ""),
+    highlights: Array.isArray(row.highlights_json)
+      ? row.highlights_json.map((item) => String(item))
+      : [],
+    packages: Array.isArray(row.packages_json)
+      ? (row.packages_json as ProposalPackageRow[])
+      : [],
+    deliverables: String(row.deliverables ?? ""),
+    terms: String(row.terms ?? ""),
+    closingCta: String(row.closing_cta ?? ""),
+    status: (row.status as ProposalItem["status"]) ?? "Draft",
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchProposalsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<ProposalItem[] | null> {
+  const rows = await fetchTenantRows("proposals", tenantSlug, [
+    { column: "updated_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapProposalRow) : null;
+}
+
+export async function upsertProposalToSupabase(
+  proposal: Omit<ProposalItem, "id" | "createdAt" | "updatedAt"> & { id?: string }
+): Promise<ProposalItem | null> {
+  if (!isSupabaseConfigured()) return null;
+  const payload = {
+    tenant_slug: proposal.tenantSlug,
+    title: proposal.title.trim(),
+    template_key: proposal.templateKey,
+    recipient_name: proposal.recipientName.trim(),
+    recipient_role: proposal.recipientRole.trim(),
+    proposal_date: proposal.proposalDate,
+    valid_until: proposal.validUntil || null,
+    opening_letter: proposal.openingLetter.trim(),
+    highlights_json: proposal.highlights.map((h) => h.trim()).filter(Boolean),
+    packages_json: proposal.packages.map((p) => ({
+      id: p.id,
+      name: p.name.trim(),
+      priceLabel: p.priceLabel.trim(),
+      description: p.description.trim(),
+    })),
+    deliverables: proposal.deliverables.trim(),
+    terms: proposal.terms.trim(),
+    closing_cta: proposal.closingCta.trim(),
+    status: proposal.status,
+  };
+
+  const query =
+    proposal.id && isUuid(proposal.id)
+      ? supabase
+          .from("proposals")
+          .update(payload)
+          .eq("id", proposal.id)
+          .eq("tenant_slug", proposal.tenantSlug)
+          .select("*")
+          .single()
+      : supabase.from("proposals").insert(payload).select("*").single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapProposalRow(data as Record<string, unknown>);
+}
+
+export async function deleteProposalFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("proposals", tenantSlug, id);
+}
+
+/* ============================================================================
+ * CS REPLY SCRIPTS (TEMPLATE BALASAN CS COPY-PASTE & EDIT)
+ * ========================================================================== */
+
+function mapCsReplyScriptRow(row: Record<string, unknown>): CsReplyScriptItem {
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    templateKey: row.template_key ? String(row.template_key) : null,
+    category: String(row.category ?? "Umum"),
+    title: String(row.title ?? ""),
+    body: String(row.body ?? ""),
+    sortOrder: Number(row.sort_order ?? 100),
+    isDeleted: Boolean(row.is_deleted ?? false),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchCsReplyScriptsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<CsReplyScriptItem[] | null> {
+  const rows = await fetchTenantRows("cs_reply_scripts", tenantSlug, [
+    { column: "sort_order", ascending: true },
+    { column: "created_at", ascending: true },
+  ]);
+  return rows ? rows.map(mapCsReplyScriptRow) : null;
+}
+
+export async function upsertCsReplyScriptToSupabase(
+  tenantSlug: TenantSlug,
+  item: {
+    id?: string;
+    templateKey?: string | null;
+    category: string;
+    title: string;
+    body: string;
+    sortOrder?: number;
+    isDeleted?: boolean;
+  }
+): Promise<CsReplyScriptItem | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  const payload = {
+    tenant_slug: tenantSlug,
+    template_key: item.templateKey || null,
+    category: item.category.trim(),
+    title: item.title.trim(),
+    body: item.body.trim(),
+    sort_order: typeof item.sortOrder === "number" ? item.sortOrder : 100,
+    is_deleted: Boolean(item.isDeleted ?? false),
+  };
+
+  let query;
+  if (item.id && isUuid(item.id)) {
+    query = supabase
+      .from("cs_reply_scripts")
+      .update(payload)
+      .eq("id", item.id)
+      .eq("tenant_slug", tenantSlug)
+      .select("*")
+      .single();
+  } else if (payload.template_key) {
+    query = supabase
+      .from("cs_reply_scripts")
+      .upsert(payload, { onConflict: "tenant_slug,template_key" })
+      .select("*")
+      .single();
+  } else {
+    query = supabase.from("cs_reply_scripts").insert(payload).select("*").single();
+  }
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapCsReplyScriptRow(data as Record<string, unknown>);
+}
+
+export async function deleteCsReplyScriptFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("cs_reply_scripts", tenantSlug, id);
+}
