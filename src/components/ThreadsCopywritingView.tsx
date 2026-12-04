@@ -31,6 +31,7 @@ import { useTenantCollection } from "@/hooks/useTenantCollection";
 import {
   deleteThreadsCopywritingFromSupabase,
   fetchThreadsCopywritingsFromSupabase,
+  isSupabaseConfigured,
   upsertThreadsCopywritingToSupabase,
 } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -59,10 +60,10 @@ const STATUS_OPTIONS: ThreadsCopywritingStatus[] = [
 ];
 
 const STATUS_BADGE_STYLE: Record<ThreadsCopywritingStatus, string> = {
-  Draft: "bg-muted text-muted-foreground border-border",
-  "Siap Post": "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-  "Sudah Dipost":
-    "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+  Draft:
+    "bg-zinc-200/90 text-zinc-900 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700",
+  "Siap Post": "bg-blue-600 text-white border-blue-600 [&>svg]:text-white",
+  "Sudah Dipost": "bg-emerald-700 text-white border-emerald-700 [&>svg]:text-white",
 };
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -427,6 +428,19 @@ export function ThreadsCopywritingView({ tenant }: { tenant: TenantProfile }) {
           <span>Buat Copywriting</span>
         </Button>
       </div>
+
+      {/* ENV NOT CONFIGURED NOTICE (HANYA MUNCUL JIKA DEPLOYMENT BELUM PUNYA ENV SUPABASE) */}
+      {!isSupabaseConfigured() && (
+        <Alert className="rounded-xl border-blue-300 bg-blue-50 text-blue-950">
+          <AlertCircle className="h-4 w-4 text-blue-700" />
+          <AlertDescription className="text-xs">
+            Koneksi database belum aktif pada deployment ini (menampilkan data lokal browser).
+            Pastikan <code className="font-mono font-semibold">VITE_SUPABASE_URL</code> dan{" "}
+            <code className="font-mono font-semibold">VITE_SUPABASE_PUBLISHABLE_KEY</code> sudah
+            diatur pada Environment Variables hosting lalu lakukan redeploy.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* SYNC ERROR NOTICE */}
       {syncError && (
