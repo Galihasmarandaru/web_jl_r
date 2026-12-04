@@ -230,16 +230,12 @@ export function DiagramView({ tenant }: DiagramViewProps) {
 
       if (cancelled) return;
 
-      const signature = JSON.stringify({
-        elements: resolvedElements,
-        viewport: resolvedViewport,
-        prefs: resolvedPrefs,
-      });
+      const elementsSignature = JSON.stringify(resolvedElements);
       // Jika remote kosong tapi ada elemen lokal & Supabase aktif, biarkan signature kosong
       // agar autosave langsung menyinkronkan data lokal ke database.
       const shouldPushLocalToRemote =
         !loadedFromRemote && isSupabaseConfigured() && resolvedElements.length > 0;
-      lastSavedSignatureRef.current = shouldPushLocalToRemote ? "" : signature;
+      lastSavedSignatureRef.current = shouldPushLocalToRemote ? "" : elementsSignature;
 
       setDraftElements(null);
       setHistory(createHistory(resolvedElements) as DiagramHistoryState);
@@ -268,12 +264,8 @@ export function DiagramView({ tenant }: DiagramViewProps) {
     const { elements: currentElements, viewport: currentViewport, prefs } =
       latestPayloadRef.current;
 
-    const signature = JSON.stringify({
-      elements: currentElements,
-      viewport: currentViewport,
-      prefs,
-    });
-    if (signature === lastSavedSignatureRef.current) return;
+    const elementsSignature = JSON.stringify(currentElements);
+    if (elementsSignature === lastSavedSignatureRef.current) return;
 
     // Simpan lokal segera agar tidak pernah hilang saat refresh/offline
     writeLocalDiagram(tenant.slug, {
@@ -285,7 +277,7 @@ export function DiagramView({ tenant }: DiagramViewProps) {
     });
 
     if (!isSupabaseConfigured()) {
-      lastSavedSignatureRef.current = signature;
+      lastSavedSignatureRef.current = elementsSignature;
       setSyncState("local");
       return;
     }
@@ -299,7 +291,7 @@ export function DiagramView({ tenant }: DiagramViewProps) {
         prefs,
       });
       if (saved) {
-        lastSavedSignatureRef.current = signature;
+        lastSavedSignatureRef.current = elementsSignature;
         setSyncState("saved");
       } else {
         setSyncState("local");
@@ -309,9 +301,12 @@ export function DiagramView({ tenant }: DiagramViewProps) {
     }
   }, [tenant.slug, designMeta.name]);
 
-  // Debounced autosave setiap ada perubahan pada committed elements, viewport, atau preferensi
+  // Debounced autosave HANYA saat committed elements berubah (tambah shape/9 panel, edit teks, geser/ubah/hapus shape)
+  // Tidak dipicu oleh pergerakan pan/scroll/zoom canvas (viewport) maupun toggle tampilan
   React.useEffect(() => {
     if (!ready) return;
+    const currentSignature = JSON.stringify(history.present);
+    if (currentSignature === lastSavedSignatureRef.current) return;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(() => {
       void flushActiveScene();
@@ -319,7 +314,7 @@ export function DiagramView({ tenant }: DiagramViewProps) {
     return () => {
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     };
-  }, [ready, history.present, viewport, dark, showGrid, flushActiveScene]);
+  }, [ready, history.present, flushActiveScene]);
 
   // Flush saat pindah tab / koneksi kembali online / tutup halaman / unmount
   React.useEffect(() => {
