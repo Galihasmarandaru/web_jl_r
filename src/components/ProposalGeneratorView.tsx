@@ -167,6 +167,34 @@ function buildStateFromTemplate(template: ProposalTemplateConfig): ProposalEdito
   };
 }
 
+function parseBulletLines(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*[•\-*]\s*/, "").trim())
+    .filter(Boolean);
+}
+
+function splitHighlight(text: string): { lead?: string; rest: string } {
+  const idx = text.indexOf(":");
+  if (idx > 0 && idx <= 40) {
+    const lead = text.slice(0, idx).trim();
+    const rest = text.slice(idx + 1).trim();
+    if (lead && rest) {
+      return { lead, rest };
+    }
+  }
+  return { rest: text };
+}
+
+function chunkArray<T>(items: T[], size: number): T[][] {
+  if (size <= 0 || items.length === 0) return [];
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size));
+  }
+  return chunks;
+}
+
 function buildPlainTextProposal(draft: ProposalEditorState, tenant: TenantProfile): string {
   const lines: string[] = [
     `*${draft.title.toUpperCase()}*`,
@@ -278,6 +306,34 @@ export function ProposalGeneratorView({
     setFormError(null);
     setSaveMessage(null);
   }, [tenant.slug, templates]);
+
+  // Aktifkan ukuran cetak A5 Landscape khusus saat halaman Proposal terbuka
+  React.useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.classList.add("proposal-print-a5-landscape");
+
+    const styleId = "proposal-a5-landscape-page-rule";
+    let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = styleId;
+      styleEl.textContent = `
+        @media print {
+          @page {
+            size: A5 landscape;
+            margin: 0;
+          }
+        }
+      `;
+      document.head.appendChild(styleEl);
+    }
+
+    return () => {
+      document.body.classList.remove("proposal-print-a5-landscape");
+      const existing = document.getElementById(styleId);
+      if (existing) existing.remove();
+    };
+  }, []);
 
   const activeTemplateMeta = React.useMemo(
     () => templates.find((t) => t.key === draft.templateKey) ?? templates[0],
@@ -512,8 +568,115 @@ export function ProposalGeneratorView({
     [draft.highlights]
   );
 
+  const cleanDeliverablesLines = React.useMemo(
+    () => parseBulletLines(draft.deliverables),
+    [draft.deliverables]
+  );
+
+  const cleanTermsLines = React.useMemo(
+    () => parseBulletLines(draft.terms),
+    [draft.terms]
+  );
+
+  const proposalSheets = React.useMemo(() => {
+    type SheetDef =
+      | {
+          key: string;
+          label: string;
+          kind: "cover";
+          highlights: string[];
+        }
+      | {
+          key: string;
+          label: string;
+          kind: "extra-highlights";
+          highlights: string[];
+          startIndex: number;
+        }
+      | {
+          key: string;
+          label: string;
+          kind: "packages";
+          packages: ProposalPackageRow[];
+          startIndex: number;
+          chunkIndex: number;
+          chunkTotal: number;
+        }
+      | {
+          key: string;
+          label: string;
+          kind: "details-closing";
+        };
+
+    const sheets: SheetDef[] = [];
+
+    // Halaman 1: Sampul, Penerima, Surat Pembuka & maks 4 Keunggulan Utama
+    const primaryHighlights = cleanHighlightsPreview.slice(0, 4);
+    sheets.push({
+      key: "sheet-cover",
+      label: "Sampul, Pembuka & Keunggulan",
+      kind: "cover",
+      highlights: primaryHighlights,
+    });
+
+    // Halaman lanjutan keunggulan (hanya jika > 4 item)
+    const remainingHighlights = cleanHighlightsPreview.slice(4);
+    if (remainingHighlights.length > 0) {
+      const extraChunks = chunkArray(remainingHighlights, 6);
+      extraChunks.forEach((chunk, idx) => {
+        sheets.push({
+          key: `sheet-highlights-${idx}`,
+          label: `Keunggulan Tambahan${extraChunks.length > 1 ? ` (${idx + 1}/${extraChunks.length})` : ""}`,
+          kind: "extra-highlights",
+          highlights: chunk,
+          startIndex: 4 + idx * 6,
+        });
+      });
+    }
+
+    // Halaman Paket Harga (otomatis pecah per 4 paket agar tidak pernah terpotong)
+    const validPackages = draft.packages.filter(
+      (p) => p.name.trim() || p.priceLabel.trim() || p.description.trim()
+    );
+    if (validPackages.length > 0) {
+      const pkgChunks = chunkArray(validPackages, 4);
+      pkgChunks.forEach((chunk, idx) => {
+        sheets.push({
+          key: `sheet-packages-${idx}`,
+          label: `Pilihan Paket & Harga${pkgChunks.length > 1 ? ` (${idx + 1}/${pkgChunks.length})` : ""}`,
+          kind: "packages",
+          packages: chunk,
+          startIndex: idx * 4,
+          chunkIndex: idx,
+          chunkTotal: pkgChunks.length,
+        });
+      });
+    }
+
+    // Halaman Output, Syarat & Ketentuan + CTA Penutup
+    if (
+      cleanDeliverablesLines.length > 0 ||
+      cleanTermsLines.length > 0 ||
+      draft.closingCta.trim().length > 0
+    ) {
+      sheets.push({
+        key: "sheet-details-closing",
+        label: "Output, Ketentuan & Penutup",
+        kind: "details-closing",
+      });
+    }
+
+    return sheets;
+  }, [
+    cleanHighlightsPreview,
+    draft.packages,
+    cleanDeliverablesLines,
+    cleanTermsLines,
+    draft.closingCta,
+  ]);
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 print:space-y-0">
       {/* HEADER & ACTION TOOLBAR (TIDAK IKUT TERCETAK) */}
       <div className="space-y-4 no-print">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -521,9 +684,6 @@ export function ProposalGeneratorView({
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               Generate Proposal
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Sunting konten proposal di sisi kiri dan pantau hasil tampilan dokumen secara langsung di sisi kanan sebelum mencetak PDF.
-            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -560,7 +720,7 @@ export function ProposalGeneratorView({
               className="gap-1.5 text-xs sm:text-sm"
             >
               <Printer className="h-4 w-4" />
-              Cetak / Simpan PDF
+              Export PDF (A5 Landscape)
             </Button>
           </div>
         </div>
@@ -607,7 +767,7 @@ export function ProposalGeneratorView({
       </div>
 
       {/* SPLIT WORKSPACE: KIRI = EDITOR, KANAN = LIVE PREVIEW */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      <div className="proposal-print-root grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* SISI KIRI: PANEL EDITOR */}
         <div
           className={cn(
@@ -1046,197 +1206,442 @@ export function ProposalGeneratorView({
           </Card>
         </div>
 
-        {/* SISI KANAN: LIVE DOCUMENT PREVIEW (SIAP CETAK PDF) */}
+        {/* SISI KANAN: LIVE DOCUMENT PREVIEW (A5 LANDSCAPE MULTI-HALAMAN SIAP EXPORT PDF) */}
         <div
           className={cn(
-            "min-w-0 lg:col-span-7 lg:sticky lg:top-20 print:static print:block",
+            "min-w-0 lg:col-span-7 lg:sticky lg:top-20 print:static print:block print:w-full",
             mobilePane === "editor" ? "hidden lg:block" : "block"
           )}
         >
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground no-print">
-            <span className="font-semibold uppercase tracking-wider">
-              Live Preview Dokumen Proposal
-            </span>
-            <span>Pembaruan otomatis saat Anda mengetik</span>
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground no-print">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold uppercase tracking-wider">
+                Live Preview Proposal
+              </span>
+              <Badge
+                variant="outline"
+                className="border-primary/30 bg-primary/5 text-primary text-[10px] font-bold"
+              >
+                A5 Landscape · {proposalSheets.length} Halaman
+              </Badge>
+            </div>
+            <span>Proporsi 210 × 148 mm siap Export PDF</span>
           </div>
 
-          <article className="overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-sm break-words print:border-0 print:shadow-none">
-            {/* Document Top Accent Bar */}
-            <div className="h-2.5 w-full bg-primary" />
+          <div className="proposal-sheet-stack space-y-5">
+            {proposalSheets.map((sheet, sheetIdx) => {
+              const pageNumber = sheetIdx + 1;
+              const totalPages = proposalSheets.length;
 
-            {/* Document Letterhead */}
-            <header className="border-b border-border bg-muted/20 px-5 py-6 sm:px-8">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex min-w-0 items-start gap-3.5">
-                  {tenant.logoUrl ? (
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background p-1.5">
-                      <img
-                        src={tenant.logoUrl}
-                        alt={tenant.name}
-                        className="h-9 w-auto object-contain"
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground font-extrabold text-base shadow-xs">
-                      {tenant.initials}
-                    </div>
-                  )}
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-lg font-extrabold tracking-tight text-foreground">
-                        {tenant.name}
-                      </span>
-                      <Badge variant="brand" className="text-[10px]">
-                        {tenant.badge}
-                      </Badge>
-                    </div>
-                    <p className="mt-1 max-w-md text-xs text-muted-foreground leading-relaxed">
-                      {tenant.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="text-left sm:text-right text-xs text-muted-foreground space-y-0.5 shrink-0">
-                  <p className="font-semibold text-foreground">
-                    {formatDateIndo(draft.proposalDate)}
-                  </p>
-                  {draft.validUntil && (
-                    <p>Berlaku s/d {formatDateIndo(draft.validUntil)}</p>
-                  )}
-                  <p className="pt-1">IG: {tenant.instagramHandle}</p>
-                  <p>TikTok: {tenant.tiktokHandle}</p>
-                </div>
-              </div>
-            </header>
-
-            {/* Document Body */}
-            <div className="space-y-6 px-5 py-6 sm:px-8 sm:py-7">
-              {/* Title & Recipient Block */}
-              <div className="space-y-3 border-b border-border/70 pb-5">
-                <Badge
-                  variant="outline"
-                  className="border-primary/30 text-primary text-[11px] font-semibold"
-                >
-                  {activeTemplateMeta.badge}
-                </Badge>
-                <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl leading-snug">
-                  {draft.title || "Judul Proposal"}
-                </h1>
-
-                {(draft.recipientName || draft.recipientRole) && (
-                  <div className="rounded-lg border border-border bg-muted/25 px-4 py-3 text-sm">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      {activeTemplateMeta.recipientLabel || "Ditujukan Kepada"}
-                    </p>
-                    <p className="mt-0.5 font-bold text-foreground">
-                      {draft.recipientName || "-"}
-                    </p>
-                    {draft.recipientRole && (
-                      <p className="text-xs text-muted-foreground">{draft.recipientRole}</p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Opening Letter */}
-              {draft.openingLetter.trim() && (
-                <section className="space-y-2">
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">
-                    {draft.openingLetter}
-                  </p>
-                </section>
-              )}
-
-              {/* Highlights */}
-              {cleanHighlightsPreview.length > 0 && (
-                <section className="space-y-2.5">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Mengapa Bekerja Sama dengan {tenant.name}?
-                  </h3>
-                  <ul className="grid grid-cols-1 gap-2">
-                    {cleanHighlightsPreview.map((hl, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-2.5 rounded-lg border border-border/70 bg-background px-3.5 py-2.5 text-sm leading-relaxed"
-                      >
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
-                        <span className="text-foreground/90">{hl}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-
-              {/* Packages */}
-              {draft.packages.length > 0 && (
-                <section className="space-y-3">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-primary">
-                    Pilihan Paket &amp; Skema Penawaran
-                  </h3>
-                  <div className="space-y-2.5">
-                    {draft.packages.map((pkg, idx) => (
+              const renderContinuationHeader = (sectionTitle: string) => (
+                <header className="flex items-center justify-between gap-3 border-b border-border/80 bg-muted/25 px-5 py-2.5 print:px-[9mm] print:py-[3.5mm]">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {tenant.logoUrl ? (
                       <div
-                        key={pkg.id}
-                        className="rounded-lg border border-border bg-muted/15 p-4 space-y-1.5 break-inside-avoid"
-                      >
-                        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                          <h4 className="min-w-0 font-bold text-foreground text-base">
-                            {idx + 1}. {pkg.name || "Nama Paket"}
-                          </h4>
-                          <span className="font-extrabold text-primary text-sm sm:text-base shrink-0">
-                            {pkg.priceLabel || "-"}
-                          </span>
-                        </div>
-                        {pkg.description && (
-                          <p className="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                            {pkg.description}
-                          </p>
+                        className={cn(
+                          "h-7 w-7 shrink-0 rounded-lg overflow-hidden flex items-center justify-center shadow-2xs",
+                          !tenant.logoIsSolid && "border border-border bg-background p-1"
                         )}
+                      >
+                        <img
+                          src={tenant.logoUrl}
+                          alt={tenant.name}
+                          className={cn(
+                            "h-full w-full [print-color-adjust:exact]",
+                            tenant.logoIsSolid ? "object-cover" : "object-contain"
+                          )}
+                        />
                       </div>
-                    ))}
+                    ) : (
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground text-[10px] font-extrabold">
+                        {tenant.initials}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-primary leading-tight">
+                        {sectionTitle}
+                      </p>
+                      <p className="text-xs font-extrabold text-foreground truncate leading-tight">
+                        {draft.title || "Judul Proposal"}
+                      </p>
+                    </div>
                   </div>
-                </section>
-              )}
+                  <div className="text-right text-[10px] text-muted-foreground shrink-0 leading-tight">
+                    <p className="font-semibold text-foreground">{tenant.name}</p>
+                    <p>{formatDateIndo(draft.proposalDate)}</p>
+                  </div>
+                </header>
+              );
 
-              {/* Deliverables & Terms Grid */}
-              {(draft.deliverables.trim() || draft.terms.trim()) && (
-                <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {draft.deliverables.trim() && (
-                    <div className="rounded-lg border border-border bg-background p-4 space-y-2 break-inside-avoid">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-primary">
-                        Output yang Diterima
-                      </h3>
-                      <p className="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-foreground/90">
-                        {draft.deliverables}
-                      </p>
-                    </div>
-                  )}
-                  {draft.terms.trim() && (
-                    <div className="rounded-lg border border-border bg-background p-4 space-y-2 break-inside-avoid">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-primary">
-                        Syarat &amp; Ketentuan
-                      </h3>
-                      <p className="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-foreground/90">
-                        {draft.terms}
-                      </p>
-                    </div>
-                  )}
-                </section>
-              )}
+              const renderSheetFooter = () => (
+                <footer className="mt-auto flex items-center justify-between gap-2 border-t border-border/70 bg-muted/20 px-5 py-2 text-[10px] text-muted-foreground print:px-[9mm] print:py-[2.5mm]">
+                  <div className="flex items-center gap-1.5 min-w-0 truncate">
+                    <span className="font-bold text-foreground">{tenant.name}</span>
+                    <span>·</span>
+                    <span className="truncate">
+                      IG {tenant.instagramHandle} · TikTok {tenant.tiktokHandle}
+                    </span>
+                  </div>
+                  <span className="shrink-0 font-bold text-foreground tabular-nums">
+                    Hal {pageNumber} / {totalPages}
+                  </span>
+                </footer>
+              );
 
-              {/* Closing CTA */}
-              {draft.closingCta.trim() && (
-                <section className="rounded-lg border border-primary/25 bg-primary/5 px-4 py-4 space-y-1.5 break-inside-avoid">
-                  <p className="text-sm font-medium leading-relaxed text-foreground">
-                    {draft.closingCta}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Salam hangat, <strong>Tim {tenant.name}</strong> ({tenant.instagramHandle})
-                  </p>
-                </section>
-              )}
-            </div>
-          </article>
+              return (
+                <div key={sheet.key} className="proposal-sheet-wrapper space-y-1.5">
+                  <div className="flex items-center justify-between px-1 text-[11px] text-muted-foreground no-print">
+                    <span className="font-semibold">
+                      Halaman {pageNumber} — {sheet.label}
+                    </span>
+                    <span className="text-[10px]">210 × 148 mm</span>
+                  </div>
+
+                  <article className="proposal-a5-sheet flex flex-col overflow-hidden rounded-xl border border-border bg-card text-foreground shadow-sm break-words sm:aspect-[210/148]">
+                    {/* Top Brand Accent Bar */}
+                    <div className="h-1.5 w-full shrink-0 bg-primary [print-color-adjust:exact]" />
+
+                    {sheet.kind === "cover" && (
+                      <>
+                        {/* Compact Letterhead */}
+                        <header className="flex items-center justify-between gap-3 border-b border-border/80 bg-muted/25 px-5 py-3 print:px-[9mm] print:py-[4mm]">
+                          {tenant.logoFullUrl ? (
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <img
+                                src={tenant.logoFullUrl}
+                                alt={tenant.name}
+                                className="h-10 sm:h-11 print:h-[11.5mm] w-auto rounded-lg shadow-2xs object-contain shrink-0 [print-color-adjust:exact]"
+                              />
+                              <div className="min-w-0">
+                                <Badge variant="brand" className="text-[9px] px-1.5 py-0">
+                                  {tenant.badge}
+                                </Badge>
+                                <p className="mt-0.5 text-[10px] text-muted-foreground leading-snug line-clamp-2 max-w-[260px]">
+                                  {tenant.description}
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              {tenant.logoUrl ? (
+                                <div
+                                  className={cn(
+                                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg overflow-hidden",
+                                    !tenant.logoIsSolid && "border border-border bg-background p-1"
+                                  )}
+                                >
+                                  <img
+                                    src={tenant.logoUrl}
+                                    alt={tenant.name}
+                                    className={cn(
+                                      "h-full w-full",
+                                      tenant.logoIsSolid ? "object-cover" : "object-contain"
+                                    )}
+                                  />
+                                </div>
+                              ) : (
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-extrabold text-sm">
+                                  {tenant.initials}
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-sm font-extrabold text-foreground truncate">
+                                    {tenant.name}
+                                  </span>
+                                  <Badge variant="brand" className="text-[9px] px-1.5 py-0">
+                                    {tenant.badge}
+                                  </Badge>
+                                </div>
+                                <p className="text-[10px] text-muted-foreground line-clamp-1">
+                                  {tenant.description}
+                                </p>
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="text-right text-[10px] text-muted-foreground space-y-0.5 shrink-0 leading-tight">
+                            <p className="font-bold text-foreground">
+                              {formatDateIndo(draft.proposalDate)}
+                            </p>
+                            {draft.validUntil && (
+                              <p>Berlaku s/d {formatDateIndo(draft.validUntil)}</p>
+                            )}
+                            <p className="pt-0.5 font-medium text-foreground/80">
+                              {tenant.instagramHandle}
+                            </p>
+                          </div>
+                        </header>
+
+                        {/* Body Slide 1: Title + Recipient (2 cols) -> Opening -> Highlights 2x2 */}
+                        <div className="flex flex-1 flex-col justify-between gap-3 px-5 py-3.5 print:px-[9mm] print:py-[4.5mm]">
+                          <div className="grid grid-cols-1 sm:grid-cols-12 print:grid-cols-12 gap-3 items-start border-b border-border/60 pb-2.5">
+                            <div
+                              className={cn(
+                                "space-y-1",
+                                draft.recipientName || draft.recipientRole
+                                  ? "sm:col-span-7 print:col-span-7"
+                                  : "sm:col-span-12 print:col-span-12"
+                              )}
+                            >
+                              <Badge
+                                variant="outline"
+                                className="border-primary/35 text-primary text-[9px] font-bold px-2 py-0"
+                              >
+                                {activeTemplateMeta.badge}
+                              </Badge>
+                              <h1 className="text-base sm:text-lg print:text-[14pt] font-extrabold tracking-tight text-foreground leading-snug">
+                                {draft.title || "Judul Proposal"}
+                              </h1>
+                            </div>
+
+                            {(draft.recipientName || draft.recipientRole) && (
+                              <div className="sm:col-span-5 print:col-span-5 rounded-lg border border-border bg-muted/30 px-3 py-2 text-[11px] leading-snug">
+                                <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                                  {activeTemplateMeta.recipientLabel || "Ditujukan Kepada"}
+                                </p>
+                                <p className="mt-0.5 font-extrabold text-foreground truncate">
+                                  {draft.recipientName || "-"}
+                                </p>
+                                {draft.recipientRole && (
+                                  <p className="text-[10px] text-muted-foreground line-clamp-2">
+                                    {draft.recipientRole}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {draft.openingLetter.trim() && (
+                            <p className="whitespace-pre-line text-[11px] sm:text-xs print:text-[8.8pt] leading-relaxed text-foreground/90">
+                              {draft.openingLetter}
+                            </p>
+                          )}
+
+                          {sheet.highlights.length > 0 && (
+                            <section className="space-y-1.5">
+                              <h3 className="text-[10px] font-extrabold uppercase tracking-wider text-primary">
+                                Keunggulan Utama {tenant.name}
+                              </h3>
+                              <ul className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-2">
+                                {sheet.highlights.map((hl, idx) => {
+                                  const parsed = splitHighlight(hl);
+                                  return (
+                                    <li
+                                      key={idx}
+                                      className="flex items-start gap-2 rounded-lg border border-border/75 bg-background/80 px-2.5 py-2 text-[10.5px] print:text-[8.2pt] leading-snug"
+                                    >
+                                      <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary [print-color-adjust:exact]" />
+                                      <span className="text-foreground/90">
+                                        {parsed.lead && (
+                                          <strong className="font-bold text-foreground">
+                                            {parsed.lead}:{" "}
+                                          </strong>
+                                        )}
+                                        {parsed.rest}
+                                      </span>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </section>
+                          )}
+                        </div>
+
+                        {renderSheetFooter()}
+                      </>
+                    )}
+
+                    {sheet.kind === "extra-highlights" && (
+                      <>
+                        {renderContinuationHeader("Keunggulan & Nilai Tambah")}
+                        <div className="flex-1 px-5 py-4 print:px-[9mm] print:py-[5mm]">
+                          <ul className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-2.5">
+                            {sheet.highlights.map((hl, idx) => {
+                              const parsed = splitHighlight(hl);
+                              return (
+                                <li
+                                  key={idx}
+                                  className="flex items-start gap-2 rounded-lg border border-border/80 bg-background/85 px-3 py-2.5 text-[11px] print:text-[8.6pt] leading-snug"
+                                >
+                                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[9px] font-extrabold text-primary">
+                                    {sheet.startIndex + idx + 1}
+                                  </span>
+                                  <span className="text-foreground/90">
+                                    {parsed.lead && (
+                                      <strong className="font-bold text-foreground">
+                                        {parsed.lead}:{" "}
+                                      </strong>
+                                    )}
+                                    {parsed.rest}
+                                  </span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                        {renderSheetFooter()}
+                      </>
+                    )}
+
+                    {sheet.kind === "packages" && (
+                      <>
+                        {renderContinuationHeader(
+                          `Pilihan Paket & Skema Penawaran${
+                            sheet.chunkTotal > 1
+                              ? ` (${sheet.chunkIndex + 1}/${sheet.chunkTotal})`
+                              : ""
+                          }`
+                        )}
+
+                        <div className="flex flex-1 flex-col justify-center px-5 py-3.5 print:px-[9mm] print:py-[5mm]">
+                          <div
+                            className={cn(
+                              "grid gap-3",
+                              sheet.packages.length === 1
+                                ? "grid-cols-1"
+                                : "grid-cols-1 sm:grid-cols-2 print:grid-cols-2"
+                            )}
+                          >
+                            {sheet.packages.map((pkg, idx) => {
+                              const descLines = parseBulletLines(pkg.description || "");
+                              return (
+                                <div
+                                  key={pkg.id}
+                                  className="flex flex-col rounded-xl border border-border bg-background/85 p-3.5 print:p-[4mm] space-y-2 shadow-2xs"
+                                >
+                                  <div className="flex items-start justify-between gap-2 border-b border-border/60 pb-2">
+                                    <div className="min-w-0">
+                                      <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                                        Opsi {sheet.startIndex + idx + 1}
+                                      </span>
+                                      <h4 className="font-extrabold text-foreground text-xs sm:text-sm print:text-[10pt] leading-snug">
+                                        {pkg.name || "Nama Paket"}
+                                      </h4>
+                                    </div>
+                                    <span className="shrink-0 rounded-md bg-primary/10 px-2 py-1 text-[11px] print:text-[9pt] font-extrabold text-primary [print-color-adjust:exact]">
+                                      {pkg.priceLabel || "-"}
+                                    </span>
+                                  </div>
+
+                                  {descLines.length > 0 && (
+                                    <ul className="space-y-1">
+                                      {descLines.map((line, lineIdx) => (
+                                        <li
+                                          key={lineIdx}
+                                          className="flex items-start gap-1.5 text-[10.5px] print:text-[8.4pt] leading-snug text-foreground/85"
+                                        >
+                                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/80 [print-color-adjust:exact]" />
+                                          <span>{line}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {renderSheetFooter()}
+                      </>
+                    )}
+
+                    {sheet.kind === "details-closing" && (
+                      <>
+                        {renderContinuationHeader("Output, Ketentuan & Langkah Selanjutnya")}
+
+                        <div className="flex flex-1 flex-col justify-between gap-3 px-5 py-3.5 print:px-[9mm] print:py-[4.5mm]">
+                          {(cleanDeliverablesLines.length > 0 || cleanTermsLines.length > 0) && (
+                            <div
+                              className={cn(
+                                "grid gap-3",
+                                cleanDeliverablesLines.length > 0 && cleanTermsLines.length > 0
+                                  ? "grid-cols-1 sm:grid-cols-2 print:grid-cols-2"
+                                  : "grid-cols-1"
+                              )}
+                            >
+                              {cleanDeliverablesLines.length > 0 && (
+                                <div className="rounded-xl border border-border bg-background/85 p-3.5 print:p-[4mm] space-y-2">
+                                  <h3 className="text-[10px] font-extrabold uppercase tracking-wider text-primary border-b border-border/60 pb-1.5">
+                                    Output yang Diterima
+                                  </h3>
+                                  <ul className="space-y-1.5">
+                                    {cleanDeliverablesLines.map((line, i) => (
+                                      <li
+                                        key={i}
+                                        className="flex items-start gap-2 text-[10.5px] print:text-[8.4pt] leading-snug text-foreground/90"
+                                      >
+                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary [print-color-adjust:exact]" />
+                                        <span>{line}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+
+                              {cleanTermsLines.length > 0 && (
+                                <div className="rounded-xl border border-border bg-background/85 p-3.5 print:p-[4mm] space-y-2">
+                                  <h3 className="text-[10px] font-extrabold uppercase tracking-wider text-primary border-b border-border/60 pb-1.5">
+                                    Syarat &amp; Ketentuan
+                                  </h3>
+                                  <ul className="space-y-1.5">
+                                    {cleanTermsLines.map((line, i) => (
+                                      <li
+                                        key={i}
+                                        className="flex items-start gap-2 text-[10.5px] print:text-[8.4pt] leading-snug text-foreground/90"
+                                      >
+                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary [print-color-adjust:exact]" />
+                                        <span>{line}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {draft.closingCta.trim() && (
+                            <section className="rounded-xl border border-primary/30 bg-primary/8 px-4 py-3 print:px-[4.5mm] print:py-[3.5mm] flex flex-col sm:flex-row print:flex-row sm:items-center print:items-center justify-between gap-3 [print-color-adjust:exact]">
+                              <div className="flex items-center gap-3 min-w-0">
+                                {tenant.logoUrl && (
+                                  <img
+                                    src={tenant.logoUrl}
+                                    alt={tenant.name}
+                                    className={cn(
+                                      "h-9 w-9 shrink-0 rounded-lg shadow-2xs [print-color-adjust:exact]",
+                                      tenant.logoIsSolid ? "object-cover" : "object-contain"
+                                    )}
+                                  />
+                                )}
+                                <div className="min-w-0 space-y-0.5">
+                                  <p className="text-xs print:text-[9pt] font-semibold leading-snug text-foreground">
+                                    {draft.closingCta}
+                                  </p>
+                                  <p className="text-[10px] text-muted-foreground">
+                                    Salam hangat,{" "}
+                                    <strong className="text-foreground">Tim {tenant.name}</strong>
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="shrink-0 text-left sm:text-right print:text-right text-[10px] leading-snug text-foreground/85 border-t sm:border-t-0 sm:border-l print:border-t-0 print:border-l border-primary/20 pt-2 sm:pt-0 sm:pl-3 print:pt-0 print:pl-3">
+                                <p className="font-bold text-primary">Kontak &amp; Portofolio</p>
+                                <p>IG: {tenant.instagramHandle}</p>
+                                <p>TikTok: {tenant.tiktokHandle}</p>
+                              </div>
+                            </section>
+                          )}
+                        </div>
+
+                        {renderSheetFooter()}
+                      </>
+                    )}
+                  </article>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

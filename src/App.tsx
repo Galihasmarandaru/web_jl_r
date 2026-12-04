@@ -32,20 +32,23 @@ import {
   MessageSquareText,
   Package,
   Printer,
+  Shapes,
   User,
 } from "lucide-react";
-import { SiInstagram, SiTiktok } from "react-icons/si";
+import { SiInstagram, SiThreads, SiTiktok } from "react-icons/si";
 import { AssetsInventoryView } from "@/components/AssetsInventoryView";
 import { ClientBriefView } from "@/components/ClientBriefView";
 import { ContentIdeasManagerView } from "@/components/ContentIdeasManagerView";
 import { ContentScheduleView } from "@/components/ContentScheduleView";
 import { CsScriptsView } from "@/components/CsScriptsView";
+import { DiagramView } from "@/components/DiagramView";
 import { FieldPlaybookView } from "@/components/FieldPlaybookView";
 import { InstagramTab } from "@/components/InstagramTab";
 import { LoginPage } from "@/components/LoginPage";
 import { PartnersCreatorsView } from "@/components/PartnersCreatorsView";
 import { PricingCalculatorView } from "@/components/PricingCalculatorView";
 import { ProposalGeneratorView } from "@/components/ProposalGeneratorView";
+import { ThreadsCopywritingView } from "@/components/ThreadsCopywritingView";
 import { TikTokTab } from "@/components/TikTokTab";
 import { WorkScheduleView } from "@/components/WorkScheduleView";
 import { Badge } from "@/components/ui/badge";
@@ -109,6 +112,10 @@ const HEADER_VIEW_META: Record<
     group: "Konten Social Media",
     title: "Kelola Ide Konten",
   },
+  "threads-copywriting": {
+    group: "Konten Social Media",
+    title: "Copywriting Threads",
+  },
   "cs-scripts": {
     group: "Operasional & Layanan",
     title: "Script Balasan CS",
@@ -142,6 +149,10 @@ const HEADER_VIEW_META: Record<
     group: "Operasional & Layanan",
     title: "Generate Proposal",
   },
+  diagram: {
+    group: "Operasional & Layanan",
+    title: "Diagram",
+  },
 };
 
 const OPERATIONAL_FEATURES: PortalFeatureKey[] = [
@@ -153,6 +164,7 @@ const OPERATIONAL_FEATURES: PortalFeatureKey[] = [
   "field-playbook",
   "assets-inventory",
   "proposal-generator",
+  "diagram",
 ];
 
 export function App() {
@@ -208,10 +220,16 @@ export function App() {
               )
             : [...bundle.profile.enabledFeatures];
 
-        const mergedFeatures: PortalFeatureKey[] =
+        const withContentIdeas: PortalFeatureKey[] =
           baseMerged.includes("schedule") && !baseMerged.includes("content-ideas")
             ? [...baseMerged, "content-ideas"]
             : baseMerged;
+
+        const mergedFeatures: PortalFeatureKey[] = !withContentIdeas.includes(
+          "threads-copywriting"
+        )
+          ? [...withContentIdeas, "threads-copywriting"]
+          : withContentIdeas;
 
         const resolvedBundle: TenantKnowledgeBundle = {
           ...bundle,
@@ -314,13 +332,23 @@ export function App() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               {tenant.logoUrl ? (
-                <div className="h-10 w-10 px-2 rounded-xl border border-border bg-muted/40 flex items-center justify-center shrink-0">
-                  <img
-                    src={tenant.logoUrl}
-                    alt={tenant.name}
-                    className="h-7 w-auto object-contain"
-                  />
-                </div>
+                tenant.logoIsSolid ? (
+                  <div className="h-10 w-10 rounded-xl border border-primary/20 overflow-hidden shrink-0 shadow-2xs">
+                    <img
+                      src={tenant.logoUrl}
+                      alt={tenant.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-10 w-10 px-2 rounded-xl border border-border bg-muted/40 flex items-center justify-center shrink-0">
+                    <img
+                      src={tenant.logoUrl}
+                      alt={tenant.name}
+                      className="h-7 w-auto object-contain"
+                    />
+                  </div>
+                )
               ) : (
                 <div className="h-10 w-10 rounded-xl border border-primary/20 bg-primary/10 text-primary flex items-center justify-center shrink-0 font-extrabold text-sm shadow-2xs">
                   {tenant.initials}
@@ -340,11 +368,11 @@ export function App() {
         </SidebarHeader>
 
         {/* SIDEBAR CONTENT: GROUPED NAVIGATION MENU FOR ALL ACCOUNTS */}
-        <SidebarContent className="p-3 space-y-4">
+        <SidebarContent className="p-2.5 gap-2">
           {/* GROUP 1: ANALITIK */}
           {tenant.enabledFeatures.includes("report") && (
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
+              <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-0.5">
                 Analitik
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -373,9 +401,10 @@ export function App() {
 
           {/* GROUP 2: KONTEN SOCIAL MEDIA */}
           {(tenant.enabledFeatures.includes("schedule") ||
-            tenant.enabledFeatures.includes("content-ideas")) && (
+            tenant.enabledFeatures.includes("content-ideas") ||
+            tenant.enabledFeatures.includes("threads-copywriting")) && (
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
+              <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-0.5">
                 Konten Social Media
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -422,6 +451,27 @@ export function App() {
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )}
+
+                  {/* MENU: COPYWRITING THREADS */}
+                  {tenant.enabledFeatures.includes("threads-copywriting") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "threads-copywriting"}
+                        onClick={() => setActiveView("threads-copywriting")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <SiThreads className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Copywriting Threads
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            Single Post &amp; Utas Siap Copy
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -430,7 +480,7 @@ export function App() {
           {/* GROUP 3: OPERASIONAL & LAYANAN (ONLY SHOWN WHEN ACCOUNT HAS EXTRA FEATURES) */}
           {OPERATIONAL_FEATURES.some((f) => tenant.enabledFeatures.includes(f)) && (
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-1">
+              <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-0.5">
                 Operasional &amp; Layanan
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -464,7 +514,7 @@ export function App() {
                         onClick={() => setActiveView("work-schedule")}
                         className="h-11 px-3 font-semibold cursor-pointer"
                       >
-                        <Briefcase className="h-4 w-4 shrink-0 text-red-600" />
+                        <Briefcase className="h-4 w-4 shrink-0 text-primary" />
                         <div className="flex flex-col text-left min-w-0">
                           <span className="text-xs sm:text-sm font-bold truncate">
                             Jadwal Kerja
@@ -606,6 +656,28 @@ export function App() {
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )}
+
+                  {/* MENU: DIAGRAM */}
+                  {tenant.enabledFeatures.includes("diagram") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "diagram"}
+                        onClick={() => setActiveView("diagram")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <Shapes className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Diagram
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            {operationsData?.featureSubtitles?.diagram ??
+                              "Kanvas & Shape"}
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -614,9 +686,22 @@ export function App() {
 
         {/* SIDEBAR FOOTER */}
         <SidebarFooter className="p-3 border-t border-border mt-auto bg-card text-[11px] text-muted-foreground">
-          <div className="flex items-center justify-between">
-            <span className="font-medium truncate">{tenant.name}</span>
-            <span className="font-bold text-foreground">{tenant.version}</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              {tenant.logoUrl && (
+                <img
+                  src={tenant.logoUrl}
+                  alt=""
+                  aria-hidden="true"
+                  className={cn(
+                    "h-4 w-4 shrink-0 rounded-sm",
+                    tenant.logoIsSolid ? "object-cover" : "object-contain"
+                  )}
+                />
+              )}
+              <span className="font-medium truncate">{tenant.name}</span>
+            </div>
+            <span className="font-bold text-foreground shrink-0">{tenant.version}</span>
           </div>
         </SidebarFooter>
       </Sidebar>
@@ -672,7 +757,10 @@ export function App() {
                     {HEADER_VIEW_META[activeView].title}
                   </span>
                   {HEADER_VIEW_META[activeView].badge && (
-                    <Badge className="text-[10px] px-1.5 py-0 font-medium shrink-0 bg-red-600 text-white border-transparent hidden sm:inline-flex">
+                    <Badge
+                      variant="brand"
+                      className="text-[10px] px-1.5 py-0 font-medium shrink-0 hidden sm:inline-flex"
+                    >
                       {HEADER_VIEW_META[activeView].badge}
                     </Badge>
                   )}
@@ -895,14 +983,16 @@ export function App() {
             )}
 
             {/* PRINT PDF BUTTON */}
-            <Button
-              size="sm"
-              onClick={() => window.print()}
-              className="h-8 sm:h-9 px-2.5 sm:px-3 text-xs gap-1.5 cursor-pointer"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Cetak PDF</span>
-            </Button>
+            {activeView !== "diagram" && (
+              <Button
+                size="sm"
+                onClick={() => window.print()}
+                className="h-8 sm:h-9 px-2.5 sm:px-3 text-xs gap-1.5 cursor-pointer"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Cetak PDF</span>
+              </Button>
+            )}
 
             {/* USER PROFILE POPOVER & LOGOUT */}
             <Popover open={userMenuOpen} onOpenChange={setUserMenuOpen}>
@@ -912,9 +1002,27 @@ export function App() {
                   aria-label={`Akun ${currentUser.username}`}
                   className="h-8 w-8 p-0 sm:h-9 sm:w-auto sm:px-2.5 gap-1.5 sm:gap-2 bg-card hover:bg-muted/60 border-border text-xs sm:text-sm font-medium cursor-pointer shrink-0"
                 >
-                  <div className="h-5 w-5 rounded-full bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
-                    <User className="h-3 w-3" />
-                  </div>
+                  {tenant.logoUrl ? (
+                    <div
+                      className={cn(
+                        "h-5 w-5 rounded-full border border-border overflow-hidden flex items-center justify-center shrink-0",
+                        !tenant.logoIsSolid && "bg-muted p-0.5"
+                      )}
+                    >
+                      <img
+                        src={tenant.logoUrl}
+                        alt={tenant.name}
+                        className={cn(
+                          "h-full w-full",
+                          tenant.logoIsSolid ? "object-cover" : "object-contain"
+                        )}
+                      />
+                    </div>
+                  ) : (
+                    <div className="h-5 w-5 rounded-full bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
+                      <User className="h-3 w-3" />
+                    </div>
+                  )}
                   <span className="hidden sm:inline font-bold text-foreground truncate">
                     {currentUser.username}
                   </span>
@@ -924,9 +1032,27 @@ export function App() {
 
               <PopoverContent align="end" className="w-64 p-3 space-y-3">
                 <div className="flex items-center gap-2.5 pb-2.5 border-b border-border">
-                  <div className="h-10 w-10 rounded-full bg-muted border border-border flex items-center justify-center text-foreground shrink-0 shadow-2xs">
-                    <User className="h-5 w-5" />
-                  </div>
+                  {tenant.logoUrl ? (
+                    <div
+                      className={cn(
+                        "h-10 w-10 rounded-xl border border-border overflow-hidden flex items-center justify-center shrink-0 shadow-2xs",
+                        !tenant.logoIsSolid && "bg-muted p-1.5"
+                      )}
+                    >
+                      <img
+                        src={tenant.logoUrl}
+                        alt={tenant.name}
+                        className={cn(
+                          "h-full w-full",
+                          tenant.logoIsSolid ? "object-cover" : "object-contain"
+                        )}
+                      />
+                    </div>
+                  ) : (
+                    <div className="h-10 w-10 rounded-full bg-muted border border-border flex items-center justify-center text-foreground shrink-0 shadow-2xs">
+                      <User className="h-5 w-5" />
+                    </div>
+                  )}
                   <div className="min-w-0 flex-1">
                     <div className="font-bold text-foreground text-sm truncate">
                       {tenant.name}
@@ -955,9 +1081,17 @@ export function App() {
         </header>
 
         {/* MAIN BODY CONTAINER */}
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-12 flex-1 w-full">
+        <main
+          className={
+            activeView === "diagram"
+              ? "relative flex-1 w-full h-[calc(100dvh-3.5rem)] overflow-hidden"
+              : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-12 flex-1 w-full"
+          }
+        >
           {(() => {
             switch (activeView) {
+              case "diagram":
+                return <DiagramView tenant={tenant} />;
               case "work-schedule":
                 return (
                   <WorkScheduleView
@@ -1015,6 +1149,8 @@ export function App() {
                     defaultScheduleMap={defaultScheduleMap}
                   />
                 );
+              case "threads-copywriting":
+                return <ThreadsCopywritingView tenant={tenant} />;
               case "cs-scripts":
                 return (
                   <CsScriptsView
@@ -1052,10 +1188,23 @@ export function App() {
         </main>
 
         {/* FOOTER */}
+        {activeView !== "diagram" && (
         <footer className="border-t border-border bg-card py-5 mt-auto no-print">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-            <div>
-              <strong className="text-foreground">{tenant.name}</strong> — Laporan Performa Media Sosial &amp; Corong Konversi
+            <div className="flex items-center gap-2">
+              {tenant.logoUrl && (
+                <img
+                  src={tenant.logoUrl}
+                  alt={tenant.name}
+                  className={cn(
+                    "h-5 w-5 shrink-0 rounded-md",
+                    tenant.logoIsSolid ? "object-cover" : "object-contain"
+                  )}
+                />
+              )}
+              <span>
+                <strong className="text-foreground">{tenant.name}</strong> — Laporan Performa Media Sosial &amp; Corong Konversi
+              </span>
             </div>
 
             {/* DYNAMIC DATA SOURCE LINKS */}
@@ -1096,6 +1245,7 @@ export function App() {
             </div>
           </div>
         </footer>
+        )}
       </SidebarInset>
     </SidebarProvider>
   );

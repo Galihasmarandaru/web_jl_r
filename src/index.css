@@ -67,6 +67,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.font-hand {
+  font-family: "Patrick Hand", "Virgil", "Comic Sans MS", "Segoe Print", cursive;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 @page {
   size: auto;
   margin: 20mm 12mm 20mm 12mm;
@@ -101,5 +109,68 @@ body {
   .rounded-xl {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  /* Scoped A5 Landscape Proposal Export Mode */
+  body.proposal-print-a5-landscape {
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: hsl(var(--card)) !important;
+    color: hsl(var(--foreground)) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.proposal-print-a5-landscape .group\/sidebar-wrapper,
+  body.proposal-print-a5-landscape main {
+    display: block !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  body.proposal-print-a5-landscape .proposal-print-root {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  body.proposal-print-a5-landscape .proposal-sheet-stack {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.proposal-print-a5-landscape .proposal-sheet-wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.proposal-print-a5-landscape .proposal-a5-sheet {
+    width: 210mm !important;
+    height: 147.6mm !important;
+    min-height: 147.6mm !important;
+    max-height: 147.6mm !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: page !important;
+    page-break-after: always !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.proposal-print-a5-landscape .proposal-sheet-wrapper:last-child .proposal-a5-sheet {
+    break-after: auto !important;
+    page-break-after: auto !important;
   }
 }

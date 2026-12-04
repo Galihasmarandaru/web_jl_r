@@ -394,9 +394,6 @@ export function PartnersCreatorsView({
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Mitra B2B & Talent Pool Kreator
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Kelola kerja sama mitra B2B, status pengiriman proposal, serta tim kreator eksekusi yang lolos standar kualitas.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge variant="outline" className="gap-1.5">

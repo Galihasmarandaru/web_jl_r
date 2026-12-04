@@ -51,8 +51,12 @@ Jadwal bulanan Ide Konten yang dikelompokkan per minggu mengikuti Rencana 30 Har
 _Avoid_: Jadwal posting dadakan, postingan kosong berminggu-minggu
 
 **Jadwal Kerja (Aktivitas & PIC)**:
-Fitur khusus operasional internal **Bingkai Rasa** (`work-schedule`) yang hanya ditampilkan ketika login menggunakan akun Bingkai Rasa. Menyediakan mode Kalender Bulanan dan Tabel Daftar untuk mencatat penugasan harian tim (mendukung banyak item per tanggal), yang memuat **Nama Aktivitas/Pekerjaan** dan **PIC (Penanggung Jawab)**, tersimpan secara *real-time* di tabel `public.work_schedules` Supabase.
+Fitur khusus operasional internal **Bingkai Rasa** (`work-schedule`) yang hanya ditampilkan ketika login menggunakan akun Bingkai Rasa. Menyediakan tampilan Kalender Bulanan untuk mencatat penugasan harian tim (mendukung banyak item per tanggal), yang memuat **Nama Aktivitas/Pekerjaan** dan **PIC (Penanggung Jawab)**, tersimpan secara *real-time* di tabel `public.work_schedules` Supabase.
 _Avoid_: Mencampur jadwal operasional internal tim dengan jadwal publikasi konten media sosial
+
+**Diagram (`diagram`)**:
+Kanvas whiteboard interaktif berbasis HTML5 Canvas & Rough.js (clone fitur kanvas & shape Sketchboard tanpa sidebar daftar desain) khusus untuk Bingkai Rasa guna menyusun flowchart, workflow, SWOT, Eisenhower, Gantt, funnel, atau sketsa konsep operasional. Dilengkapi Toolbar Shape, Inspector gaya/warna/font, Shapes & Templates, JSON Diagram, dan Export (PNG/SVG/JSON), dengan auto-save ke tabel `public.tenant_diagrams` Supabase (+ fallback lokal).
+_Avoid_: Membuat sketsa alur kerja terpisah di aplikasi luar yang mudah tercecer
 
 **Pilar Konten**:
 Kategori strategis pesan konten untuk membangun kepercayaan (*trust*) dan konversi pemesanan, yang selalu menjaga irisan bagi pasar baru (*cold*) maupun pasar lama (*warm*):
@@ -75,7 +79,7 @@ Pemilih berbasis Popover di header laporan untuk memantau metrik Instagram (`@bi
 _Avoid_: Tab acak tanpa identitas visual resmi
 
 **Sidebar Navigasi**:
-Bilah navigasi samping kiri yang dapat diciutkan (*collapsible*) untuk berpindah antar fitur aktif Bingkai Rasa (Laporan Analisis, Jadwal Konten Social Media, Jadwal Kerja, Brief Klien & Momen, Kalkulator HPP & Harga, Mitra & Kreator, Panduan Lapangan, Aset & Sewa Alat, dan Generate Proposal).
+Bilah navigasi samping kiri yang dapat diciutkan (*collapsible*) untuk berpindah antar fitur aktif Bingkai Rasa (Laporan Analisis, Jadwal Posting, Kelola Ide Konten, Copywriting Threads, Jadwal Kerja, Brief Klien & Momen, Kalkulator HPP & Harga, Mitra & Kreator, Panduan Lapangan, Aset & Sewa Alat, Generate Proposal, dan Diagram).
 _Avoid_: Navigasi berantakan, header bertumpuk
 
 **Corong Konversi (Conversion Funnel)**:
@@ -103,3 +107,9 @@ Identitas visual resmi Bingkai Rasa pada portal menggunakan 4 warna khas bernuan
 3. **Terracotta (`#a8482c` / `hsl(14 59% 42%)`)**: Warna aksen sekunder untuk interaksi, sorotan komponen, dan seri grafik.
 4. **Warm Gold (`#b8944a` / `hsl(40 44% 51%)`)**: Warna aksen badge (`brand`), bingkai highlight, dan elemen keemasan.
 _Avoid_: Skema warna biru dingin atau abu-abu standar yang menghilangkan kehangatan sinematik Bingkai Rasa
+
+**Aset Logo Resmi**:
+Disimpan terisolasi di `/knowledge/bingkai-rasa/` dan dimuat dinamis lewat `profile.ts` (`logoIsSolid: true`, latar Deep Burgundy `#6d2e35` dengan simbol/tipografi Warm Cream `#eae6d9`):
+1. `logo-icon.png` (512×512, simbol bingkai/aperture): dipakai pada Sidebar Header, Avatar Akun Topbar & Popover, Footer Aplikasi, serta blok penutup/tanda tangan Proposal.
+2. `logo-full.png` (lockup horizontal simbol + tulisan *Bingkai Rasa*): dipakai pada Kop Surat (*Letterhead*) dokumen Proposal termasuk cetak PDF.
+_Avoid_: Menempatkan aset logo di `/web/public/` atau memotong huruf pada versi ikon kotak

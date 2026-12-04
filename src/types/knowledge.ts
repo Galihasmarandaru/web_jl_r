@@ -4,6 +4,7 @@ export type PortalFeatureKey =
   | "report"
   | "schedule"
   | "content-ideas"
+  | "threads-copywriting"
   | "cs-scripts"
   | "work-schedule"
   | "client-brief"
@@ -11,7 +12,42 @@ export type PortalFeatureKey =
   | "partners-creators"
   | "field-playbook"
   | "assets-inventory"
-  | "proposal-generator";
+  | "proposal-generator"
+  | "diagram";
+
+export type ThreadsCopywritingStatus = "Draft" | "Siap Post" | "Sudah Dipost";
+
+export interface ThreadsCopywritingItem {
+  id: string;
+  tenantSlug?: TenantSlug;
+  title: string;
+  category: string;
+  status: ThreadsCopywritingStatus;
+  posts: string[];
+  notes: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface TenantDiagramViewport {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface TenantDiagramPrefs {
+  dark: boolean;
+  showGrid: boolean;
+}
+
+export interface TenantDiagramData {
+  tenantSlug: TenantSlug;
+  title: string;
+  elements: Record<string, unknown>[];
+  viewport: TenantDiagramViewport;
+  prefs: TenantDiagramPrefs;
+  updatedAt?: string;
+}
 
 export interface CsReplyScriptItem {
   id: string;
@@ -495,6 +531,8 @@ export interface TenantProfile {
   description: string;
   initials: string;
   logoUrl?: string;
+  logoFullUrl?: string;
+  logoIsSolid?: boolean;
   version: string;
   defaultUsername: string;
   emailDomain: string;

@@ -320,7 +320,7 @@ const SidebarGroup = React.forwardRef<
     <div
       ref={ref}
       data-sidebar="group"
-      className={cn("relative flex w-full min-w-0 flex-col py-1", className)}
+      className={cn("relative flex w-full min-w-0 flex-col py-0.5", className)}
       {...props}
     />
   );
@@ -338,7 +338,7 @@ const SidebarGroupLabel = React.forwardRef<
       ref={ref}
       data-sidebar="group-label"
       className={cn(
-        "flex h-7 shrink-0 items-center px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80 outline-none",
+        "flex h-6 shrink-0 items-center px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80 outline-none",
         className
       )}
       {...props}

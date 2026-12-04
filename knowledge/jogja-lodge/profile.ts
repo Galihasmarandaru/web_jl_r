@@ -20,7 +20,7 @@ export const PROFILE = {
   scheduleDefaultYear: 2026,
   scheduleDefaultMonth: 11, // Desember 2026
   scheduleActiveLabel: "Desember 2026",
-  enabledFeatures: ["report", "schedule", "cs-scripts"] as const,
+  enabledFeatures: ["report", "schedule", "threads-copywriting", "cs-scripts"] as const,
   palette: [
     { name: "Hitam", hex: "#18181b", role: "Kontras Utama" },
     { name: "Pink", hex: "#e11d48", role: "Primary Brand" },

@@ -269,9 +269,6 @@ export function ClientBriefView({
           <h2 className="text-lg sm:text-2xl font-extrabold tracking-tight mt-1 text-foreground">
             Manajemen Brief Klien &amp; Eksekusi Momen
           </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Catat rundown, referensi lagu/video, daftar VIP, checklist momen penting, status pengiriman file, dan kuota revisi klien.
-          </p>
         </div>
 
         <Button

@@ -204,9 +204,6 @@ export function FieldPlaybookView({
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Panduan Lapangan & Referensi Operasional
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Buku saku kru di lapangan berisi SOP, daftar referensi, dan catatan taktis yang dapat ditambah atau diubah.
-          </p>
         </div>
         <Button onClick={openCreateModal} className="w-full gap-2 sm:w-auto">
           <Plus className="h-4 w-4" />

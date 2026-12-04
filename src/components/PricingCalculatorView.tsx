@@ -270,9 +270,6 @@ export function PricingCalculatorView({
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Kalkulator HPP & Harga Paket
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Hitung batas modal minimum (Floor Price) per proyek agar penetapan harga tetap sehat dan terukur.
-          </p>
         </div>
         <Badge variant="outline" className="w-fit gap-1.5 border-primary/30 text-primary">
           <Calculator className="h-3.5 w-3.5" />

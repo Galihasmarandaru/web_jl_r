@@ -7,7 +7,6 @@ import {
   ChevronRight,
   GripVertical,
   Layers,
-  List,
   Pencil,
   Plus,
   Trash2,
@@ -22,15 +21,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ResponsiveModal } from "@/components/ui/ResponsiveModal";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTenantCollection } from "@/hooks/useTenantCollection";
 import {
   deleteWorkScheduleFromSupabase,
@@ -61,15 +51,6 @@ const MONTH_NAMES_ID = [
 ];
 
 const DAY_NAMES_SHORT = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-const DAY_NAMES_FULL = [
-  "Minggu",
-  "Senin",
-  "Selasa",
-  "Rabu",
-  "Kamis",
-  "Jumat",
-  "Sabtu",
-];
 
 export function WorkScheduleView({
   tenant,
@@ -80,7 +61,6 @@ export function WorkScheduleView({
 }) {
   const [currentYear, setCurrentYear] = React.useState(tenant.scheduleDefaultYear);
   const [currentMonth, setCurrentMonth] = React.useState(tenant.scheduleDefaultMonth);
-  const [viewMode, setViewMode] = React.useState<"calendar" | "table">("calendar");
 
   const { items, updateItems, syncError, setSyncError } =
     useTenantCollection<WorkScheduleItem>(
@@ -336,7 +316,7 @@ export function WorkScheduleView({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-card border border-border p-4 sm:p-5 rounded-2xl shadow-xs">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="gap-1 font-bold bg-red-600 text-white border-transparent">
+            <Badge variant="brand" className="gap-1 font-bold">
               <Briefcase className="h-3 w-3" /> Jadwal Kerja
             </Badge>
             <span className="text-xs text-muted-foreground">
@@ -346,36 +326,13 @@ export function WorkScheduleView({
           <h2 className="text-lg sm:text-2xl font-extrabold tracking-tight mt-1 text-foreground">
             Kalender Jadwal Kerja &amp; Penugasan PIC
           </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Tambahkan aktivitas &amp; PIC di tiap tanggal. Pada HP/iPad, ketuk ikon Edit untuk memindahkan tanggal dengan cepat.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Tabs
-            value={viewMode}
-            onValueChange={(val) => setViewMode(val as "calendar" | "table")}
-          >
-            <TabsList className="h-8 p-0.5 bg-muted/60">
-              <TabsTrigger
-                value="calendar"
-                className="h-7 px-2.5 sm:px-3 text-xs gap-1.5 font-bold cursor-pointer"
-              >
-                <CalendarIcon className="h-3.5 w-3.5" /> Kalender
-              </TabsTrigger>
-              <TabsTrigger
-                value="table"
-                className="h-7 px-2.5 sm:px-3 text-xs gap-1.5 font-bold cursor-pointer"
-              >
-                <List className="h-3.5 w-3.5" /> Tabel Daftar
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-
           <Button
             size="sm"
             onClick={() => handleOpenAdd(defaultTodayStr)}
-            className="h-8 px-3 text-xs gap-1.5 font-bold cursor-pointer bg-red-600 hover:bg-red-700 text-white"
+            className="h-8 px-3 text-xs gap-1.5 font-bold cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" /> Tambah Jadwal
           </Button>
@@ -400,7 +357,7 @@ export function WorkScheduleView({
               {MONTH_NAMES_ID[currentMonth]} {currentYear}
             </span>
             {isDefaultMonth && (
-              <Badge className="text-[10px] px-1.5 py-0 font-bold bg-red-600 text-white border-transparent">
+              <Badge variant="brand" className="text-[10px] px-1.5 py-0 font-bold">
                 Bulan Aktif
               </Badge>
             )}
@@ -420,19 +377,19 @@ export function WorkScheduleView({
         {/* STATS CHIPS */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
-            <Layers className="h-3.5 w-3.5 text-red-600" />
+            <Layers className="h-3.5 w-3.5 text-primary" />
             <span className="text-muted-foreground">Aktivitas:</span>
             <span className="font-bold text-foreground">{monthItems.length}</span>
           </div>
 
           <div className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
-            <CalendarIcon className="h-3.5 w-3.5 text-red-600" />
+            <CalendarIcon className="h-3.5 w-3.5 text-primary" />
             <span className="text-muted-foreground">Hari Terisi:</span>
             <span className="font-bold text-foreground">{activeDaysInMonth}</span>
           </div>
 
           <div className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
-            <Users className="h-3.5 w-3.5 text-red-600" />
+            <Users className="h-3.5 w-3.5 text-primary" />
             <span className="text-muted-foreground">PIC:</span>
             <span className="font-bold text-foreground">{uniquePicsInMonth}</span>
           </div>
@@ -440,23 +397,15 @@ export function WorkScheduleView({
       </div>
 
       {/* VIEW: CALENDAR GRID */}
-      {viewMode === "calendar" ? (
-        <Card className="overflow-hidden border border-border">
-          <div className="lg:hidden flex items-center justify-between gap-2 text-[11px] text-muted-foreground bg-muted/40 px-3 py-2 border-b border-border">
-            <span className="flex items-center gap-1.5 font-medium">
-              ↔ <span>Geser kalender ke samping</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setViewMode("table")}
-              className="text-red-600 font-bold hover:underline cursor-pointer shrink-0"
-            >
-              Mode Tabel →
-            </button>
-          </div>
+      <Card className="overflow-hidden border border-border">
+        <div className="xl:hidden flex items-center justify-between gap-2 text-[11px] text-muted-foreground bg-muted/40 px-3 py-2 border-b border-border">
+          <span className="flex items-center gap-1.5 font-medium">
+            ↔ <span>Geser kalender ke samping</span>
+          </span>
+        </div>
 
-          <CardContent className="p-0 overflow-x-auto">
-            <div className="min-w-[720px] xl:min-w-0">
+        <CardContent className="p-0 overflow-x-auto">
+          <div className="min-w-[980px] xl:min-w-0">
               {/* DAY HEADERS */}
               <div className="grid grid-cols-7 border-b border-border bg-muted/60 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground py-2.5">
                 {DAY_NAMES_SHORT.map((day, idx) => (
@@ -518,19 +467,21 @@ export function WorkScheduleView({
                         setDragOverDate(null);
                       }}
                       className={cn(
-                        "min-h-40 bg-card p-2 flex flex-col justify-between transition-all duration-150 relative group",
+                        "min-h-40 min-w-0 overflow-hidden bg-card p-2 flex flex-col justify-between transition-all duration-150 relative group",
                         hasItems && "bg-muted/5",
                         isDragTarget &&
-                          "ring-2 ring-red-600 ring-inset bg-red-500/10 shadow-lg z-20"
+                          "ring-2 ring-primary ring-inset bg-primary/10 shadow-lg z-20"
                       )}
                     >
-                      <div className="flex items-center justify-between mb-1.5">
-                        <div className="flex items-center gap-1.5">
+                      <div className="flex items-center justify-between gap-1 mb-1.5 min-w-0">
+                        <div className="flex items-center gap-1 shrink-0">
                           <span
                             className={cn(
-                              "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold",
+                              "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                               hasItems
-                                ? "bg-red-600 text-white"
+                                ? isWeekend
+                                  ? "bg-red-600 text-white"
+                                  : "bg-primary text-primary-foreground"
                                 : isWeekend
                                   ? "text-red-600"
                                   : "text-foreground"
@@ -538,7 +489,7 @@ export function WorkScheduleView({
                           >
                             {dayNum}
                           </span>
-                          <span className="text-[10px] text-muted-foreground font-medium hidden sm:inline">
+                          <span className="text-[10px] text-muted-foreground font-medium hidden xl:inline">
                             {DAY_NAMES_SHORT[dayOfWeek]}
                           </span>
                         </div>
@@ -546,16 +497,16 @@ export function WorkScheduleView({
                         <button
                           type="button"
                           onClick={() => handleOpenAdd(dateStr)}
-                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md border border-border/80 bg-card text-[10px] font-bold text-foreground hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer shadow-2xs"
+                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md border border-border/80 bg-card text-[10px] font-bold text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
                           title="Tambah aktivitas & PIC pada tanggal ini"
                         >
-                          <Plus className="h-2.5 w-2.5" />
+                          <Plus className="h-2.5 w-2.5 shrink-0" />
                           <span>Tambah</span>
                         </button>
                       </div>
 
                       {hasItems ? (
-                        <div className="space-y-1.5 flex-1">
+                        <div className="space-y-1.5 flex-1 min-w-0">
                           {dayItems.map((item) => (
                             <div
                               key={item.id}
@@ -570,16 +521,16 @@ export function WorkScheduleView({
                                 setDragOverDate(null);
                               }}
                               className={cn(
-                                "rounded-xl border border-red-600/35 bg-card p-2 text-left transition-all duration-150 cursor-grab active:cursor-grabbing hover:border-red-600 hover:shadow-sm space-y-1",
+                                "rounded-xl border border-primary/35 bg-card p-2 text-left transition-all duration-150 cursor-grab active:cursor-grabbing hover:border-primary hover:shadow-sm space-y-1 min-w-0 overflow-hidden",
                                 draggedItemId === item.id && "opacity-40 border-dashed"
                               )}
                             >
-                              <div className="flex items-start justify-between gap-1">
-                                <div className="flex items-start gap-1 min-w-0">
+                              <div className="flex items-start justify-between gap-1 min-w-0">
+                                <div className="flex items-start gap-1 min-w-0 flex-1">
                                   <GripVertical className="h-3 w-3 text-muted-foreground/60 shrink-0 mt-0.5" />
                                   <span
                                     onClick={() => handleOpenEdit(item)}
-                                    className="text-xs font-bold text-foreground leading-snug line-clamp-2 cursor-pointer hover:text-red-600"
+                                    className="text-xs font-bold text-foreground leading-snug line-clamp-2 break-words cursor-pointer hover:text-primary"
                                   >
                                     {item.activity}
                                   </span>
@@ -604,9 +555,9 @@ export function WorkScheduleView({
                                 </div>
                               </div>
 
-                              <div className="flex items-center justify-between pt-1 border-t border-border/50">
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-500/10 px-1.5 py-0.5 rounded-md truncate max-w-full">
-                                  <UserCheck className="h-2.5 w-2.5 shrink-0 text-red-600" />
+                              <div className="flex items-center justify-between pt-1 border-t border-border/50 min-w-0">
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded-md truncate max-w-full">
+                                  <UserCheck className="h-2.5 w-2.5 shrink-0 text-primary" />
                                   <span className="truncate">PIC: {item.pic}</span>
                                 </span>
                               </div>
@@ -618,11 +569,11 @@ export function WorkScheduleView({
                           type="button"
                           onClick={() => handleOpenAdd(dateStr)}
                           className={cn(
-                            "flex-1 flex items-center justify-center border border-dashed border-border/60 rounded-xl p-2 text-center group-hover:border-red-600/40 transition-colors cursor-pointer w-full",
-                            isDragTarget && "border-red-600 bg-red-500/10 border-solid"
+                            "flex-1 flex items-center justify-center border border-dashed border-border/60 rounded-xl p-2 text-center group-hover:border-primary/40 transition-colors cursor-pointer w-full",
+                            isDragTarget && "border-primary bg-primary/10 border-solid"
                           )}
                         >
-                          <span className="text-[11px] text-muted-foreground/70 group-hover:text-red-600 group-hover:font-bold transition-colors">
+                          <span className="text-[11px] text-muted-foreground/70 group-hover:text-primary group-hover:font-bold transition-colors">
                             + Jadwal Kerja
                           </span>
                         </button>
@@ -645,138 +596,6 @@ export function WorkScheduleView({
             </div>
           </CardContent>
         </Card>
-      ) : (
-        /* VIEW: TABLE LIST */
-        <Card className="border border-border">
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/50">
-                  <TableHead className="min-w-40 font-bold">Tanggal</TableHead>
-                  <TableHead className="min-w-48 font-bold">Aktivitas</TableHead>
-                  <TableHead className="min-w-36 font-bold">PIC</TableHead>
-                  <TableHead className="w-32 text-right font-bold">Aksi</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {Array.from({ length: daysInMonth }).map((_, i) => {
-                  const dayNum = i + 1;
-                  const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(
-                    2,
-                    "0"
-                  )}-${String(dayNum).padStart(2, "0")}`;
-                  const dayItems = itemsByDate[dateStr] ?? [];
-                  const dayOfWeek = (startOffset + i) % 7;
-                  const dayName =
-                    DAY_NAMES_FULL[new Date(currentYear, currentMonth, dayNum).getDay()];
-
-                  if (dayItems.length === 0) {
-                    return (
-                      <TableRow
-                        key={dateStr}
-                        className={cn(
-                          "hover:bg-muted/20",
-                          dayOfWeek >= 5 && "border-l-2 border-l-red-600"
-                        )}
-                      >
-                        <TableCell className="font-medium">
-                          <div className="font-bold text-foreground">
-                            {dayName}, {dayNum} {MONTH_NAMES_ID[currentMonth]}
-                          </div>
-                          <div className="text-[11px] text-muted-foreground">{dateStr}</div>
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground/60 italic">
-                          Belum ada aktivitas kerja.
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground/60 italic">
-                          -
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleOpenAdd(dateStr)}
-                            className="h-8 px-2.5 text-xs font-bold gap-1 cursor-pointer hover:border-red-600 hover:text-red-600"
-                          >
-                            <Plus className="h-3 w-3" /> Tambah
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  }
-
-                  return dayItems.map((item, idx) => (
-                    <TableRow
-                      key={item.id}
-                      className={cn(
-                        "bg-muted/10 hover:bg-muted/20",
-                        dayOfWeek >= 5 && "border-l-2 border-l-red-600"
-                      )}
-                    >
-                      <TableCell className="font-medium">
-                        {idx === 0 ? (
-                          <>
-                            <div className="font-bold text-foreground">
-                              {dayName}, {dayNum} {MONTH_NAMES_ID[currentMonth]}
-                            </div>
-                            <div className="text-[11px] text-muted-foreground">{dateStr}</div>
-                          </>
-                        ) : (
-                          <span className="text-[11px] text-muted-foreground pl-2">
-                            ↳ Tanggal sama
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="font-semibold text-xs sm:text-sm text-foreground">
-                        {item.activity}
-                      </TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 bg-red-500/10 px-2 py-0.5 rounded-md">
-                          <UserCheck className="h-3.5 w-3.5 text-red-600" />
-                          {item.pic}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          {idx === 0 && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleOpenAdd(dateStr)}
-                              className="h-8 w-8 text-muted-foreground hover:text-red-600 cursor-pointer"
-                              title="Tambah aktivitas lagi di tanggal ini"
-                            >
-                              <Plus className="h-3.5 w-3.5" />
-                            </Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleOpenEdit(item)}
-                            className="h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer"
-                            title="Edit aktivitas & PIC"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleDeleteItem(item.id)}
-                            className="h-8 w-8 text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
-                            title="Hapus jadwal kerja"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ));
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
 
       {/* MODAL FORM TAMBAH / EDIT AKTIVITAS & PIC */}
       <ResponsiveModal
@@ -873,7 +692,7 @@ export function WorkScheduleView({
                 type="submit"
                 size="sm"
                 disabled={isSaving}
-                className="bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer"
+                className="font-bold cursor-pointer"
               >
                 {isSaving ? "Menyimpan..." : "Simpan Jadwal"}
               </Button>

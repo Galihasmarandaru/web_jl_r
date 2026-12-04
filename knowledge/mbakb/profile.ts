@@ -16,7 +16,7 @@ export const PROFILE = {
   scheduleDefaultYear: 2026,
   scheduleDefaultMonth: 10,
   scheduleActiveLabel: "November 2026",
-  enabledFeatures: ["report", "schedule"] as const,
+  enabledFeatures: ["report", "schedule", "threads-copywriting"] as const,
   palette: [
     { name: "Obsidian", hex: "#18181b", role: "Kontras Utama" },
     { name: "Emerald Run", hex: "#059669", role: "Primary Brand" },

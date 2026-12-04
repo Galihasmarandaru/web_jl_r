@@ -1,3 +1,6 @@
+import logoIconUrl from "./logo-icon.png";
+import logoFullUrl from "./logo-full.png";
+
 export const PROFILE = {
   slug: "bingkai-rasa" as const,
   name: "Bingkai Rasa",
@@ -6,6 +9,9 @@ export const PROFILE = {
   description:
     "Jasa Pembuatan Konten Video Langsung (WCC, Wisuda, Liburan & Event) — Cepat Update & Estetik",
   initials: "BR",
+  logoUrl: logoIconUrl,
+  logoFullUrl,
+  logoIsSolid: true,
   version: "v2.0",
   defaultUsername: "bingkairasa",
   emailDomain: "bingkairasa.local",
@@ -19,6 +25,7 @@ export const PROFILE = {
   enabledFeatures: [
     "report",
     "schedule",
+    "threads-copywriting",
     "work-schedule",
     "client-brief",
     "pricing-calculator",
@@ -26,6 +33,7 @@ export const PROFILE = {
     "field-playbook",
     "assets-inventory",
     "proposal-generator",
+    "diagram",
   ] as const,
   palette: [
     { name: "Warm Cream", hex: "#eae6d9", role: "Surface / Latar" },

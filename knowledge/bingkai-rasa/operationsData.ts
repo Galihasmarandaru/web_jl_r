@@ -8,6 +8,7 @@ export const OPERATIONS_DATA: TenantOperationsConfig = {
     "field-playbook": "SOP Adat, Candid & Spot",
     "assets-inventory": "Dimiliki, Sewa & Toko",
     "proposal-generator": "Editor & Live Preview",
+    diagram: "Kanvas & Shape",
   },
   placeholders: {
     workActivity: "Contoh: Syuting Acara / Editing Teaser",
@@ -203,75 +204,75 @@ export const OPERATIONS_DATA: TenantOperationsConfig = {
       badge: "Penawaran Klien",
       defaultTitle: "Proposal Penawaran Dokumentasi Konten Vertikal",
       recipientLabel: "Kepada Calon Klien",
-      recipientRolePlaceholder: "Acara Pernikahan / Wisuda / Liburan Keluarga — Tanggal & Lokasi",
+      recipientRolePlaceholder: "Pernikahan / Wisuda / Liburan — Tanggal & Lokasi",
       openingLetter:
-        "Halo Kak! Terima kasih sudah menghubungi Bingkai Rasa. Kami hadir sebagai pendamping konten video langsung (On-the-Spot Mobile Content Creator) agar Kakak, pasangan, dan keluarga bisa menikmati setiap detik momen tanpa repot memegang HP atau mengedit sendiri—sementara cerita hangat, candid, dan BTS tetap terekam estetik dan siap tayang cepat.",
+        "Halo Kak! Terima kasih sudah menghubungi Bingkai Rasa. Sebagai On-the-Spot Mobile Content Creator, kami bantu abadikan momen sakral, candid, hingga BTS secara estetik dan cepat tayang—agar Kakak dan keluarga bebas menikmati acara tanpa repot pegang HP atau mengedit sendiri.",
       highlights: [
-        "Menguasai urutan prosesi sakral (Tata Cara Islam, Katolik, dan Adat Jawa) agar momen penting tidak terlewat.",
-        "Pengiriman file super cepat (Fast Transfer) di hari yang sama via AirDrop, Google Drive, atau WA Dokumen.",
-        "Fokus pada emosi tulus, keakraban keluarga, sudut candid natural, hingga sentuhan BTS hangat.",
-        "Standar tipografi & tone warna sinematik khas Bingkai Rasa yang rapi untuk Reels & TikTok.",
+        "Paham Alur Prosesi: Menguasai urutan momen sakral Islam, Katolik, & Adat Jawa agar 0% momen inti terlewat.",
+        "Fast Transfer Hari-H: Seluruh footage mentah & teaser cepat dikirim di hari yang sama via AirDrop, Google Drive, atau WA Dokumen.",
+        "Candid & Hangat: Pengarahan gaya santai yang menonjolkan emosi tulus, keakraban keluarga, dan BTS natural.",
+        "Estetika Siap Tayang: Standar framing vertikal 9:16, tipografi, & tone sinematik hangat khas Bingkai Rasa.",
       ],
       packages: [
         {
           id: "tpl-wcc-6",
-          name: "Paket Intimate / Akad 6 Jam",
+          name: "Paket Intimate / Akad (6 Jam)",
           priceLabel: "Mulai Rp1.150.000",
           description:
-            "2 Video Reels/TikTok teredit (30–60 detik) + seluruh footage mentah via Fast Transfer + 1–2 kreator lapangan + gratis bingkisan apresiasi.",
+            "• 2 Video Reels/TikTok teredit (30–60 dtk)\n• Seluruh raw clips via Fast Transfer hari-H\n• 1–2 kreator lapangan + arahan gaya candid\n• Gratis bingkisan apresiasi klien",
         },
         {
           id: "tpl-wcc-full",
           name: "Paket Full Day (Akad & Resepsi)",
           priceLabel: "Mulai Rp1.750.000",
           description:
-            "4 Video Reels/TikTok teredit + seluruh footage mentah + koordinasi rundown & VIP bersama fotografer utama + 2–3 kreator.",
+            "• 4 Video Reels/TikTok teredit (30–60 dtk)\n• Seluruh raw clips via Fast Transfer hari-H\n• 2–3 kreator + koordinasi rundown & VIP bersama FG utama\n• Prioritas 1 teaser cepat tayang di hari acara",
         },
       ],
       deliverables:
-        "• Video pendek vertikal rasio 9:16 (siap unggah Instagram Reels & TikTok)\n• Seluruh file mentah (raw clips) dikirim langsung via AirDrop / Google Drive di akhir acara\n• Pengarahan gaya santai & candid sehingga klien tidak canggung di depan kamera",
+        "• Video vertikal 9:16 siap unggah (Instagram Reels & TikTok)\n• Seluruh file mentah (raw clips) via AirDrop / Google Drive di akhir sesi\n• Arahan gaya natural & pendampingan rundown momen keluarga inti",
       terms:
-        "• Briefing wajib pra-acara: rundown, referensi gaya video, referensi lagu, & daftar keluarga VIP\n• Kuota revisi maksimal 2x sesuai arahan referensi awal\n• Pembayaran DP 50% untuk mengunci jadwal tanggal acara, pelunasan H-1 / setelah pengiriman awal",
+        "• Briefing pra-acara (H-3): rundown, referensi video/lagu, & daftar keluarga VIP\n• Kuota revisi editing maksimal 2x sesuai brief referensi awal\n• DP 50% untuk kunci tanggal; pelunasan H-1 atau saat serah terima awal",
       closingCta:
-        "Mari kita kunci tanggal spesial Kakak dan diskusikan referensi video impiannya via WhatsApp admin Bingkai Rasa.",
+        "Siap mengunci tanggal spesial Kakak? Yuk diskusikan referensi video impian bersama admin Bingkai Rasa via WhatsApp.",
     },
     {
       key: "b2b-partnership",
       label: "Proposal Kerja Sama B2B (WO, Vendor, Hotel & Tur)",
       badge: "Kolaborasi B2B",
-      defaultTitle: "Proposal Kolaborasi & Kemitraan On-the-Spot Content Creator",
+      defaultTitle: "Proposal Kemitraan On-the-Spot Content Creator",
       recipientLabel: "Kepada Mitra Potensial",
-      recipientRolePlaceholder: "Wedding Organizer / Vendor / Hotel / Agen Wisata",
+      recipientRolePlaceholder: "WO / Vendor Wedding / Hotel / Agen Wisata",
       openingLetter:
-        "Salam hangat dari Bingkai Rasa! Kami memahami betapa padatnya jadwal tim di lapangan saat menangani acara klien maupun tamu wisata. Melalui proposal singkat ini, kami ingin mengajak bekerja sama secara ringan dan saling menguntungkan sebagai mitra pelengkap konten video vertikal (Reels & TikTok) yang cepat tayang tanpa mengganggu alur fotografer/videografer utama.",
+        "Salam hangat dari Bingkai Rasa! Kami mengajak kerja sama ringan dan saling menguntungkan sebagai mitra pelengkap konten vertikal (Reels & TikTok) yang cepat tayang bagi klien maupun tamu Anda—tanpa mengganggu alur fotografer atau videografer utama.",
       highlights: [
-        "Siap berkolaborasi ramah di lapangan: saling bantu tukar footage dengan fotografer/videografer utama tanpa menghalangi sudut pandang.",
-        "Nilai tambah langsung bagi klien mitra Anda: video teaser sudah bisa diunggah pada hari yang sama (Fast Transfer).",
-        "Skema kemitraan fleksibel: paket khusus klien mitra, fee referral transparan, atau dokumentasi konten promosi mitra.",
-        "Tim kreator terkurasi lengkap dengan gimbal/stabilizer & audio clip-on yang taat rundown acara.",
+        "Sinergi Lapangan Ramah: Aktif berkoordinasi & berbagi sudut aman bersama WO, fotografer, dan videografer utama.",
+        "Nilai Tambah Instan: Klien/tamu langsung menerima teaser & raw clips pada hari yang sama (Fast Transfer).",
+        "Skema Fleksibel: Tersedia harga bundling khusus mitra, fee referral transparan, atau konten promosi bersama.",
+        "Tim & Alat Terkurasi: Kreator terlatih dengan smartphone pro, gimbal/stabilizer, audio clip-on, & disiplin rundown.",
       ],
       packages: [
         {
           id: "tpl-b2b-referral",
-          name: "Skema Kemitraan Referral & Bundling WO/Vendor",
-          priceLabel: "Komisi / Harga Mitra Khusus",
+          name: "Skema Referral & Bundling WO / Vendor",
+          priceLabel: "Komisi / Harga Khusus Mitra",
           description:
-            "Harga spesial untuk dimasukkan ke dalam paket layanan mitra atau komisi referral langsung per proyek deal.",
+            "• Harga spesial untuk di-bundling dalam paket layanan mitra\n• Atau skema komisi referral transparan per proyek deal\n• Kredit/tagging kolaborasi di konten publikasi",
         },
         {
           id: "tpl-b2b-wisata",
-          name: "Paket Pendampingan Wisatawan / Tamu Hotel & Tur",
+          name: "Pendampingan Tamu Hotel & Agen Wisata",
           priceLabel: "Mulai Rp550.000 / Sesi",
           description:
-            "Pendampingan konten 3–4 jam di spot pilihan & hidden gems agar tamu fokus berlibur dan langsung menerima video siap unggah.",
+            "• Durasi 3–4 jam di spot pilihan & hidden gems lokal\n• 1–2 video vertikal teredit + seluruh raw clips Fast Transfer\n• Tamu fokus berlibur tanpa ribet tripod atau edit sendiri",
         },
       ],
       deliverables:
-        "• Konten Reels/TikTok harian atau per acara untuk kebutuhan tamu maupun branding akun mitra\n• Pengiriman file cepat (AirDrop / Google Drive / WA Dokumen) langsung setelah sesi selesai\n• Penyebutan/tagging akun mitra pada konten kolaborasi (sesuai kesepakatan)",
+        "• Video vertikal Reels/TikTok siap unggah untuk klien/tamu maupun branding mitra\n• Pengiriman cepat (AirDrop / Google Drive / WA Dokumen) tepat setelah sesi selesai\n• Tagging & kolaborasi akun mitra pada publikasi terpilih (sesuai kesepakatan)",
       terms:
-        "• Koordinasi rundown & titik penting minimal H-2 sebelum acara/trip berlangsung\n• Batas revisi editing maksimal 2x per video teredit sesuai brief awal\n• Terbuka untuk sesi perkenalan/uji coba proyek perdana bersama tim mitra",
+        "• Koordinasi rundown & daftar titik penting minimal H-2 sebelum acara/trip\n• Revisi editing maksimal 2x per video teredit sesuai brief awal\n• Terbuka untuk sesi perkenalan singkat atau uji coba kolaborasi perdana",
       closingCta:
-        "Senang sekali bila dapat berbincang santai 10–15 menit atau langsung menjadwalkan kolaborasi perdana bersama tim Anda.",
+        "Senang sekali bila dapat berbincang santai 10–15 menit atau langsung menjadwalkan proyek kolaborasi perdana bersama tim Anda.",
     },
   ],
 };

@@ -833,9 +833,6 @@ export function AssetsInventoryView({
           <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Aset &amp; Sewa Alat
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Catat inventaris aset milik sendiri, barang yang sedang disewa, serta database katalog harga per toko sewa.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge variant="outline" className="gap-1.5">

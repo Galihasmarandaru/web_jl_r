@@ -15,7 +15,12 @@ import type {
   RentalStoreItem,
   TalentCreatorItem,
   TenantAssetItem,
+  TenantDiagramData,
+  TenantDiagramPrefs,
+  TenantDiagramViewport,
   TenantSlug,
+  ThreadsCopywritingItem,
+  ThreadsCopywritingStatus,
   WorkScheduleItem,
 } from "@/types/knowledge";
 
@@ -1318,4 +1323,180 @@ export async function deleteCsReplyScriptFromSupabase(
   id: string
 ): Promise<boolean> {
   return deleteTenantRow("cs_reply_scripts", tenantSlug, id);
+}
+
+/* ==========================================================================
+ * TENANT DIAGRAMS (SKETCHBOARD CANVAS AUTO-SAVE PER TENANT)
+ * ========================================================================== */
+
+function mapTenantDiagramRow(row: Record<string, unknown>): TenantDiagramData {
+  const rawViewport =
+    row.viewport && typeof row.viewport === "object"
+      ? (row.viewport as Record<string, unknown>)
+      : {};
+  const rawPrefs =
+    row.prefs && typeof row.prefs === "object"
+      ? (row.prefs as Record<string, unknown>)
+      : {};
+  return {
+    tenantSlug: row.tenant_slug as TenantSlug,
+    title: String(row.title ?? "Diagram"),
+    elements: Array.isArray(row.elements)
+      ? (row.elements as Record<string, unknown>[])
+      : [],
+    viewport: {
+      x: typeof rawViewport.x === "number" ? rawViewport.x : 0,
+      y: typeof rawViewport.y === "number" ? rawViewport.y : 0,
+      zoom: typeof rawViewport.zoom === "number" ? rawViewport.zoom : 1,
+    },
+    prefs: {
+      dark: Boolean(rawPrefs.dark ?? false),
+      showGrid: rawPrefs.showGrid !== undefined ? Boolean(rawPrefs.showGrid) : true,
+    },
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchTenantDiagramFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<TenantDiagramData | null> {
+  if (!isSupabaseConfigured()) return null;
+  const { data, error } = await supabase
+    .from("tenant_diagrams")
+    .select("*")
+    .eq("tenant_slug", tenantSlug)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return mapTenantDiagramRow(data as Record<string, unknown>);
+}
+
+export async function saveTenantDiagramToSupabase(
+  tenantSlug: TenantSlug,
+  payload: {
+    title?: string;
+    elements: Record<string, unknown>[];
+    viewport: TenantDiagramViewport;
+    prefs: TenantDiagramPrefs;
+  }
+): Promise<TenantDiagramData | null> {
+  if (!isSupabaseConfigured()) return null;
+  const { data, error } = await supabase
+    .from("tenant_diagrams")
+    .upsert(
+      {
+        tenant_slug: tenantSlug,
+        title: (payload.title ?? "Diagram").trim() || "Diagram",
+        elements: payload.elements,
+        viewport: payload.viewport,
+        prefs: payload.prefs,
+      },
+      { onConflict: "tenant_slug" }
+    )
+    .select("*")
+    .single();
+
+  if (error || !data) return null;
+  return mapTenantDiagramRow(data as Record<string, unknown>);
+}
+
+/* ============================================================================
+ * THREADS COPYWRITINGS (SINGLE POST & UTAS BERANTAI SIAP COPY)
+ * ========================================================================== */
+
+const VALID_THREADS_STATUSES: ThreadsCopywritingStatus[] = [
+  "Draft",
+  "Siap Post",
+  "Sudah Dipost",
+];
+
+function mapThreadsCopywritingRow(
+  row: Record<string, unknown>
+): ThreadsCopywritingItem {
+  const rawStatus = String(row.status ?? "Draft");
+  const status: ThreadsCopywritingStatus = VALID_THREADS_STATUSES.includes(
+    rawStatus as ThreadsCopywritingStatus
+  )
+    ? (rawStatus as ThreadsCopywritingStatus)
+    : "Draft";
+
+  const rawPosts = Array.isArray(row.posts)
+    ? row.posts.map((p) => String(p ?? "")).filter((p) => p.trim().length > 0)
+    : [];
+
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    title: String(row.title ?? ""),
+    category: String(row.category ?? "Umum"),
+    status,
+    posts: rawPosts.length > 0 ? rawPosts : [""],
+    notes: String(row.notes ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchThreadsCopywritingsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<ThreadsCopywritingItem[] | null> {
+  const rows = await fetchTenantRows("threads_copywritings", tenantSlug, [
+    { column: "updated_at", ascending: false },
+    { column: "created_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapThreadsCopywritingRow) : null;
+}
+
+export async function upsertThreadsCopywritingToSupabase(
+  tenantSlug: TenantSlug,
+  item: {
+    id?: string;
+    title: string;
+    category: string;
+    status: ThreadsCopywritingStatus;
+    posts: string[];
+    notes?: string;
+  }
+): Promise<ThreadsCopywritingItem | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  const cleanedPosts = item.posts
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0);
+  if (cleanedPosts.length === 0) return null;
+
+  const payload = {
+    tenant_slug: tenantSlug,
+    title: item.title.trim(),
+    category: item.category.trim() || "Umum",
+    status: item.status,
+    posts: cleanedPosts,
+    notes: (item.notes ?? "").trim(),
+  };
+
+  const query =
+    item.id && isUuid(item.id)
+      ? supabase
+          .from("threads_copywritings")
+          .update(payload)
+          .eq("id", item.id)
+          .eq("tenant_slug", tenantSlug)
+          .select("*")
+          .single()
+      : supabase
+          .from("threads_copywritings")
+          .insert(payload)
+          .select("*")
+          .single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapThreadsCopywritingRow(data as Record<string, unknown>);
+}
+
+export async function deleteThreadsCopywritingFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("threads_copywritings", tenantSlug, id);
 }
