@@ -86,7 +86,7 @@ _Avoid_: Penyimpanan password mentah di browser, hardcode sesi tanpa verifikasi
 
 
 **Lingkup Supabase Mandiri (Isolated Supabase Instance)**:
-Setiap entitas bisnis (Jogja Lodge Kost, Bella Social Media, Bingkai Rasa) menggunakan instance project Supabase mandiri yang terisolasi secara kredensial, autentikasi, dan skema database, guna menjaga kedaulatan data dan independensi operasional masing-masing unit bisnis.
+Setiap entitas bisnis (Jogja Lodge Kost, Bella Social Media, Rona Bingkai) menggunakan instance project Supabase mandiri yang terisolasi secara kredensial, autentikasi, dan skema database, guna menjaga kedaulatan data dan independensi operasional masing-masing unit bisnis.
 _Avoid_: Multi-tenant shared database tanpa isolasi ketat, penggabungan kredensial lintas unit bisnis
 
 **Palet Warna Brand (Hitam & Pink)**:

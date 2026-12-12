@@ -23,13 +23,13 @@ export function resolveTenantSlugFromIdentifier(identifier: string): TenantSlug 
   }
 
   if (
-    clean === "bingkairasa" ||
-    clean === "bingkai-rasa" ||
-    clean === "bingkai_rasa" ||
-    clean.includes("@bingkairasa") ||
-    clean.startsWith("bingkai")
+    clean === "ronabingkai" ||
+    clean === "rona-bingkai" ||
+    clean === "rona_bingkai" ||
+    clean.includes("@ronabingkai") ||
+    clean.startsWith("rona")
   ) {
-    return "bingkai-rasa";
+    return "rona-bingkai";
   }
 
   if (
@@ -60,8 +60,8 @@ export async function loadTenantKnowledge(
       const mod = await import("@knowledge/bella-rhema-agnesia/index");
       return mod.KNOWLEDGE_BUNDLE as unknown as TenantKnowledgeBundle;
     }
-    case "bingkai-rasa": {
-      const mod = await import("@knowledge/bingkai-rasa/index");
+    case "rona-bingkai": {
+      const mod = await import("@knowledge/rona-bingkai/index");
       return mod.KNOWLEDGE_BUNDLE as unknown as TenantKnowledgeBundle;
     }
   }

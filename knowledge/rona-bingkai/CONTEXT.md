@@ -1,10 +1,10 @@
-# Bingkai Rasa Context
+# Rona Bingkai Context
 
-Dokumentasi domain, SOP operasional (berbasis Notula 18 Oktober 2026 terkoreksi), dan terminologi resmi untuk bisnis jasa pembuatan konten video langsung **Bingkai Rasa**.
+Dokumentasi domain, SOP operasional (berbasis Notula 18 Oktober 2026 terkoreksi), dan terminologi resmi untuk bisnis jasa pembuatan konten video langsung **Rona Bingkai**.
 
 ## Language
 
-**Bingkai Rasa**:
+**Rona Bingkai**:
 Jasa pembuatan konten video langsung (*On-the-Spot / Fast-Delivery Mobile Content Creator*) yang membantu klien mengabadikan momen penting secara estetik, hangat, dan cepat terupdate tanpa harus repot memegang perangkat atau mengedit sendiri.
 _Avoid_: Jasa foto keliling murah, studio foto jadul, agensi produksi kaku yang lambat mengirim hasil
 
@@ -17,7 +17,7 @@ Portofolio jasa pembuatan konten langsung yang ditawarkan kepada klien:
 _Avoid_: Jasa dokumentasi serabutan tanpa konsep dan arahan gaya
 
 **Klien**:
-Calon pengantin, wisudawan/keluarga, wisatawan/pelancong, serta penyelenggara acara (EO/WO/komunitas) yang menggunakan jasa Bingkai Rasa untuk mengabadikan momen dan mendapatkan materi media sosial siap pakai dengan cepat.
+Calon pengantin, wisudawan/keluarga, wisatawan/pelancong, serta penyelenggara acara (EO/WO/komunitas) yang menggunakan jasa Rona Bingkai untuk mengabadikan momen dan mendapatkan materi media sosial siap pakai dengan cepat.
 _Avoid_: Tamu biasa, konsumen pasif
 
 **Brief Klien & Checklist Momen (`client-brief`)**:
@@ -39,11 +39,11 @@ Direktori eksternal dan internal untuk menjaga keberlanjutan bisnis:
 _Avoid_: Kerja sama satu kali putus tanpa follow-up, mendelegasikan kreator tanpa standar kualitas
 
 **Panduan Lapangan (`field-playbook`)**:
-Kumpulan SOP lapangan dan bank referensi cepat bagi kreator Bingkai Rasa: urutan momen wajib tata cara Islam, Katolik, dan Adat Jawa; teknik menangani klien canggung (*candid*) & cuaca/lokasi ramai; ide komedi/BTS keakraban keluarga; kurasi spot tersembunyi (*hidden gems*) wisata; serta aturan evaluasi performa konten (**3–5 detik pertama hook view** & pemantauan viral **3 jam pertama pasca-upload**).
+Kumpulan SOP lapangan dan bank referensi cepat bagi kreator Rona Bingkai: urutan momen wajib tata cara Islam, Katolik, dan Adat Jawa; teknik menangani klien canggung (*candid*) & cuaca/lokasi ramai; ide komedi/BTS keakraban keluarga; kurasi spot tersembunyi (*hidden gems*) wisata; serta aturan evaluasi performa konten (**3–5 detik pertama hook view** & pemantauan viral **3 jam pertama pasca-upload**).
 _Avoid_: Datang ke lokasi adat tanpa memahami urutan prosesi sakral
 
 **Ide Konten**:
-Rencana materi publikasi media sosial (Instagram Reels & TikTok) — baik dari arsip `/knowledge/bingkai-rasa/` maupun ide manual yang ditambahkan langsung di portal (`public.content_ideas`) — yang memuat judul ide, hook 3 detik pertama, alur adegan / visual, Call to Action (CTA), serta alasan data dari laporan (opsional).
+Rencana materi publikasi media sosial (Instagram Reels & TikTok) — baik dari arsip `/knowledge/rona-bingkai/` maupun ide manual yang ditambahkan langsung di portal (`public.content_ideas`) — yang memuat judul ide, hook 3 detik pertama, alur adegan / visual, Call to Action (CTA), serta alasan data dari laporan (opsional).
 _Avoid_: Video asal unggah tanpa ciri khas tipografi/tone warna
 
 **Kalender Konten**:
@@ -51,16 +51,16 @@ Jadwal bulanan Ide Konten yang dikelompokkan per minggu mengikuti Rencana 30 Har
 _Avoid_: Jadwal posting dadakan, postingan kosong berminggu-minggu
 
 **Jadwal Kerja (Aktivitas & PIC)**:
-Fitur khusus operasional internal **Bingkai Rasa** (`work-schedule`) yang hanya ditampilkan ketika login menggunakan akun Bingkai Rasa. Menyediakan tampilan Kalender Bulanan untuk mencatat penugasan harian tim (mendukung banyak item per tanggal), yang memuat **Nama Aktivitas/Pekerjaan** dan **PIC (Penanggung Jawab)**, tersimpan secara *real-time* di tabel `public.work_schedules` Supabase.
+Fitur khusus operasional internal **Rona Bingkai** (`work-schedule`) yang hanya ditampilkan ketika login menggunakan akun Rona Bingkai. Menyediakan tampilan Kalender Bulanan untuk mencatat penugasan harian tim (mendukung banyak item per tanggal), yang memuat **Nama Aktivitas/Pekerjaan** dan **PIC (Penanggung Jawab)**, tersimpan secara *real-time* di tabel `public.work_schedules` Supabase.
 _Avoid_: Mencampur jadwal operasional internal tim dengan jadwal publikasi konten media sosial
 
 **Diagram (`diagram`)**:
-Kanvas whiteboard interaktif berbasis HTML5 Canvas & Rough.js (clone fitur kanvas & shape Sketchboard tanpa sidebar daftar desain) khusus untuk Bingkai Rasa guna menyusun flowchart, workflow, SWOT, Eisenhower, Gantt, funnel, atau sketsa konsep operasional. Dilengkapi Toolbar Shape, Inspector gaya/warna/font, Shapes & Templates, JSON Diagram, dan Export (PNG/SVG/JSON), dengan auto-save ke tabel `public.tenant_diagrams` Supabase (+ fallback lokal).
+Kanvas whiteboard interaktif berbasis HTML5 Canvas & Rough.js (clone fitur kanvas & shape Sketchboard tanpa sidebar daftar desain) khusus untuk Rona Bingkai guna menyusun flowchart, workflow, SWOT, Eisenhower, Gantt, funnel, atau sketsa konsep operasional. Dilengkapi Toolbar Shape, Inspector gaya/warna/font, Shapes & Templates, JSON Diagram, dan Export (PNG/SVG/JSON), dengan auto-save ke tabel `public.tenant_diagrams` Supabase (+ fallback lokal).
 _Avoid_: Membuat sketsa alur kerja terpisah di aplikasi luar yang mudah tercecer
 
 **Pilar Konten**:
 Kategori strategis pesan konten untuk membangun kepercayaan (*trust*) dan konversi pemesanan, yang selalu menjaga irisan bagi pasar baru (*cold*) maupun pasar lama (*warm*):
-1. *On-the-Spot Showreel & POV Momen (Kualitas & Kecepatan)*: Menampilkan hasil video vertikal berstandar tipografi & tone warna Bingkai Rasa beserta keakraban keluarga/pasangan.
+1. *On-the-Spot Showreel & POV Momen (Kualitas & Kecepatan)*: Menampilkan hasil video vertikal berstandar tipografi & tone warna Rona Bingkai beserta keakraban keluarga/pasangan.
 2. *Behind The Scenes & Komedi Hangat (BTS & Keunikan)*: Memperlihatkan keseruan kreator mengarahkan gaya, momen candid, dan kelucuan alami di balik layar.
 3. *Testimoni & Pengalaman Pertama (Merawat Trust)*: Bagian khusus ulasan jujur klien setelah menerima layanan *fast transfer* & *after-sales*.
 4. *Edukasi Adat, Hidden Gems & Riding the Wave (Nilai Jual & Tren)*: Edukasi momen sakral pernikahan, rekomendasi spot liburan tersembunyi, serta konten tren yang relevan.
@@ -75,11 +75,11 @@ Portal analitik bulanan berbasis web interaktif untuk mengevaluasi performa jang
 _Avoid_: Rekap tangkapan layar mentah tanpa evaluasi strategis
 
 **Filter Platform**:
-Pemilih berbasis Popover di header laporan untuk memantau metrik Instagram (`@bingkairasa`) dan TikTok (`@bingkairasa`) pada periode terpilih.
+Pemilih berbasis Popover di header laporan untuk memantau metrik Instagram (`@ronabingkai`) dan TikTok (`@ronabingkai`) pada periode terpilih.
 _Avoid_: Tab acak tanpa identitas visual resmi
 
 **Sidebar Navigasi**:
-Bilah navigasi samping kiri yang dapat diciutkan (*collapsible*) untuk berpindah antar fitur aktif Bingkai Rasa (Laporan Analisis, Jadwal Posting, Kelola Ide Konten, Copywriting Threads, Jadwal Kerja, Brief Klien & Momen, Kalkulator HPP & Harga, Mitra & Kreator, Panduan Lapangan, Aset & Sewa Alat, Generate Proposal, dan Diagram).
+Bilah navigasi samping kiri yang dapat diciutkan (*collapsible*) untuk berpindah antar fitur aktif Rona Bingkai (Laporan Analisis, Jadwal Posting, Kelola Ide Konten, Copywriting Threads, Jadwal Kerja, Brief Klien & Momen, Kalkulator HPP & Harga, Mitra & Kreator, Panduan Lapangan, Aset & Sewa Alat, Generate Proposal, dan Diagram).
 _Avoid_: Navigasi berantakan, header bertumpuk
 
 **Corong Konversi (Conversion Funnel)**:
@@ -89,27 +89,27 @@ Alur konversi klien jasa konten langsung:
 _Avoid_: Angka interaksi semu tanpa konversi ke kontak pemesanan
 
 **Data Referensi**:
-File ekspor resmi analitik (CSV & screenshot PNG) di `knowledge/bingkai-rasa/data_referensi/` dari Meta Business Suite Insights dan TikTok Studio Analytics sebagai dasar evaluasi faktual performa Bingkai Rasa.
+File ekspor resmi analitik (CSV & screenshot PNG) di `knowledge/rona-bingkai/data_referensi/` dari Meta Business Suite Insights dan TikTok Studio Analytics sebagai dasar evaluasi faktual performa Rona Bingkai.
 _Avoid_: Asumsi data tanpa ekspor analitik resmi
 
 **Portal Manajemen & Autentikasi**:
-Gerbang akses terlindungi berbasis Supabase Auth untuk mengamankan seluruh data operasional, brief klien, kalkulator harga, database mitra, dan analitik Bingkai Rasa.
+Gerbang akses terlindungi berbasis Supabase Auth untuk mengamankan seluruh data operasional, brief klien, kalkulator harga, database mitra, dan analitik Rona Bingkai.
 _Avoid_: Halaman login publik acak, dashboard terbuka tanpa kredensial
 
 **Lingkup Knowledge Mandiri**:
-Seluruh dokumentasi domain (`CONTEXT.md`), notula terkoreksi (`NOTULA.md`), file referensi analitik (`data_referensi/`), ide konten (`content_idea/`), serta data operasional Bingkai Rasa disimpan terisolasi di dalam direktori `/knowledge/bingkai-rasa/`.
+Seluruh dokumentasi domain (`CONTEXT.md`), notula terkoreksi (`NOTULA.md`), file referensi analitik (`data_referensi/`), ide konten (`content_idea/`), serta data operasional Rona Bingkai disimpan terisolasi di dalam direktori `/knowledge/rona-bingkai/`.
 _Avoid_: Pencampuran data laporan atau operasional lintas entitas bisnis
 
 **Palet Warna Brand (4 Warna Sinematik Hangat)**:
-Identitas visual resmi Bingkai Rasa pada portal menggunakan 4 warna khas bernuansa sinematik hangat:
+Identitas visual resmi Rona Bingkai pada portal menggunakan 4 warna khas bernuansa sinematik hangat:
 1. **Warm Cream (`#eae6d9` / `hsl(46 29% 88%)`)**: Warna latar/surface halaman dan elemen permukaan sekunder yang hangat.
 2. **Deep Burgundy (`#6d2e35` / `hsl(353 41% 30%)`)**: Warna utama (`primary`), tombol utama, navigasi aktif, dan fokus merek.
 3. **Terracotta (`#a8482c` / `hsl(14 59% 42%)`)**: Warna aksen sekunder untuk interaksi, sorotan komponen, dan seri grafik.
 4. **Warm Gold (`#b8944a` / `hsl(40 44% 51%)`)**: Warna aksen badge (`brand`), bingkai highlight, dan elemen keemasan.
-_Avoid_: Skema warna biru dingin atau abu-abu standar yang menghilangkan kehangatan sinematik Bingkai Rasa
+_Avoid_: Skema warna biru dingin atau abu-abu standar yang menghilangkan kehangatan sinematik Rona Bingkai
 
 **Aset Logo Resmi**:
-Disimpan terisolasi di `/knowledge/bingkai-rasa/` dan dimuat dinamis lewat `profile.ts` (`logoIsSolid: true`, latar Deep Burgundy `#6d2e35` dengan simbol/tipografi Warm Cream `#eae6d9`):
+Disimpan terisolasi di `/knowledge/rona-bingkai/` dan dimuat dinamis lewat `profile.ts` (`logoIsSolid: true`, latar Deep Burgundy `#6d2e35` dengan simbol/tipografi Warm Cream `#eae6d9`):
 1. `logo-icon.png` (512×512, simbol bingkai/aperture): dipakai pada Sidebar Header, Avatar Akun Topbar & Popover, Footer Aplikasi, serta blok penutup/tanda tangan Proposal.
-2. `logo-full.png` (lockup horizontal simbol + tulisan *Bingkai Rasa*): dipakai pada Kop Surat (*Letterhead*) dokumen Proposal termasuk cetak PDF.
+2. `logo-full.png` (lockup horizontal simbol + tulisan *Rona Bingkai*): dipakai pada Kop Surat (*Letterhead*) dokumen Proposal termasuk cetak PDF.
 _Avoid_: Menempatkan aset logo di `/web/public/` atau memotong huruf pada versi ikon kotak

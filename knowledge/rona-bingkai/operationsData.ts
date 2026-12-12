@@ -177,7 +177,7 @@ export const OPERATIONS_DATA: TenantOperationsConfig = {
       category: "Teknik Lapangan & Candid",
       title: "Standar Perangkat, Tipografi & Fast Transfer",
       content:
-        "Pastikan HP (bisa sewa ±175k/6 jam), gimbal Brica, dan clip-on mic siap sebelum sesi. Gunakan standar tipografi dan tone warna hangat khas Bingkai Rasa (#eae6d9, #6d2e35, #a8482c, #b8944a). Kirim materi segera setelah sesi via AirDrop, Google Drive, WA Dokumen, atau Bluetooth, dan batasi revisi maksimal 2x sesuai referensi awal.",
+        "Pastikan HP (bisa sewa ±175k/6 jam), gimbal Brica, dan clip-on mic siap sebelum sesi. Gunakan standar tipografi dan tone warna hangat khas Rona Bingkai (#eae6d9, #6d2e35, #a8482c, #b8944a). Kirim materi segera setelah sesi via AirDrop, Google Drive, WA Dokumen, atau Bluetooth, dan batasi revisi maksimal 2x sesuai referensi awal.",
       tags: "Fast Transfer, Revisi 2x, Gear",
     },
     {
@@ -206,12 +206,12 @@ export const OPERATIONS_DATA: TenantOperationsConfig = {
       recipientLabel: "Kepada Calon Klien",
       recipientRolePlaceholder: "Pernikahan / Wisuda / Liburan — Tanggal & Lokasi",
       openingLetter:
-        "Halo Kak! Terima kasih sudah menghubungi Bingkai Rasa. Sebagai On-the-Spot Mobile Content Creator, kami bantu abadikan momen sakral, candid, hingga BTS secara estetik dan cepat tayang—agar Kakak dan keluarga bebas menikmati acara tanpa repot pegang HP atau mengedit sendiri.",
+        "Halo Kak! Terima kasih sudah menghubungi Rona Bingkai. Sebagai On-the-Spot Mobile Content Creator, kami bantu abadikan momen sakral, candid, hingga BTS secara estetik dan cepat tayang—agar Kakak dan keluarga bebas menikmati acara tanpa repot pegang HP atau mengedit sendiri.",
       highlights: [
         "Paham Alur Prosesi: Menguasai urutan momen sakral Islam, Katolik, & Adat Jawa agar 0% momen inti terlewat.",
         "Fast Transfer Hari-H: Seluruh footage mentah & teaser cepat dikirim di hari yang sama via AirDrop, Google Drive, atau WA Dokumen.",
         "Candid & Hangat: Pengarahan gaya santai yang menonjolkan emosi tulus, keakraban keluarga, dan BTS natural.",
-        "Estetika Siap Tayang: Standar framing vertikal 9:16, tipografi, & tone sinematik hangat khas Bingkai Rasa.",
+        "Estetika Siap Tayang: Standar framing vertikal 9:16, tipografi, & tone sinematik hangat khas Rona Bingkai.",
       ],
       packages: [
         {
@@ -234,7 +234,7 @@ export const OPERATIONS_DATA: TenantOperationsConfig = {
       terms:
         "• Briefing pra-acara (H-3): rundown, referensi video/lagu, & daftar keluarga VIP\n• Kuota revisi editing maksimal 2x sesuai brief referensi awal\n• DP 50% untuk kunci tanggal; pelunasan H-1 atau saat serah terima awal",
       closingCta:
-        "Siap mengunci tanggal spesial Kakak? Yuk diskusikan referensi video impian bersama admin Bingkai Rasa via WhatsApp.",
+        "Siap mengunci tanggal spesial Kakak? Yuk diskusikan referensi video impian bersama admin Rona Bingkai via WhatsApp.",
     },
     {
       key: "b2b-partnership",
@@ -244,7 +244,7 @@ export const OPERATIONS_DATA: TenantOperationsConfig = {
       recipientLabel: "Kepada Mitra Potensial",
       recipientRolePlaceholder: "WO / Vendor Wedding / Hotel / Agen Wisata",
       openingLetter:
-        "Salam hangat dari Bingkai Rasa! Kami mengajak kerja sama ringan dan saling menguntungkan sebagai mitra pelengkap konten vertikal (Reels & TikTok) yang cepat tayang bagi klien maupun tamu Anda—tanpa mengganggu alur fotografer atau videografer utama.",
+        "Salam hangat dari Rona Bingkai! Kami mengajak kerja sama ringan dan saling menguntungkan sebagai mitra pelengkap konten vertikal (Reels & TikTok) yang cepat tayang bagi klien maupun tamu Anda—tanpa mengganggu alur fotografer atau videografer utama.",
       highlights: [
         "Sinergi Lapangan Ramah: Aktif berkoordinasi & berbagi sudut aman bersama WO, fotografer, dan videografer utama.",
         "Nilai Tambah Instan: Klien/tamu langsung menerima teaser & raw clips pada hari yang sama (Fast Transfer).",
