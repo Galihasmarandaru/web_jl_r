@@ -122,15 +122,18 @@ function PostTable({ posts }: { posts: readonly TopPost[] }) {
 export function TikTokTab({
   periodKey,
   onSwitchPeriod,
+  onSwitchPlatform,
   reportData,
   tenant,
 }: {
   periodKey: PeriodKey;
   onSwitchPeriod: (p: PeriodKey) => void;
+  onSwitchPlatform?: (p: "instagram" | "tiktok") => void;
   reportData: ReportPayload;
   tenant: TenantProfile;
 }) {
   const d = periodKey ? reportData.tiktok[periodKey] : undefined;
+  const hasIGForPeriod = Boolean(periodKey && reportData.instagram[periodKey]?.available);
 
   if (!d) {
     return (
@@ -144,6 +147,13 @@ export function TikTokTab({
         <CardDescription className="text-xs sm:text-sm max-w-lg mx-auto leading-relaxed">
           Data laporan analisis TikTok untuk periode ini belum tersedia.
         </CardDescription>
+        {hasIGForPeriod && onSwitchPlatform && (
+          <div className="pt-1">
+            <Button size="sm" onClick={() => onSwitchPlatform("instagram")}>
+              Buka Laporan Instagram <ArrowRight className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
       </Card>
     );
   }
@@ -162,13 +172,22 @@ export function TikTokTab({
         <CardDescription className="text-sm">
           Data TikTok belum tersedia untuk periode ini.
         </CardDescription>
-        {latestAvailableTT && (
-          <div className="pt-1">
-            <Button size="sm" onClick={() => onSwitchPeriod(latestAvailableTT.key)}>
+        <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
+          {hasIGForPeriod && onSwitchPlatform && (
+            <Button size="sm" onClick={() => onSwitchPlatform("instagram")}>
+              Buka Laporan Instagram <ArrowRight className="h-4 w-4" />
+            </Button>
+          )}
+          {latestAvailableTT && (
+            <Button
+              size="sm"
+              variant={hasIGForPeriod && onSwitchPlatform ? "outline" : "default"}
+              onClick={() => onSwitchPeriod(latestAvailableTT.key)}
+            >
               Buka {latestAvailableTT.label} <ArrowRight className="h-4 w-4" />
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </Card>
     );
   }
@@ -176,6 +195,9 @@ export function TikTokTab({
   const cPrimary = tenant.theme.chartPrimary;
   const cSecondary = tenant.theme.chartSecondary;
   const cTertiary = tenant.theme.chartTertiary;
+  const primaryAreaFill = /^#[0-9a-fA-F]{6}$/.test(cPrimary)
+    ? `${cPrimary}1A`
+    : "rgba(24, 24, 27, 0.08)";
 
   /* ---------- Angka utama ---------- */
   const totViews = sumBy(d.overview, (r) => r.views);
@@ -198,7 +220,8 @@ export function TikTokTab({
   const startFollowers = d.followersHistory[0]?.followers ?? 0;
   const endFollowers = d.followersHistory[d.followersHistory.length - 1]?.followers ?? 0;
 
-  const avgViewsPerDay = d.overview.length ? totViews / d.overview.length : 0;
+  const dayCount = d.overview.length;
+  const avgViewsPerDay = dayCount ? totViews / dayCount : 0;
   const profileVisitRate = totViews ? (totProfileViews / totViews) * 100 : 0;
   const erTikTok = totViews ? (totInteractions / totViews) * 100 : 0;
   const followConv = totProfileViews ? (grossNewFollowers / totProfileViews) * 100 : 0;
@@ -209,26 +232,51 @@ export function TikTokTab({
   const pctFyp = findTraffic("For You");
   const pctSearch = findTraffic("Search");
   const pctProfile = findTraffic("Personal profile");
+  const pctFollowing = findTraffic("Following");
   const topTraffic = [...d.trafficSource].sort((a, b) => b.pct - a.pct)[0];
 
   const idLocPct =
     d.viewersDemographics.locations.find((l) => l.country === "Indonesia")?.pct ?? 0;
-  const femalePct =
-    d.viewersDemographics.gender.find((g) => g.label.toLowerCase().includes("perempuan"))?.pct ?? 0;
+  const domViewerGender = [...d.viewersDemographics.gender].sort((a, b) => b.pct - a.pct)[0];
+  const domViewerAge = [...d.viewersDemographics.age].sort((a, b) => b.pct - a.pct)[0];
   const age1824Pct = d.viewersDemographics.age.find((a) => a.age === "18-24")?.pct ?? 0;
   const age2534Pct = d.viewersDemographics.age.find((a) => a.age === "25-34")?.pct ?? 0;
   const age1834Pct = age1824Pct + age2534Pct;
+
+  const domFollowerGender = [...d.followersGender].sort((a, b) => b.pct - a.pct)[0];
+  const idFollowerPct = d.followersTerritories.find((t) => t.code === "ID")?.pct;
+  const nonIdFollowerPct = idFollowerPct !== undefined ? Math.max(0, 100 - idFollowerPct) : undefined;
 
   const hasFollowerActivity = d.followersActivity.hourlyAvg.length > 0;
   const peakHour = hasFollowerActivity
     ? maxBy(d.followersActivity.hourlyAvg, (h) => h.avgActive)
     : { hour: "19:00", avgActive: 0 };
-  const topEvergreen = [...d.topPosts.most_views]
-    .filter((p) => !p.isCurrentMonth)
-    .sort((a, b) => b.views - a.views)[0];
+  const peakHourThreshold = hasFollowerActivity
+    ? ([...d.followersActivity.hourlyAvg].sort((a, b) => b.avgActive - a.avgActive)[3]
+        ?.avgActive ?? peakHour.avgActive)
+    : 0;
+  const topPost = d.topPosts.most_views[0];
+  const topEvergreen =
+    [...d.topPosts.most_views]
+      .filter((p) => !p.isCurrentMonth)
+      .sort((a, b) => b.views - a.views)[0] ?? topPost;
+  const topCreators = d.competitorsAndInterests.creators.slice(0, 3);
+  const topCompPost =
+    d.competitorsAndInterests.posts.find((p) => p.highlight) ??
+    d.competitorsAndInterests.posts[0];
+  const hasCompetitorData =
+    d.competitorsAndInterests.posts.length > 0 || d.competitorsAndInterests.creators.length > 0;
+
   const minRet = d.viewers.length ? Math.min(...d.viewers.map((v) => v.returning)) : 0;
   const maxRet = d.viewers.length ? Math.max(...d.viewers.map((v) => v.returning)) : 0;
+  const avgRetPerDay = d.viewers.length ? totReturning / d.viewers.length : 0;
   const topQueries = d.searchQueries.slice(0, 3).map((q) => q.query);
+
+  const targetViews = Math.max(Math.round(totViews * 1.2), totViews + 500);
+  const targetAvgViewsPerDay = Math.max(Math.round(avgViewsPerDay * 1.25), 50);
+  const targetRetPerDay = Math.max(Math.round(avgRetPerDay * 1.3), 15);
+  const targetMonthlyFollowers = Math.max(Math.round((grossNewFollowers / Math.max(dayCount / 30, 1)) * 1.25), 25);
+  const targetMonthlyComments = Math.max(Math.round((totComments / Math.max(dayCount / 30, 1)) * 1.5), 15);
 
   /* ---------- Ringkasan: Corong Konversi ---------- */
   const stages: FunnelStage[] = [
@@ -255,7 +303,7 @@ export function TikTokTab({
     },
     {
       label: "Pengikut Baru",
-      value: `+${grossNewFollowers}`,
+      value: `+${fmtNum(grossNewFollowers)}`,
       unit: "pengikut",
       tone: "up",
       sub: (
@@ -289,11 +337,16 @@ export function TikTokTab({
         stages={stages}
         summary={
           <>
-            Audiens TikTok sangat tepat sasaran (<strong>{fmtPct(idLocPct, 1)} Indonesia</strong>,{" "}
-            <strong>{fmtPct(age1834Pct, 1)} usia 18–34 thn</strong>), namun{" "}
-            <strong>{fmtNum(totProfileViews)} kunjungan profil</strong> baru menghasilkan{" "}
-            <Up>+{grossNewFollowers} pengikut</Up> — prioritas:{" "}
-            <strong>TikTok SEO &amp; CTA follow pukul {peakHour.hour} WIB</strong>.
+            Audiens TikTok {tenant.name} didominasi{" "}
+            <strong>{fmtPct(idLocPct, 1)} Indonesia</strong> dan{" "}
+            <strong>{fmtPct(age1834Pct, 1)} usia 18–34 thn</strong>, dengan{" "}
+            <strong>{fmtNum(totProfileViews)} kunjungan profil</strong> yang menghasilkan{" "}
+            <Up>+{fmtNum(grossNewFollowers)} pengikut baru</Up> ({fmtPct(followConv, 2)}) —
+            prioritas:{" "}
+            <strong>
+              optimasi hook FYP/pencarian &amp; CTA follow pukul {peakHour.hour} WIB
+            </strong>
+            .
           </>
         }
       />
@@ -323,20 +376,23 @@ export function TikTokTab({
               <>
                 Puncak <strong>{shortDateID(pkViews.date)}</strong> dengan{" "}
                 <strong>{fmtNum(pkViews.views)} tayangan</strong>; total{" "}
-                <strong>{totLikes} suka</strong>, <strong>{totComments} komentar</strong>,{" "}
-                <strong>{totShares} bagikan</strong>.
+                <strong>{fmtNum(totLikes)} suka</strong>,{" "}
+                <strong>{fmtNum(totComments)} komentar</strong>,{" "}
+                <strong>{fmtNum(totShares)} bagikan</strong> selama{" "}
+                <strong>{dayCount} hari</strong>.
               </>
             ),
             masalah: (
               <>
-                <strong>Bagikan tinggi ({totShares} bagikan)</strong> tetapi hanya{" "}
-                <strong>{totComments} komentar dalam 28 hari</strong>, sehingga distribusi FYP tertahan.
+                Rasio komentar terhadap interaksi masih perlu ditingkatkan (
+                <strong>{fmtNum(totComments)} komentar</strong> dibanding{" "}
+                <strong>{fmtNum(totLikes)} suka</strong> &amp;{" "}
+                <strong>{fmtNum(totShares)} bagikan</strong>), padahal diskusi komentar memperpanjang distribusi FYP.
               </>
             ),
             aksi: (
               <>
-                Pasang <strong>Pinned Comment</strong>:{" "}
-                <strong>“Pilih Kamar VIP (dapur pribadi) atau Deluxe? Komen biar Mimin spill pricelist!”</strong>
+                Pasang <strong>Pinned Comment</strong> berbentuk pertanyaan dua pilihan atau pemicu diskusi di setiap video baru dalam 10 menit pertama setelah tayang.
               </>
             ),
           }}
@@ -354,9 +410,10 @@ export function TikTokTab({
                         label: "Tayangan Video",
                         data: o.map((r) => r.views),
                         borderColor: cPrimary,
-                        backgroundColor: "rgba(225, 29, 72, 0.08)",
+                        backgroundColor: primaryAreaFill,
                         fill: true,
                         tension: 0.3,
+                        pointRadius: o.length > 45 ? 0 : 3,
                         yAxisID: "y",
                       },
                       {
@@ -386,6 +443,7 @@ export function TikTokTab({
                       },
                       {
                         scales: {
+                          x: { ticks: { maxTicksLimit: 12 } },
                           y: { type: "linear", position: "left" },
                           y1: {
                             type: "linear",
@@ -413,15 +471,27 @@ export function TikTokTab({
                 <strong>Profil {fmtPct(pctProfile, 1)} tayangan</strong>.
               </>
             ),
-            masalah: (
+            masalah: topQueries.length > 0 ? (
               <>
-                Calon penghuni aktif mencari kata kunci lokasi &amp; tipe kamar ({topQueries.join(", ")}) yang perlu langsung dijawab oleh konten khusus.
+                Audiens aktif mencari kata kunci spesifik (
+                <strong>{topQueries.join(", ")}</strong>) yang perlu dijawab langsung oleh konten khusus agar trafik pencarian terus bertumbuh.
+              </>
+            ) : (
+              <>
+                Porsi pencarian saat ini sebesar <strong>{fmtPct(pctSearch, 1)}</strong>; tambahkan kata kunci niche yang dicari audiens pada teks layar &amp; caption untuk menangkap trafik SEO TikTok.
               </>
             ),
-            aksi: (
+            aksi: topQueries.length > 0 ? (
               <>
-                Pakai <strong>5 kata kunci di bawah</strong> sebagai{" "}
-                <strong>teks Hook di layar</strong> dan <strong>kalimat pertama caption</strong>.
+                Pakai <strong>kata kunci pencarian teratas di bawah</strong> sebagai{" "}
+                <strong>teks Hook 3 detik pertama</strong> dan{" "}
+                <strong>kalimat pertama caption</strong>.
+              </>
+            ) : (
+              <>
+                Sisipkan <strong>kata kunci utama niche {tenant.name}</strong> di{" "}
+                <strong>teks layar 3 detik pertama</strong>, audio, dan{" "}
+                <strong>kalimat pertama caption</strong>.
               </>
             ),
           }}
@@ -439,28 +509,34 @@ export function TikTokTab({
               ))}
             </div>
             <div className="lg:col-span-7">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-10">#</TableHead>
-                    <TableHead>Kata Kunci</TableHead>
-                    <TableHead>Maksud Pencarian</TableHead>
-                    <TableHead className="text-right">Porsi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {d.searchQueries.map((s, idx) => (
-                    <TableRow key={s.query}>
-                      <TableCell className="font-bold">#{idx + 1}</TableCell>
-                      <TableCell className="font-medium text-foreground">“{s.query}”</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{s.intent}</TableCell>
-                      <TableCell className="text-right">
-                        <CellUnit val={fmtPct(s.pct, 1)} unit="pencarian" bold />
-                      </TableCell>
+              {d.searchQueries.length > 0 ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-10">#</TableHead>
+                      <TableHead>Kata Kunci</TableHead>
+                      <TableHead>Maksud Pencarian</TableHead>
+                      <TableHead className="text-right">Porsi</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {d.searchQueries.map((s, idx) => (
+                      <TableRow key={s.query}>
+                        <TableCell className="font-bold">#{idx + 1}</TableCell>
+                        <TableCell className="font-medium text-foreground">“{s.query}”</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{s.intent}</TableCell>
+                        <TableCell className="text-right">
+                          <CellUnit val={fmtPct(s.pct, 1)} unit="pencarian" bold />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : (
+                <div className="rounded-lg border border-dashed p-6 text-center text-xs text-muted-foreground">
+                  Data rincian kata kunci pencarian belum tersedia pada ekspor periode ini.
+                </div>
+              )}
             </div>
           </div>
         </ReportModule>
@@ -473,11 +549,10 @@ export function TikTokTab({
         title="Konten"
         summary={
           <>
-            Konten baru <strong>{d.monthTitle}</strong> mulai menyumbang pengikut, sementara{" "}
-            <strong>
-              konten evergreen ({fmtNum(topEvergreen?.views ?? 0)} tayangan)
-            </strong>{" "}
-            tetap menjadi mesin jangkauan utama.
+            Video teratas pada periode <strong>{d.monthTitle}</strong> meraih{" "}
+            <strong>{fmtNum(topEvergreen?.views ?? 0)} tayangan</strong>, dengan{" "}
+            <strong>{d.topPosts.new_followers.length} video</strong> yang secara langsung
+            mendorong konversi pengikut baru.
           </>
         }
       >
@@ -487,20 +562,22 @@ export function TikTokTab({
           insight={{
             fakta: (
               <>
-                Video evergreen teratas meraih{" "}
-                <strong>{fmtNum(topEvergreen?.views ?? 0)} tayangan</strong> dan tetap konsisten menyumbang pemirsa baru.
+                Video teratas meraih{" "}
+                <strong>{fmtNum(topEvergreen?.views ?? 0)} tayangan</strong> (
+                <strong>{fmtNum(topEvergreen?.likes ?? 0)} suka</strong>,{" "}
+                <strong>{fmtNum(topEvergreen?.shares ?? 0)} bagikan</strong>) dan menjadi pendorong utama pemirsa baru.
               </>
             ),
             masalah: (
               <>
-                Hanya <strong>{d.topPosts.new_followers.length} video</strong> yang menghasilkan{" "}
-                <strong>pengikut baru</strong> selama periode ini.
+                Tercatat <strong>{d.topPosts.new_followers.length} video</strong> yang menghasilkan{" "}
+                <strong>pengikut baru</strong> selama periode ini — format pemenangnya perlu direplikasi secara terstruktur.
               </>
             ),
             aksi: (
               <>
-                Sematkan video <strong>patokan lokasi & perbandingan tipe kamar</strong> di{" "}
-                <strong>3 Pin Profil TikTok</strong>.
+                Sematkan <strong>3 video dengan konversi pengikut &amp; tayangan tertinggi</strong> di{" "}
+                <strong>Pin Profil TikTok</strong> sebagai pintu masuk pengunjung baru.
               </>
             ),
           }}
@@ -535,30 +612,48 @@ export function TikTokTab({
           </Tabs>
         </ReportModule>
 
-        <ReportModule
-          num="2.2"
-          title="Minat Pemirsa & Kompetitor"
-          insight={{
-            fakta: (
-              <>
-                Pemirsa juga menonton <strong>JOGJAKOSKU (37K pengikut)</strong>,{" "}
-                <strong>travelio_id (22K pengikut)</strong>, dan{" "}
-                <strong>Booking.com (5,4M pengikut)</strong>.
-              </>
-            ),
-            masalah: (
-              <>
-                Video kompetitor <strong>“Full Furnished, Mezzanine, Dapur Pribadi”</strong> meraih{" "}
-                <strong>2,1M tayangan</strong> di audiens yang sama.
-              </>
-            ),
-            aksi: (
-              <>
-                Rilis video tandingan: <strong>“Full Furnished + Dapur Pribadi (VIP) + Gym & Kolam Renang 5–10 Menit dari Kost”</strong>.
-              </>
-            ),
-          }}
-        >
+        {hasCompetitorData && (
+          <ReportModule
+            num="2.2"
+            title="Minat Pemirsa & Kompetitor"
+            insight={{
+              fakta: topCreators.length > 0 ? (
+                <>
+                  Pemirsa {tenant.name} juga aktif menonton{" "}
+                  {topCreators.map((c, idx) => (
+                    <React.Fragment key={c.name}>
+                      {idx > 0 && (idx === topCreators.length - 1 ? ", dan " : ", ")}
+                      <strong>
+                        {c.name} ({c.followers.replace(/\s*followers$/i, "")} pengikut)
+                      </strong>
+                    </React.Fragment>
+                  ))}
+                  .
+                </>
+              ) : (
+                <>
+                  Tercatat <strong>{d.competitorsAndInterests.posts.length} video minat pemirsa</strong> yang ramai ditonton audiens serupa.
+                </>
+              ),
+              masalah: topCompPost ? (
+                <>
+                  Konten dari <strong>{topCompPost.creator}</strong> berjudul{" "}
+                  <strong>“{topCompPost.title}”</strong> berhasil meraih{" "}
+                  <strong>{topCompPost.views.replace(/\s*views$/i, "")} tayangan</strong> di kolam audiens yang sama.
+                </>
+              ) : (
+                <>
+                  Belum ada konten referensi pembanding yang direplikasi ke gaya storytelling {tenant.name}.
+                </>
+              ),
+              aksi: (
+                <>
+                  Adaptasi sudut pandang, ritme editing, dan hook dari video teratas di tabel ini ke dalam{" "}
+                  <strong>seri konten orisinal {tenant.name}</strong> dengan pembeda yang kuat.
+                </>
+              ),
+            }}
+          >
           <Tabs defaultValue="posts" className="w-full">
             <TabsList className="mb-3 flex-wrap h-auto">
               <TabsTrigger value="posts" className="text-xs">
@@ -626,6 +721,7 @@ export function TikTokTab({
             </TabsContent>
           </Tabs>
         </ReportModule>
+        )}
       </ReportSection>
 
       {/* ============ BAGIAN 3 · KONVERSI ============ */}
@@ -636,7 +732,8 @@ export function TikTokTab({
         summary={
           <>
             <strong>{fmtNum(totProfileViews)} kunjungan profil</strong> menghasilkan{" "}
-            <Up>+{grossNewFollowers} pengikut baru</Up> (<strong>{fmtPct(followConv, 2)} konversi</strong>), dengan pertumbuhan bersih{" "}
+            <Up>+{fmtNum(grossNewFollowers)} pengikut baru</Up> (
+            <strong>{fmtPct(followConv, 2)} konversi</strong>), dengan pertumbuhan bersih{" "}
             <SignedNode val={netFollowers} prefix="Net " suffix=" pengikut" />.
           </>
         }
@@ -652,18 +749,36 @@ export function TikTokTab({
                 <strong>
                   {fmtNum(startFollowers)} ke {fmtNum(endFollowers)} pengikut
                 </strong>{" "}
-                (<Up>+{grossNewFollowers} pengikut baru</Up>,{" "}
-                <Down>-{unfollows} batal mengikuti</Down>); <strong>58% perempuan</strong>.
+                (<Up>+{fmtNum(grossNewFollowers)} pengikut baru</Up>,{" "}
+                <Down>-{fmtNum(unfollows)} batal mengikuti</Down>)
+                {domFollowerGender && (
+                  <>
+                    ; dominan{" "}
+                    <strong>
+                      {domFollowerGender.gender} {fmtPct(domFollowerGender.pct, 1)}
+                    </strong>
+                  </>
+                )}
+                .
               </>
             ),
-            masalah: (
-              <>
-                <strong>64,3% pengikut lama</strong> berasal dari luar Indonesia dan pasif, sehingga tab Following menyumbang <strong>0% tayangan</strong>.
-              </>
-            ),
+            masalah:
+              nonIdFollowerPct !== undefined && nonIdFollowerPct > 50 ? (
+                <>
+                  <strong>{fmtPct(nonIdFollowerPct, 1)} pengikut</strong> berasal dari luar Indonesia sehingga trafik tab Following baru menyumbang{" "}
+                  <strong>{fmtPct(pctFollowing, 1)} tayangan</strong>.
+                </>
+              ) : (
+                <>
+                  Rasio konversi kunjungan profil ke pengikut berada di{" "}
+                  <strong>{fmtPct(followConv, 2)}</strong> dengan{" "}
+                  <strong>{fmtNum(unfollows)} batal mengikuti</strong>; bio profil dan alasan follow di akhir video perlu diperkuat.
+                </>
+              ),
             aksi: (
               <>
-                Tambahkan CTA di akhir video: <strong>“Follow {tenant.tiktokHandle} untuk update terbaru!”</strong>
+                Tambahkan CTA spesifik di akhir video:{" "}
+                <strong>“Follow {tenant.tiktokHandle} untuk lanjutan &amp; update terbaru!”</strong>
               </>
             ),
           }}
@@ -677,7 +792,7 @@ export function TikTokTab({
                     Riwayat Harian
                   </TabsTrigger>
                   <TabsTrigger value="profile" className="text-xs">
-                    Gender & Teritori
+                    Gender &amp; Teritori
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent value="hist" className="mt-0">
@@ -690,15 +805,16 @@ export function TikTokTab({
                             type: "line" as const,
                             label: "Total Pengikut",
                             data: h.map((r) => r.followers),
-                            borderColor: "#18181B",
+                            borderColor: cSecondary,
                             tension: 0.2,
+                            pointRadius: h.length > 45 ? 0 : 3,
                             yAxisID: "y",
                           },
                           {
                             type: "bar" as const,
                             label: "Selisih Harian",
                             data: h.map((r) => r.diff),
-                            backgroundColor: h.map((r) => (r.diff >= 0 ? "#A1A1AA" : "#E11D48")),
+                            backgroundColor: h.map((r) => (r.diff >= 0 ? cTertiary : cPrimary)),
                             borderRadius: 4,
                             yAxisID: "y1",
                           },
@@ -707,18 +823,18 @@ export function TikTokTab({
                       options={
                         chartOpts("pengikut", {
                           scales: {
+                            x: { ticks: { maxTicksLimit: 12 } },
                             y: {
                               type: "linear",
                               position: "left",
-                              min: startFollowers - 2,
-                              max: endFollowers + 3,
+                              beginAtZero: startFollowers === 0,
+                              ticks: { precision: 0 },
                             },
                             y1: {
                               type: "linear",
                               position: "right",
-                              min: -2,
-                              max: 2,
                               grid: { drawOnChartArea: false },
+                              ticks: { precision: 0 },
                             },
                           },
                         }) as never
@@ -737,7 +853,7 @@ export function TikTokTab({
                               {
                                 label: "Porsi Gender",
                                 data: d.followersGender.map((g) => g.pct),
-                                backgroundColor: ["#E11D48", "#18181B", "#D4D4D8"],
+                                backgroundColor: [cPrimary, cSecondary, cTertiary],
                               },
                             ],
                           }}
@@ -752,7 +868,7 @@ export function TikTokTab({
                               {
                                 label: "Porsi Teritori",
                                 data: d.followersTerritories.slice(0, 6).map((t) => t.pct),
-                                backgroundColor: "#18181B",
+                                backgroundColor: cSecondary,
                                 borderRadius: 4,
                               },
                             ],
@@ -781,10 +897,15 @@ export function TikTokTab({
         summary={
           <>
             <strong>{fmtPct(newViewersPct, 1)} pemirsa</strong> adalah penonton baru,{" "}
-            <strong>{fmtPct(idLocPct, 1)} pemirsa berada di Indonesia</strong>, dan paling aktif pukul{" "}
-            <strong>
-              {peakHour.hour} WIB ({peakHour.avgActive} pengikut aktif)
-            </strong>
+            <strong>{fmtPct(idLocPct, 1)} pemirsa berada di Indonesia</strong>
+            {hasFollowerActivity && (
+              <>
+                , dan paling aktif pukul{" "}
+                <strong>
+                  {peakHour.hour} WIB ({fmtNum(peakHour.avgActive)} pengikut aktif)
+                </strong>
+              </>
+            )}
             .
           </>
         }
@@ -803,12 +924,17 @@ export function TikTokTab({
             ),
             masalah: (
               <>
-                Penonton yang kembali berkisar <strong>{minRet}–{maxRet} pemirsa/hari</strong> sehingga perlu pemicu konten berseri.
+                Penonton yang kembali berkisar{" "}
+                <strong>
+                  {fmtNum(minRet)}–{fmtNum(maxRet)} pemirsa/hari
+                </strong>{" "}
+                (rata-rata {avgRetPerDay.toFixed(1).replace(".", ",")} pemirsa/hari), sehingga perlu format berseri untuk meningkatkan retensi.
               </>
             ),
             aksi: (
               <>
-                Buat <strong>konten berseri</strong> (Part 1 Kamar Deluxe, Part 2 Kamar VIP & Dapur Pribadi) agar <strong>pemirsa baru kembali</strong>.
+                Bangun <strong>seri konten berlanjut (Part 1, Part 2, dan Playlist Profil)</strong>{" "}
+                agar <strong>pemirsa baru terdorong kembali menonton</strong>.
               </>
             ),
           }}
@@ -824,20 +950,23 @@ export function TikTokTab({
                       {
                         label: "Pemirsa Baru",
                         data: v.map((r) => r.newViewers),
-                        backgroundColor: "#E11D48",
+                        backgroundColor: cPrimary,
                         borderRadius: 3,
                       },
                       {
                         label: "Pemirsa Kembali",
                         data: v.map((r) => r.returning),
-                        backgroundColor: "#18181B",
+                        backgroundColor: cSecondary,
                         borderRadius: 3,
                       },
                     ],
                   }}
                   options={
                     chartOpts("pemirsa", {
-                      scales: { x: { stacked: true }, y: { stacked: true } },
+                      scales: {
+                        x: { stacked: true, ticks: { maxTicksLimit: 12 } },
+                        y: { stacked: true },
+                      },
                     }) as never
                   }
                 />
@@ -848,26 +977,36 @@ export function TikTokTab({
 
         <ReportModule
           num="4.2"
-          title="Demografi Pemirsa (30 Hari)"
+          title={`Demografi Pemirsa (${d.monthTitle})`}
           insight={{
             fakta: (
               <>
-                <strong>Perempuan {fmtPct(femalePct, 1)}</strong>; usia{" "}
-                <strong>25–34 thn {fmtPct(age2534Pct, 1)}</strong> dan{" "}
+                Dominan{" "}
+                <strong>
+                  {domViewerGender?.label ?? "Audiens"} {fmtPct(domViewerGender?.pct ?? 0, 1)}
+                </strong>
+                ; usia <strong>25–34 thn {fmtPct(age2534Pct, 1)}</strong> dan{" "}
                 <strong>18–24 thn {fmtPct(age1824Pct, 1)}</strong>;{" "}
                 <strong>{fmtPct(idLocPct, 1)} pemirsa di Indonesia</strong>.
               </>
             ),
             masalah: (
               <>
-                Porsi <strong>mahasiswa 18–24 thn ({fmtPct(age1824Pct, 1)})</strong> dan{" "}
-                <strong>perempuan ({fmtPct(femalePct, 1)})</strong> sangat besar, tetapi pesan konten belum sepenuhnya menyasar kebutuhan mereka.
+                Kelompok terbesar berada pada{" "}
+                <strong>
+                  {domViewerGender?.label ?? "audiens utama"} ({fmtPct(domViewerGender?.pct ?? 0, 1)})
+                </strong>{" "}
+                dan usia <strong>{domViewerAge?.age ?? "18-34"} thn ({fmtPct(domViewerAge?.pct ?? 0, 1)})</strong>{" "}
+                — seluruh angle konten perlu dijaga tetap relevan dengan segmen inti ini.
               </>
             ),
             aksi: (
               <>
-                Tonjolkan <strong>keamanan 24 jam</strong>, <strong>kebersihan</strong>,{" "}
-                <strong>meja belajar/WFH</strong>, dan <strong>Wi-Fi cepat</strong> untuk mahasiswi & karyawati.
+                Sesuaikan gaya bahasa, visual hook, dan topik utama dengan karakter segmen{" "}
+                <strong>
+                  {domViewerGender?.label ?? "audiens inti"} usia {domViewerAge?.age ?? "18-34"} thn
+                </strong>{" "}
+                di Indonesia.
               </>
             ),
           }}
@@ -881,7 +1020,7 @@ export function TikTokTab({
                     {
                       label: "Porsi Gender",
                       data: d.viewersDemographics.gender.map((g) => g.pct),
-                      backgroundColor: ["#E11D48", "#18181B", "#D4D4D8"],
+                      backgroundColor: [cPrimary, cSecondary, cTertiary],
                     },
                   ],
                 }}
@@ -896,7 +1035,7 @@ export function TikTokTab({
                     {
                       label: "Porsi Usia",
                       data: d.viewersDemographics.age.map((a) => a.pct),
-                      backgroundColor: "#18181B",
+                      backgroundColor: cSecondary,
                       borderRadius: 4,
                     },
                   ],
@@ -916,20 +1055,19 @@ export function TikTokTab({
               <>
                 Puncak aktivitas pukul{" "}
                 <strong>
-                  {peakHour.hour} WIB (rata-rata {peakHour.avgActive} pengikut aktif)
+                  {peakHour.hour} WIB (rata-rata {fmtNum(peakHour.avgActive)} pengikut aktif)
                 </strong>
-                , dengan jendela ramai pukul <strong>18:00–21:00 WIB</strong>.
+                .
               </>
             ),
             masalah: (
               <>
-                Unggahan <strong>di luar jam puncak</strong> kehilangan momentum indeksasi awal algoritma.
+                Unggahan <strong>di luar jam puncak</strong> kehilangan momentum indeksasi awal algoritma pada 60 menit pertama.
               </>
             ),
             aksi: (
               <>
-                Tetapkan jam tayang <strong>18:00–20:00 WIB (utama)</strong> dan{" "}
-                <strong>12:00 WIB (cadangan)</strong>.
+                Jadwalkan unggahan utama <strong>30–60 menit sebelum pukul {peakHour.hour} WIB</strong> agar lonjakan awal langsung tertangkap audiens aktif.
               </>
             ),
           }}
@@ -943,7 +1081,7 @@ export function TikTokTab({
                     label: "Rata-rata Aktif",
                     data: d.followersActivity.hourlyAvg.map((h) => h.avgActive),
                     backgroundColor: d.followersActivity.hourlyAvg.map((h) =>
-                      h.avgActive >= 150 ? "#E11D48" : "#D4D4D8"
+                      h.avgActive >= peakHourThreshold && h.avgActive > 0 ? cPrimary : cTertiary
                     ),
                     borderRadius: 4,
                   },
@@ -963,70 +1101,91 @@ export function TikTokTab({
           tasks={[
             {
               id: "tt-1",
-              week: "Minggu 1 · Jangkauan Pencarian",
-              title: "3 Video dengan Kata Kunci Pencarian TikTok (TikTok SEO)",
-              masalah: (
-                <>
-                  <strong>Pencarian menyumbang {fmtPct(pctSearch, 1)} tayangan</strong>, dengan kata kunci spesifik seperti{" "}
-                  <strong>{topQueries.map((q) => `“${q}”`).join(", ")}</strong> yang belum dijawab oleh video khusus.
-                </>
-              ),
-              langkah: (
-                <>
-                  Unggah <strong>3 video</strong> yang menjawab masing-masing kata kunci tersebut, dan pakai kata kuncinya sebagai{" "}
-                  <strong>teks layar 3 detik pertama</strong> serta <strong>kalimat pertama takarir</strong>.
-                </>
-              ),
+              week: "Minggu 1 · Jangkauan & Discovery",
+              title:
+                topQueries.length > 0
+                  ? "3 Video dengan Kata Kunci Pencarian TikTok (TikTok SEO)"
+                  : "Replikasi Format Hook Video Pemenang untuk Dorong FYP",
+              masalah:
+                topQueries.length > 0 ? (
+                  <>
+                    <strong>Pencarian menyumbang {fmtPct(pctSearch, 1)} tayangan</strong>, dengan kata kunci spesifik seperti{" "}
+                    <strong>{topQueries.map((q) => `“${q}”`).join(", ")}</strong> yang bisa ditangkap lebih optimal.
+                  </>
+                ) : (
+                  <>
+                    Sumber jangkauan didominasi <strong>{topTraffic?.source ?? "For You"} ({fmtPct(topTraffic?.pct ?? 0, 1)})</strong>, sedangkan porsi pencarian baru{" "}
+                    <strong>{fmtPct(pctSearch, 1)}</strong>.
+                  </>
+                ),
+              langkah:
+                topQueries.length > 0 ? (
+                  <>
+                    Unggah <strong>3 video</strong> yang menjawab langsung kata kunci teratas tersebut dan sematkan sebagai{" "}
+                    <strong>teks layar 3 detik pertama</strong> serta <strong>kalimat pertama caption</strong>.
+                  </>
+                ) : (
+                  <>
+                    Produksi <strong>3 video variasi</strong> dari pola hook video teratas ({fmtNum(topEvergreen?.views ?? 0)} tayangan) dengan sisipan kata kunci niche{" "}
+                    <strong>{tenant.name}</strong> di teks layar &amp; caption.
+                  </>
+                ),
               target: (
                 <>
-                  Menaikkan total tayangan dari <strong>{fmtNum(totViews)} tayangan</strong> menjadi{" "}
-                  <strong>&gt;6.000 tayangan</strong> dengan porsi pencarian tetap <strong>&gt;40% tayangan</strong>.
+                  Menaikkan total tayangan dari <strong>{fmtNum(totViews)} tayangan</strong> menuju{" "}
+                  <strong>&gt;{fmtNum(targetViews)} tayangan</strong> pada periode berikutnya.
                 </>
               ),
             },
             {
               id: "tt-2",
-              week: "Minggu 2–3 · Konsistensi Konten",
-              title: `Video Tur Kamar Berseri (Deluxe → VIP) Pukul ${peakHour.hour} WIB`,
+              week: "Minggu 2–3 · Konsistensi & Retensi",
+              title: `Konten Berseri Terjadwal Pukul ${peakHour.hour} WIB`,
               masalah: (
                 <>
-                  Rata-rata baru <strong>{avgViewsPerDay.toFixed(1).replace(".", ",")} tayangan/hari</strong> dan penonton yang kembali berkisar{" "}
-                  <strong>{minRet}–{maxRet} pemirsa/hari</strong>.
+                  Rata-rata jangkauan saat ini{" "}
+                  <strong>{avgViewsPerDay.toFixed(1).replace(".", ",")} tayangan/hari</strong> dan penonton kembali berkisar{" "}
+                  <strong>
+                    {fmtNum(minRet)}–{fmtNum(maxRet)} pemirsa/hari
+                  </strong>
+                  .
                 </>
               ),
               langkah: (
                 <>
-                  Unggah video tur kamar berseri (<strong>Part 1 Deluxe, Part 2 VIP + dapur pribadi</strong>) setiap{" "}
-                  <strong>pukul 18:00–20:00 WIB</strong> dengan patokan lokasi strategis yang paling sering dicari.
+                  Rilis minimal <strong>3 konten berseri per minggu</strong> (Part 1 → Part 2, dikelompokkan dalam Playlist Profil) menjelang puncak aktif pukul{" "}
+                  <strong>{peakHour.hour} WIB</strong>.
                 </>
               ),
               target: (
                 <>
-                  Rata-rata di atas <strong>250 tayangan/hari</strong> dan penonton kembali{" "}
-                  <strong>&gt;40 pemirsa/hari</strong>.
+                  Rata-rata harian menembus <strong>&gt;{fmtNum(targetAvgViewsPerDay)} tayangan/hari</strong> dan penonton kembali di atas{" "}
+                  <strong>&gt;{fmtNum(targetRetPerDay)} pemirsa/hari</strong>.
                 </>
               ),
             },
             {
               id: "tt-3",
-              week: "Minggu 4 · Konversi Pengikut & WA",
-              title: "Sematkan Komentar Harga & Ajakan Hubungi WhatsApp",
+              week: "Minggu 4 · Konversi Profil & Komunitas",
+              title: `Optimasi Pin Profil, Pinned Comment & CTA Follow ${tenant.tiktokHandle}`,
               masalah: (
                 <>
-                  Ada <strong>{fmtNum(totProfileViews)} kunjungan profil</strong> dan{" "}
-                  <strong>{totComments} komentar</strong> dalam 30 hari, tetapi baru menghasilkan{" "}
-                  <Up>+{grossNewFollowers} pengikut baru</Up> ({fmtPct(followConv, 2)} dari kunjungan profil).
+                  Tercatat <strong>{fmtNum(totProfileViews)} kunjungan profil</strong> dan{" "}
+                  <strong>{fmtNum(totComments)} komentar</strong>, dengan konversi kunjungan profil ke pengikut sebesar{" "}
+                  <strong>{fmtPct(followConv, 2)}</strong> (<Up>+{fmtNum(grossNewFollowers)} pengikut baru</Up>).
                 </>
               ),
               langkah: (
                 <>
-                  Sematkan komentar berisi <strong>kisaran harga kamar + nomor WhatsApp (0821-3667-7730)</strong> di setiap video populer dan tambahkan ajakan mengikuti akun di akhir video.
+                  Sematkan <strong>3 video terbaik</strong> di Pin Profil, tambahkan{" "}
+                  <strong>Pinned Comment pemicu diskusi</strong> di tiap unggahan baru, dan tutup video dengan ajakan jelas untuk mengikuti{" "}
+                  <strong>{tenant.tiktokHandle}</strong>.
                 </>
               ),
               target: (
                 <>
-                  Meningkatkan konversi kunjungan profil menjadi minimal <strong>+25 pengikut baru/bulan</strong> dan{" "}
-                  <strong>&gt;15 komentar tanya kamar</strong>.
+                  Mendorong perolehan minimal <strong>+{fmtNum(targetMonthlyFollowers)} pengikut baru/bulan</strong> dan{" "}
+                  <strong>&gt;{fmtNum(targetMonthlyComments)} komentar aktif/bulan</strong>.
                 </>
               ),
             },

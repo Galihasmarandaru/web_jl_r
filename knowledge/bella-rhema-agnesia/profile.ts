@@ -2,9 +2,9 @@ export const PROFILE = {
   slug: "bella-rhema-agnesia" as const,
   name: "Bella Rhema Agnesia",
   shortName: "BELLA RHEMA AGNESIA",
-  badge: "Influencer & Hotel Affiliate",
+  badge: "Review & Afiliasi Properti",
   description:
-    "Laporan Performa Media Sosial & Perencanaan Konten Travel Influencer & Affiliator Penginapan",
+    "Laporan performa media sosial dan perencanaan konten review serta afiliasi villa, hotel, penginapan, dan properti lainnya",
   initials: "B",
   version: "v2.0",
   defaultUsername: "bella",

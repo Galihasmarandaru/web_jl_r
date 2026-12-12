@@ -1,11 +1,17 @@
 # Bella Rhema Agnesia Context
 
-Dokumentasi domain dan terminologi resmi untuk proyek personal branding, manajemen konten, dan analitik performa media sosial **Bella Rhema Agnesia** (Influencer & Hotel/Villa Affiliator).
+Dokumentasi domain dan terminologi resmi untuk personal brand **Bella Rhema Agnesia**, kreator konten review dan afiliasi villa, hotel, penginapan, serta properti lainnya.
+
+## Cakupan Editorial
+
+Gunakan profil ini khusus untuk review properti dan konten afiliasi yang membantu audiens memilih, membandingkan, atau memesan properti. Cakupannya meliputi villa, hotel, homestay, resort, glamping, dan properti relevan lainnya. Tur, tips, kuliner sekitar, dan cerita kunjungan masuk dalam cakupan jika membantu audiens menilai properti yang sedang dibahas.
+
+Gunakan cakupan ini saat membuat ide, storyboard, naskah, dan caption. Setiap ide harus bertumpu pada properti, pengalaman berkunjung atau menginap, atau keputusan pemesanan yang jelas. Konten spiritual dan refleksi iman menjadi ranah profil Bella & Galih.
 
 ## Language
 
 **Bella Rhema Agnesia**:
-Personal brand kreator konten wisata, travel influencer, dan affiliator penginapan (villa keluarga, villa honeymoon, hotel Jogja, hotel Semarang, resort, dan glamping estetik).
+Kreator yang mengulas kondisi properti, fasilitas, akses, dan pengalaman menginap serta mengarahkan audiens ke opsi pemesanan afiliasi yang relevan.
 _Avoid_: Selebgram gosip, buzzer, agen travel konvensional, sales hotel
 
 **Audiens**:
@@ -13,11 +19,11 @@ Wisatawan domestik maupun mancanegara, kaum urban / eksekutif muda pencari *week
 _Avoid_: Pengunjung acak, bot, audiens pasif
 
 **Mitra Properti (Klien)**:
-Pemilik (*owner*), manajemen, atau tim public relations/marketing dari hotel, villa, dan resort yang menjalin kerja sama endorsement, liputan berbayar (*paid partnership*), atau menyediakan program komisi afiliasi pemesanan (*affiliate booking*).
+Pemilik (*owner*), manajemen, atau tim public relations/marketing properti yang menjalin kerja sama endorsement, liputan berbayar (*paid partnership*), atau menyediakan program komisi afiliasi pemesanan (*affiliate booking*).
 _Avoid_: Vendor, penyewa, konsumen biasa
 
 **Ide Konten**:
-Rencana materi publikasi media sosial (Instagram & TikTok) — baik dari arsip `/knowledge/bella-rhema-agnesia/` maupun ide manual yang dibuat langsung di portal (`public.content_ideas`) — yang memuat judul ide, hook visual 3 detik pertama, alur adegan / visual, Call to Action (CTA), serta alasan data dari laporan (opsional).
+Rencana review atau afiliasi properti untuk Instagram dan TikTok, baik dari arsip `/knowledge/bella-rhema-agnesia/` maupun ide manual di portal (`public.content_ideas`). Setiap ide memuat judul, hook visual 3 detik pertama, alur adegan atau visual, Call to Action (CTA), dan alasan data dari laporan jika tersedia.
 _Avoid_: Postingan foto acak, status pribadi tanpa nilai, siaran broadcast
 
 **Kalender Konten**:
@@ -25,10 +31,11 @@ Jadwal bulanan Ide Konten yang dikelompokkan per minggu mengikuti Rencana 30 Har
 _Avoid_: Jadwal posting dadakan, rekap ide tanpa tanggal
 
 **Pilar Konten**:
-Kategori strategis pesan konten untuk membangun kredibilitas dan konversi afiliasi:
-1. *Room & Villa Tour (Ambiance & Fasilitas)*: Menampilkan keindahan interior, fasilitas utama (private pool, bathtub, view alam), dan estetika properti.
-2. *Review Autentik & POV Staycation (Pengalaman Nyata)*: Ulasan pengalaman menginap sesungguhnya, kenyamanan tempat tidur, rasa sarapan, keramahan staf, dan *vibe* malam hari.
-3. *Tips Wisata & Booking Hacks (Edukasi & Afiliasi)*: Trik mendapatkan diskon harga kamar, periode terbaik berkunjung, serta itinerary seru di sekitar hotel.
+Tiga pilar mendukung ulasan properti dan keputusan pemesanan.
+
+1. *Room & Villa Tour (Ambiance & Fasilitas)* memperlihatkan tata ruang, fasilitas, kapasitas, akses, atau suasana yang membantu audiens menilai kecocokan properti.
+2. *Review Autentik & POV Staycation (Pengalaman Nyata)* membahas pengalaman berkunjung atau menginap, termasuk kelebihan, keterbatasan, dan tipe tamu yang cocok.
+3. *Tips Wisata & Booking Hacks (Edukasi & Afiliasi)* membahas harga, perbandingan pilihan, akses ke lokasi, atau cara pakai penawaran afiliasi yang relevan dengan properti.
 _Avoid_: Kategori jualan kaku, hard-selling membosankan, pamer tanpa rekomendasi
 
 **Hook**:
@@ -36,7 +43,7 @@ Kalimat pembuka atau visual dramatis pada 3 detik pertama konten video pendek (R
 _Avoid_: Basa-basi pembuka yang lambat, intro bumper logo panjang
 
 **Laporan Performa Media Sosial**:
-Portal analitik per periode bulanan berbasis web interaktif untuk memantau jangkauan pemirsa, tingkat interaksi, konten terpopuler, dan efektivitas corong konversi menuju tautan afiliasi pemesanan hotel/villa serta kerja sama *endorsement*.
+Portal analitik per periode bulanan berbasis web interaktif untuk memantau jangkauan pemirsa, tingkat interaksi, konten terpopuler, dan efektivitas corong konversi menuju tautan pemesanan afiliasi serta kerja sama *endorsement* properti.
 _Avoid_: Rekap angka manual, tangkapan layar mentah tanpa telaah
 
 **Filter Platform**:
@@ -56,8 +63,8 @@ Satu unit analisis di dalam Bagian Laporan berisi visualisasi dan tiga poin ring
 _Avoid_: Modul 1–8 bernomor tetap, kartu analisis panjang
 
 **Corong Konversi (Conversion Funnel)**:
-Tahapan perjalanan audiens travel:
-- *Instagram*: Tayangan → Jangkauan → Interaksi (Suka, Simpan/Save, Bagikan) → Kunjungan Profil → Klik Tautan Bio (Tautan Afiliasi Hotel, Shopee/TikTok Shop & Kontak WhatsApp Kerja Sama).
+Tahapan perjalanan audiens yang sedang mencari penginapan atau properti:
+- *Instagram*: Tayangan → Jangkauan → Interaksi (Suka, Simpan/Save, Bagikan) → Kunjungan Profil → Klik Tautan Bio (tautan pemesanan afiliasi dan kontak WhatsApp kerja sama properti).
 - *TikTok*: Tayangan Video → Kunjungan Profil → Interaksi (Suka, Komentar, Simpan) → Pertumbuhan Pengikut & Klik Tautan.
 _Avoid_: Metrik acak tanpa orientasi konversi
 
@@ -82,9 +89,3 @@ Identitas visual resmi Bella Rhema Agnesia pada portal mengusung estetika monokr
 - **Putih Bersih (`#FFFFFF` / `hsl(0 0% 100%)`)**: Warna latar utama (`background`) dan permukaan kartu (`card`) untuk kesan bersih, terang, dan editorial mewah.
 - **Hitam Pekat (`#09090B` / `#18181B`)**: Warna utama (`primary`), tombol aksi, badge aktif, tipografi utama (`foreground`), dan grafik utama.
 _Avoid_: Warna warna-warni mencolok di luar skema monokrom Putih & Hitam
-
-## Segmen Konten Spiritual Facebook
-
-[Landasan Konten Spiritual Facebook](content_idea/SPIRITUAL_FACEBOOK.md) adalah acuan saat AI diminta membuat ide atau storyboard segmen spiritual untuk Facebook **Bella Rhema Agnesia**. Segmen ini berangkat dari iman Kristen dan pengalaman sehari-hari Bella dan Galih. Tujuannya menemani orang yang sedang bergumul agar bisa bertumbuh, apa pun keyakinannya.
-
-Untuk segmen ini, gunakan akun **Bella Rhema Agnesia** sebagai tujuan publikasi dan Bella serta Galih sebagai sumber pengalaman. Gunakan kisah Alkitab sebagai rujukan internal dan sampaikan nilainya lewat cerita sehari-hari. AI membantu mengembangkan ide, draf naskah, dan visual. Bella atau Galih merekam narasi dengan suara sendiri menggunakan mikrofon. Ikuti panduan untuk menggali pengalaman, menyusun ide, dan meneruskannya ke storyboard. Status cerita dan batas detail yang boleh dibagikan ikut dibawa saat berpindah tahap.

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Clock, Eye, FolderOpen, Heart, MessageCircle, Share2 } from "lucide-react";
+import { ArrowRight, Clock, Eye, FolderOpen, Heart, MessageCircle, Share2 } from "lucide-react";
 import { Bar, Line } from "react-chartjs-2";
 import {
   CellUnit,
@@ -21,6 +21,7 @@ import {
   Up,
 } from "@/components/ReportShared";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -44,25 +45,22 @@ const ID = {
   rencana: "ig-rencana",
 };
 
-const KUMULATIF_BADGE = (
-  <Badge variant="secondary" className="text-[10px] font-medium">
-    Kumulatif 4 Okt 2023 – 3 Nov 2026
-  </Badge>
-);
-
 export function InstagramTab({
   periodKey,
   reportData,
   tenant,
+  onSwitchPlatform,
 }: {
   periodKey: PeriodKey;
   reportData: ReportPayload;
   tenant: TenantProfile;
+  onSwitchPlatform?: (p: "instagram" | "tiktok") => void;
 }) {
   const [selectedPostRank, setSelectedPostRank] = React.useState<number>(1);
   React.useEffect(() => setSelectedPostRank(1), [periodKey]);
 
   const d = periodKey ? reportData.instagram[periodKey] : undefined;
+  const hasTikTokForPeriod = Boolean(periodKey && reportData.tiktok[periodKey]?.available);
   const periodIdx = reportData.periods.findIndex((p) => p.key === periodKey);
   const prevMeta =
     periodIdx >= 0
@@ -84,9 +82,22 @@ export function InstagramTab({
         <CardDescription className="text-xs sm:text-sm max-w-lg mx-auto leading-relaxed">
           Data laporan analisis Instagram untuk periode ini belum tersedia.
         </CardDescription>
+        {hasTikTokForPeriod && onSwitchPlatform && (
+          <div className="pt-2">
+            <Button size="sm" onClick={() => onSwitchPlatform("tiktok")} className="cursor-pointer">
+              Buka Laporan TikTok <ArrowRight className="h-4 w-4 ml-1" />
+            </Button>
+          </div>
+        )}
       </Card>
     );
   }
+
+  const kumulatifBadge = (
+    <Badge variant="secondary" className="text-[10px] font-medium">
+      {d.allTimeRangeLabel ? `Kumulatif ${d.allTimeRangeLabel}` : "Kumulatif Sepanjang Masa"}
+    </Badge>
+  );
 
   const cPrimary = tenant.theme.chartPrimary;
   const cSecondary = tenant.theme.chartSecondary;
@@ -181,19 +192,25 @@ export function InstagramTab({
     },
   ];
 
+  const clickRate = totKunjungan ? (totKlik / totKunjungan) * 100 : 0;
+  const avgTayanganPerDay = d.tayangan.length ? totTayangan / d.tayangan.length : 0;
+  const zeroClickDays = d.klik.filter((r) => r.val === 0).length;
+
   const execSummary = (
     <>
       {momJangkauan ? (
         <>Jangkauan {momJangkauan}</>
       ) : (
         <>
-          <strong>{fmtNum(totJangkauan)} akun terjangkau</strong>
+          <strong>{fmtNum(totJangkauan)} akun terjangkau</strong> dari{" "}
+          <strong>{fmtNum(totTayangan)} tayangan</strong>
         </>
       )}
-      , namun <strong>{fmtNum(totKunjungan)} kunjungan profil</strong> hanya menghasilkan{" "}
-      <strong>{totKlik} klik bio</strong> dan{" "}
+      ; <strong>{fmtNum(totKunjungan)} kunjungan profil</strong> menghasilkan{" "}
+      <strong>{fmtNum(totKlik)} klik bio ({fmtPct(clickRate, 2)})</strong> dan{" "}
+      <strong>{fmtNum(tp.kontakPesan)} pesan DM</strong> dengan{" "}
       <SignedNode val={tp.netPengikut} prefix="Net " suffix=" pengikut" /> — prioritas:{" "}
-      <strong>pasang link WhatsApp di bio & Stories</strong>.
+      <strong>optimasi tautan bio, CTA DM/komentar, dan retensi pengikut</strong>.
     </>
   );
 
@@ -256,13 +273,14 @@ export function InstagramTab({
             masalah: (
               <>
                 <strong>1 hari puncak</strong> menyumbang{" "}
-                <strong>{fmtPct(pkTayanganPct, 1)} tayangan sebulan</strong> dengan frekuensi{" "}
-                <strong>{freqLabel}x tayangan/akun</strong>; distribusi belum merata di luar hari rilis Reels.
+                <strong>{fmtPct(pkTayanganPct, 1)} total tayangan</strong> dengan frekuensi{" "}
+                <strong>{freqLabel}x tayangan/akun</strong>; rata-rata harian{" "}
+                <strong>{fmtNum(Math.round(avgTayanganPerDay))} tayangan/hari</strong> perlu dijaga stabil.
               </>
             ),
             aksi: (
               <>
-                Rilis konsisten <strong>3x Reels/minggu (Selasa, Kamis, Minggu)</strong> agar jangkauan stabil <strong>&gt;100 akun/hari</strong>.
+                Pertahankan ritme <strong>3x Reels/minggu</strong> di jam ramai dengan pola hook konten teratas agar jangkauan harian tetap konsisten.
               </>
             ),
           }}
@@ -280,9 +298,10 @@ export function InstagramTab({
                         label: "Tayangan",
                         data: t.map((r) => r.val),
                         borderColor: cPrimary,
-                        backgroundColor: "rgba(225, 29, 72, 0.08)",
+                        backgroundColor: `${cPrimary}18`,
                         fill: true,
                         tension: 0.3,
+                        pointRadius: t.length > 45 ? 0 : 3,
                       },
                       {
                         label: "Jangkauan",
@@ -290,10 +309,16 @@ export function InstagramTab({
                         borderColor: cSecondary,
                         fill: false,
                         tension: 0.3,
+                        pointRadius: j.length > 45 ? 0 : 3,
                       },
                     ],
                   }}
-                  options={chartOpts({ Tayangan: "tayangan", Jangkauan: "akun" }) as never}
+                  options={
+                    chartOpts(
+                      { Tayangan: "tayangan", Jangkauan: "akun" },
+                      { scales: { x: { ticks: { maxTicksLimit: 12 } } } }
+                    ) as never
+                  }
                 />
               </div>
             );
@@ -323,20 +348,26 @@ export function InstagramTab({
               <>
                 Puncak interaksi{" "}
                 <strong>
-                  {shortDateID(pkInteraksi.date)} ({pkInteraksi.val} interaksi)
+                  {shortDateID(pkInteraksi.date)} ({fmtNum(pkInteraksi.val)} interaksi)
                 </strong>{" "}
-                memicu puncak cek profil <strong>({pkKunjungan.val} kunjungan)</strong>; rata-rata{" "}
-                <strong>{avgVisitPerDay.toFixed(1).replace(".", ",")} kunjungan/hari</strong>.
+                dan puncak cek profil{" "}
+                <strong>
+                  {shortDateID(pkKunjungan.date)} ({fmtNum(pkKunjungan.val)} kunjungan)
+                </strong>
+                ; rata-rata{" "}
+                <strong>{fmtNum(Math.round(avgVisitPerDay))} kunjungan/hari</strong>.
               </>
             ),
             masalah: (
               <>
-                <strong>Pengunjung profil ({fmtNum(totKunjungan)} kunjungan)</strong> lebih banyak dari pemberi interaksi <strong>({fmtNum(totInteraksi)} interaksi)</strong>, tetapi belum diarahkan ke <strong>Highlight kamar</strong>.
+                Dari <strong>{fmtNum(totInteraksi)} interaksi</strong> dan{" "}
+                <strong>{fmtNum(totKunjungan)} kunjungan profil</strong>, konversi klik tautan baru{" "}
+                <strong>{fmtPct(clickRate, 2)}</strong> sehingga potensi pengunjung profil belum seluruhnya diarahkan ke aksi utama.
               </>
             ),
             aksi: (
               <>
-                Tutup setiap Reels dengan CTA: <strong>“Cek Highlight utama di profil {tenant.instagramHandle}”</strong>.
+                Tutup setiap Reels dengan CTA eksplisit mengarah ke <strong>Highlight &amp; tautan bio {tenant.instagramHandle}</strong> atau komentar kata kunci.
               </>
             ),
           }}
@@ -364,14 +395,18 @@ export function InstagramTab({
                         borderColor: cSecondary,
                         borderWidth: 2,
                         tension: 0.3,
+                        pointRadius: kj.length > 45 ? 0 : 3,
                       },
                     ] as never,
                   }}
                   options={
-                    chartOpts({
-                      Interaksi: "interaksi",
-                      "Kunjungan Profil": "kunjungan",
-                    }) as never
+                    chartOpts(
+                      {
+                        Interaksi: "interaksi",
+                        "Kunjungan Profil": "kunjungan",
+                      },
+                      { scales: { x: { ticks: { maxTicksLimit: 12 } } } }
+                    ) as never
                   }
                 />
               </div>
@@ -410,8 +445,7 @@ export function InstagramTab({
               ),
             aksi: (
               <>
-                Pakai <strong>Hook POV relatable (3 detik awal)</strong> +{" "}
-                <strong>visual fasilitas kamar</strong>, rilis pukul <strong>18:30–20:30 WIB</strong>.
+                Replikasi pola <strong>Hook 3 detik awal</strong> dan pilar konten terbaik dari Top 5 di atas, lalu rilis rutin pada jam prime time audiens.
               </>
             ),
           }}
@@ -555,13 +589,13 @@ export function InstagramTab({
                         <CellUnit val={fmtNum(item.views)} unit="tayangan" bold />
                       </TableCell>
                       <TableCell className="text-right">
-                        <CellUnit val={item.likes} unit="suka" />
+                        <CellUnit val={fmtNum(item.likes)} unit="suka" />
                       </TableCell>
                       <TableCell className="text-right">
-                        <CellUnit val={item.comments} unit="komentar" />
+                        <CellUnit val={fmtNum(item.comments)} unit="komentar" />
                       </TableCell>
                       <TableCell className="text-right">
-                        <CellUnit val={item.shares} unit="bagikan" />
+                        <CellUnit val={fmtNum(item.shares)} unit="bagikan" />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -580,7 +614,7 @@ export function InstagramTab({
                       {
                         label: "Tayangan",
                         data: d.kontenPopuler.map((k) => k.views),
-                        backgroundColor: "#E11D48",
+                        backgroundColor: cPrimary,
                         borderRadius: 6,
                       },
                     ],
@@ -612,7 +646,7 @@ export function InstagramTab({
           insight={{
             fakta: (
               <>
-                <Up>+{totPengikut} pengikut baru</Up> dalam{" "}
+                <Up>+{fmtNum(totPengikut)} pengikut baru</Up> dalam{" "}
                 <strong>{d.pengikutActiveDays} hari aktif</strong>; konversi cek profil ke follow{" "}
                 <strong>{fmtPct(totKunjungan ? (totPengikut / totKunjungan) * 100 : 0, 1)}</strong>.
               </>
@@ -627,7 +661,7 @@ export function InstagramTab({
             ),
             aksi: (
               <>
-                Pertegas bio: <strong>“Kost Eksklusif Campur Jogja · Full Furnished + AC + Water Heater · 5 Menit Pakuwon Mall”</strong>.
+                Pertegas bio <strong>{tenant.name}</strong> ({tenant.badge}) dan sematkan <strong>3 konten unggulan</strong> di baris atas profil agar pengunjung langsung mengikuti.
               </>
             ),
           }}
@@ -643,14 +677,17 @@ export function InstagramTab({
                       {
                         label: "Pengikut Baru",
                         data: p.map((r) => r.val),
-                        backgroundColor: "#18181B",
+                        backgroundColor: cPrimary,
                         borderRadius: 4,
                       },
                     ],
                   }}
                   options={
                     chartOpts("pengikut", {
-                      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                      scales: {
+                        x: { ticks: { maxTicksLimit: 12 } },
+                        y: { beginAtZero: true, ticks: { precision: 0 } },
+                      },
                     }) as never
                   }
                 />
@@ -665,18 +702,20 @@ export function InstagramTab({
           insight={{
             fakta: (
               <>
-                <strong>{totKlik} klik bio</strong> selama <strong>{d.pengikut.length} hari</strong>, sementara <strong>{tp.kontakPesan} calon penghuni</strong> langsung mengirim <strong>pesan DM</strong>.
+                <strong>{fmtNum(totKlik)} klik bio ({fmtPct(clickRate, 2)})</strong> selama{" "}
+                <strong>{d.klik.length} hari</strong>, disertai{" "}
+                <strong>{fmtNum(tp.kontakPesan)} pesan DM</strong> ({deltaLabelNode(tp.kontakDeltaLabel)}).
               </>
             ),
             masalah: (
               <>
-                Pengunjung profil tidak menemukan <strong>link WhatsApp langsung</strong>, dan Stories belum memakai <strong>stiker tautan</strong>.
+                Tercatat <strong>{zeroClickDays} dari {d.klik.length} hari</strong> dengan{" "}
+                <strong>0 klik tautan bio</strong>, sementara <strong>{fmtNum(Math.max(0, totKunjungan - tp.kontakPesan - totKlik))} pengunjung profil</strong> belum mengambil aksi lanjutan.
               </>
             ),
             aksi: (
               <>
-                Pasang <strong>wa.me/6282136677730 di bio</strong> & wajibkan{" "}
-                <strong>stiker tautan WA</strong> di setiap Story Room Tour.
+                Rapikan <strong>tautan bio utama</strong>, pakai <strong>stiker tautan di Stories</strong>, dan tambahkan pemicu komentar-ke-DM di setiap konten utama.
               </>
             ),
           }}
@@ -690,7 +729,7 @@ export function InstagramTab({
             />
             <StatTile
               label="Kontak Pesan (DM)"
-              value={tp.kontakPesan}
+              value={fmtNum(tp.kontakPesan)}
               unit="pesan DM"
               sub={deltaLabelNode(tp.kontakDeltaLabel)}
             />
@@ -698,7 +737,7 @@ export function InstagramTab({
               label="Pengunjung Tanpa Aksi"
               value={fmtNum(Math.max(0, totKunjungan - tp.kontakPesan - totKlik))}
               unit="kunjungan"
-              sub="Potensi calon penghuni"
+              sub="Potensi konversi lanjutan"
             />
           </div>
         </ReportModule>
@@ -709,8 +748,8 @@ export function InstagramTab({
           insight={{
             fakta: (
               <>
-                <Up>+{tp.mengikuti} mengikuti</Up> vs{" "}
-                <Down>-{tp.batalMengikuti} batal mengikuti</Down>, total kini{" "}
+                <Up>+{fmtNum(tp.mengikuti)} mengikuti</Up> vs{" "}
+                <Down>-{fmtNum(tp.batalMengikuti)} batal mengikuti</Down>, total kini{" "}
                 <strong>{fmtNum(tp.totalPengikut)} pengikut</strong>.
               </>
             ),
@@ -718,18 +757,18 @@ export function InstagramTab({
               tp.netPengikut < 0 ? (
                 <>
                   <Down>Batal mengikuti ({tp.batalDeltaLabel})</Down> melampaui pengikut baru sehingga{" "}
-                  <Down>Net {tp.netPengikut} pengikut</Down>; profil belum langsung menjawab kebutuhan calon penghuni.
+                  <Down>Net {fmtNum(tp.netPengikut)} pengikut</Down>; profil belum langsung menjawab ekspektasi audiens baru.
                 </>
               ) : (
                 <>
-                  <strong>{tp.batalMengikuti} batal mengikuti</strong> menggerus{" "}
-                  <strong>+{tp.mengikuti} pengikut baru</strong> sehingga{" "}
-                  <Up>Net +{tp.netPengikut} pengikut</Up>.
+                  <strong>{fmtNum(tp.batalMengikuti)} batal mengikuti</strong> ({tp.batalDeltaLabel}) menggerus{" "}
+                  <strong>+{fmtNum(tp.mengikuti)} pengikut baru</strong> sehingga{" "}
+                  <Up>Net +{fmtNum(tp.netPengikut)} pengikut</Up>.
                 </>
               ),
             aksi: (
               <>
-                <strong>Pin 3 konten utama</strong> (Room Tour VIP, Pricelist/Lokasi, Testimoni) & aktifkan <strong>Auto-Reply DM</strong>.
+                <strong>Sematkan 3 konten inti {tenant.name}</strong> di atas profil dan buat konten jembatan agar pengikut baru dari video viral tetap bertahan.
               </>
             ),
           }}
@@ -737,21 +776,21 @@ export function InstagramTab({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <StatTile
               label="Mengikuti"
-              value={`+${tp.mengikuti}`}
+              value={`+${fmtNum(tp.mengikuti)}`}
               unit="pengikut"
               tone="up"
               sub={deltaLabelNode(tp.mengikutiDeltaLabel)}
             />
             <StatTile
               label="Batal Mengikuti"
-              value={`-${tp.batalMengikuti}`}
+              value={`-${fmtNum(tp.batalMengikuti)}`}
               unit="pengikut"
               tone="down"
               sub={deltaLabelNode(tp.batalDeltaLabel, true)}
             />
             <StatTile
               label="Pertumbuhan Bersih"
-              value={tp.netPengikut >= 0 ? `+${tp.netPengikut}` : `${tp.netPengikut}`}
+              value={tp.netPengikut >= 0 ? `+${fmtNum(tp.netPengikut)}` : `${fmtNum(tp.netPengikut)}`}
               unit="pengikut"
               tone={tp.netPengikut > 0 ? "up" : tp.netPengikut < 0 ? "down" : "neutral"}
               sub={`Total ${fmtNum(tp.totalPengikut)} pengikut`}
@@ -778,7 +817,7 @@ export function InstagramTab({
             <ReportModule
               num={nextAudiensNum()}
               title="Demografi Pemirsa"
-              badge={KUMULATIF_BADGE}
+              badge={kumulatifBadge}
               insight={{
                 fakta: (
                   <>
@@ -872,7 +911,7 @@ export function InstagramTab({
             <ReportModule
               num={nextAudiensNum()}
               title="Pemirsa Potensial"
-              badge={KUMULATIF_BADGE}
+              badge={kumulatifBadge}
               insight={{
                 fakta: (
                   <>
@@ -953,71 +992,67 @@ export function InstagramTab({
           tasks={[
             {
               id: "ig-t1",
-              week: "Minggu 1 · Konversi Profil",
-              title: "Pasang Tautan WhatsApp di Bio & 3 Konten Sematan",
+              week: "Minggu 1 · Konversi Bio & DM",
+              title: `Optimasi Tautan Bio & 3 Konten Sematan ${tenant.name}`,
               masalah: (
                 <>
-                  Ada <strong>{fmtNum(totKunjungan)} kunjungan profil</strong>, tetapi tautan di bio tercatat{" "}
-                  <strong>{totKlik} klik</strong> dan baru menghasilkan{" "}
-                  <strong>{tp?.kontakPesan ?? 0} pesan DM</strong> sehingga pengunjung profil tidak lanjut menghubungi WhatsApp.
+                  Dari <strong>{fmtNum(totKunjungan)} kunjungan profil</strong>, baru tercipta{" "}
+                  <strong>{fmtNum(totKlik)} klik tautan ({fmtPct(clickRate, 2)})</strong> dan{" "}
+                  <strong>{fmtNum(tp.kontakPesan)} pesan DM</strong>, serta{" "}
+                  <strong>{zeroClickDays} hari</strong> tanpa klik bio.
                 </>
               ),
               langkah: (
                 <>
-                  Pasang tautan WhatsApp langsung (<strong>wa.me/6282136677730</strong>) di bio profil dan sematkan{" "}
-                  <strong>3 konten utama</strong> (kamar, fasilitas, daftar harga) di baris paling atas profil.
+                  Susun ulang <strong>tautan utama di bio {tenant.instagramHandle}</strong>, sematkan{" "}
+                  <strong>3 konten paling merepresentasikan nilai {tenant.name}</strong>, dan tambahkan pemicu komentar-ke-DM di akhir Reels.
                 </>
               ),
               target: (
                 <>
-                  Menghasilkan minimal <strong>15–25 klik tautan WhatsApp</strong> dan{" "}
-                  <strong>&gt;10 pesan DM tanya kamar</strong> dalam 30 hari.
+                  Menaikkan konversi klik bio dari <strong>{fmtPct(clickRate, 2)}</strong> menjadi{" "}
+                  <strong>&gt;{fmtPct(Math.max(3, clickRate * 1.5), 1)}</strong> serta memangkas hari tanpa klik.
                 </>
               ),
             },
             {
               id: "ig-t2",
-              week: "Minggu 2–3 · Konsistensi Konten",
-              title: "Jadwal Rutin 3x Reels/Minggu Pukul 18:30–20:30 WIB",
+              week: "Minggu 2–3 · Konsistensi & Replikasi Top 5",
+              title: "Rilis Rutin 3x Reels/Minggu Mengikuti Pola Konten Ber-Share Tinggi",
               masalah: (
                 <>
-                  Jangkauan harian anjlok ke <strong>&lt;60 tayangan/hari</strong> akibat jeda tidak mengunggah konten selama{" "}
-                  <strong>12 hari berturut-turut</strong> (9–20 Okt).
+                  Distribusi tayangan masih terpusat pada hari puncak (<strong>{fmtPct(pkTayanganPct, 1)}</strong>), dengan <strong>{fmtNum(tp.batalMengikuti)} batal mengikuti</strong> yang perlu diredam.
                 </>
               ),
               langkah: (
                 <>
-                  Unggah rutin <strong>3x Reels/minggu</strong> pada jam ramai (<strong>pukul 18:30–20:30 WIB</strong>) dengan{" "}
-                  <strong>pembuka masalah anak kost</strong> dilanjutkan video fasilitas kamar.
+                  Replikasi pola hook &amp; visual dari konten terpopuler <strong>{d.monthTitle}</strong> (<strong>“{top1Post?.title ?? "Konten Teratas"}”</strong>) dan selaraskan dengan <strong>15 ide konten rekomendasi</strong> pada menu Jadwal Posting.
                 </>
               ),
               target: (
                 <>
-                  Menjaga jangkauan harian stabil di atas <strong>100 akun/hari</strong> dan tingkat interaksi{" "}
-                  <strong>&gt;5% dari jangkauan</strong>.
+                  Menjaga rata-rata tayangan di atas <strong>{fmtNum(Math.round(avgTayanganPerDay))} tayangan/hari</strong> dan menekan churn pengikut secara konsisten.
                 </>
               ),
             },
             {
               id: "ig-t3",
-              week: "Minggu 4 · Perluasan Audiens",
-              title: "Konten Khusus Calon Perantau Jakarta, Bandung & Surabaya",
+              week: "Minggu 4 · Retensi & Pertumbuhan Komunitas",
+              title: `Serial Konten & Highlight Terkurasi untuk ${fmtNum(tp.totalPengikut)} Pengikut`,
               masalah: (
                 <>
-                  Porsi penonton usia mahasiswa (<strong>18–24 thn</strong>) baru mencapai{" "}
-                  <strong>11,5% dari total pemirsa</strong>, jauh di bawah usia 25–34 thn (48,3% pemirsa).
+                  Total pengikut sudah mencapai <strong>{fmtNum(tp.totalPengikut)} pengikut</strong> (Net{" "}
+                  <strong>{tp.netPengikut >= 0 ? `+${fmtNum(tp.netPengikut)}` : fmtNum(tp.netPengikut)}</strong>), namun banyak pengunjung baru belum dijembatani ke pilar konten utama.
                 </>
               ),
               langkah: (
                 <>
-                  Buat konten panduan jarak kost ke kampus &amp; mal populer di Jogja khusus untuk calon perantau dari{" "}
-                  <strong>Jakarta, Bandung, dan Surabaya</strong>.
+                  Rilis <strong>konten berseri &amp; Carousel high-save</strong> untuk menjaga retensi audiens serta mengarahkan trafik balik ke tautan bio dan DM kerja sama.
                 </>
               ),
               target: (
                 <>
-                  Menaikkan porsi pemirsa mahasiswa (<strong>18–24 thn</strong>) dari{" "}
-                  <strong>11,5% pemirsa</strong> menjadi <strong>&gt;18% pemirsa</strong>.
+                  Meningkatkan <strong>Save Rate</strong>, <strong>Share Rate</strong>, dan pertumbuhan bersih pengikut positif setiap minggu.
                 </>
               ),
             },

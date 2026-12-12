@@ -239,8 +239,24 @@ export function App() {
           },
         };
 
+        const defaultPeriod =
+          resolvedBundle.reportData.defaultPeriod ||
+          resolvedBundle.reportData.periods[0]?.key ||
+          "";
+        const hasIGDefault = Boolean(
+          defaultPeriod && resolvedBundle.reportData.instagram[defaultPeriod]?.available
+        );
+        const hasTTDefault = Boolean(
+          defaultPeriod && resolvedBundle.reportData.tiktok[defaultPeriod]?.available
+        );
+
         setKnowledge(resolvedBundle);
-        setPeriodKey(resolvedBundle.reportData.defaultPeriod || "");
+        setPeriodKey(defaultPeriod);
+        if (!hasIGDefault && hasTTDefault) {
+          setPlatform("tiktok");
+        } else if (hasIGDefault && !hasTTDefault) {
+          setPlatform("instagram");
+        }
         const firstFeature = resolvedBundle.profile.enabledFeatures[0] ?? "report";
         setActiveView((prev) =>
           resolvedBundle.profile.enabledFeatures.includes(prev) ? prev : firstFeature
@@ -263,6 +279,8 @@ export function App() {
     await logoutUser();
     setCurrentUser(null);
     setKnowledge(null);
+    setPeriodKey("");
+    setPlatform("instagram");
     resetWhiteLabelTheme();
   };
 
@@ -290,12 +308,17 @@ export function App() {
     csReplyConfig,
   } = knowledge;
 
-  const igData = periodKey ? reportData.instagram[periodKey] : undefined;
-  const ttData = periodKey ? reportData.tiktok[periodKey] : undefined;
+  const effectivePeriodKey =
+    periodKey && (reportData.instagram[periodKey] || reportData.tiktok[periodKey])
+      ? periodKey
+      : reportData.defaultPeriod || reportData.periods[0]?.key || "";
+
+  const igData = effectivePeriodKey ? reportData.instagram[effectivePeriodKey] : undefined;
+  const ttData = effectivePeriodKey ? reportData.tiktok[effectivePeriodKey] : undefined;
   const activePeriodData = platform === "instagram" ? igData : ttData;
 
   const activePeriodMeta =
-    reportData.periods.find((p) => p.key === periodKey) ?? reportData.periods[0];
+    reportData.periods.find((p) => p.key === effectivePeriodKey) ?? reportData.periods[0];
 
   const platformOptions: {
     key: PlatformKey;
@@ -918,6 +941,11 @@ export function App() {
                               type="button"
                               onClick={() => {
                                 setPeriodKey(p.key);
+                                if (platform === "instagram" && !p.hasIG && p.hasTT) {
+                                  setPlatform("tiktok");
+                                } else if (platform === "tiktok" && !p.hasTT && p.hasIG) {
+                                  setPlatform("instagram");
+                                }
                                 setPeriodOpen(false);
                               }}
                               className={cn(
@@ -1171,14 +1199,16 @@ export function App() {
               default:
                 return platform === "instagram" ? (
                   <InstagramTab
-                    periodKey={periodKey}
+                    periodKey={effectivePeriodKey}
                     reportData={reportData}
                     tenant={tenant}
+                    onSwitchPlatform={setPlatform}
                   />
                 ) : (
                   <TikTokTab
-                    periodKey={periodKey}
+                    periodKey={effectivePeriodKey}
                     onSwitchPeriod={setPeriodKey}
+                    onSwitchPlatform={setPlatform}
                     reportData={reportData}
                     tenant={tenant}
                   />
