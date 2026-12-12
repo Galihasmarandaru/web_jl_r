@@ -1,4 +1,9 @@
-export type TenantSlug = "jogja-lodge" | "bella-rhema-agnesia" | "rona-bingkai";
+export type TenantSlug =
+  | "jogja-lodge"
+  | "bella-rhema-agnesia"
+  | "rona-bingkai"
+  | "mbakb"
+  | "bella-galih";
 
 export type PortalFeatureKey =
   | "report"

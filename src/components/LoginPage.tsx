@@ -86,9 +86,12 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
           <CardContent className="space-y-4 pt-4 pb-8 px-6 sm:px-8">
             {errorMessage && (
-              <Alert variant="destructive" className="py-2.5 px-3">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <AlertDescription className="text-xs font-medium ml-1">
+              <Alert
+                variant="destructive"
+                className="flex items-center gap-2.5 py-2.5 px-3.5 [&>svg]:static [&>svg]:shrink-0 [&>svg+div]:translate-y-0 [&>svg~*]:pl-0"
+              >
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription className="text-xs font-medium leading-snug">
                   {errorMessage}
                 </AlertDescription>
               </Alert>

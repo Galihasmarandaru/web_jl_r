@@ -82,3 +82,9 @@ Identitas visual resmi Bella Rhema Agnesia pada portal mengusung estetika monokr
 - **Putih Bersih (`#FFFFFF` / `hsl(0 0% 100%)`)**: Warna latar utama (`background`) dan permukaan kartu (`card`) untuk kesan bersih, terang, dan editorial mewah.
 - **Hitam Pekat (`#09090B` / `#18181B`)**: Warna utama (`primary`), tombol aksi, badge aktif, tipografi utama (`foreground`), dan grafik utama.
 _Avoid_: Warna warna-warni mencolok di luar skema monokrom Putih & Hitam
+
+## Segmen Konten Spiritual Facebook
+
+[Landasan Konten Spiritual Facebook](content_idea/SPIRITUAL_FACEBOOK.md) adalah acuan saat AI diminta membuat ide atau storyboard segmen spiritual untuk Facebook **Bella Rhema Agnesia**. Segmen ini berangkat dari iman Kristen dan pengalaman sehari-hari Bella dan Galih. Tujuannya menemani orang yang sedang bergumul agar bisa bertumbuh, apa pun keyakinannya.
+
+Untuk segmen ini, gunakan akun **Bella Rhema Agnesia** sebagai tujuan publikasi dan Bella serta Galih sebagai sumber pengalaman. Gunakan kisah Alkitab sebagai rujukan internal dan sampaikan nilainya lewat cerita sehari-hari. AI membantu mengembangkan ide, draf naskah, dan visual. Bella atau Galih merekam narasi dengan suara sendiri menggunakan mikrofon. Ikuti panduan untuk menggali pengalaman, menyusun ide, dan meneruskannya ke storyboard. Status cerita dan batas detail yang boleh dibagikan ikut dibawa saat berpindah tahap.

@@ -12,6 +12,26 @@ export function resolveTenantSlugFromIdentifier(identifier: string): TenantSlug 
   if (!clean) return null;
 
   if (
+    clean === "bellagalih" ||
+    clean === "bella-galih" ||
+    clean === "bella_galih" ||
+    clean === "bella galih" ||
+    clean.includes("@bellagalih")
+  ) {
+    return "bella-galih";
+  }
+
+  if (
+    clean === "mbakb" ||
+    clean === "mbak-b" ||
+    clean === "mbak_b" ||
+    clean === "mbak b" ||
+    clean.includes("@mbakb")
+  ) {
+    return "mbakb";
+  }
+
+  if (
     clean === "bella" ||
     clean === "bella-rhema-agnesia" ||
     clean === "bellarhemaagnesia" ||
@@ -62,6 +82,14 @@ export async function loadTenantKnowledge(
     }
     case "rona-bingkai": {
       const mod = await import("@knowledge/rona-bingkai/index");
+      return mod.KNOWLEDGE_BUNDLE as unknown as TenantKnowledgeBundle;
+    }
+    case "mbakb": {
+      const mod = await import("@knowledge/mbakb/index");
+      return mod.KNOWLEDGE_BUNDLE as unknown as TenantKnowledgeBundle;
+    }
+    case "bella-galih": {
+      const mod = await import("@knowledge/bella-galih/index");
       return mod.KNOWLEDGE_BUNDLE as unknown as TenantKnowledgeBundle;
     }
   }

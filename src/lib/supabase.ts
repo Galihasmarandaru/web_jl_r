@@ -74,18 +74,24 @@ const TENANT_DEFAULT_EMAIL: Record<TenantSlug, string> = {
   "jogja-lodge": "jogjalodge@jogjalodge.local",
   "bella-rhema-agnesia": "admin@bellasocial.local",
   "rona-bingkai": "admin@ronabingkai.local",
+  mbakb: "admin@mbakb.local",
+  "bella-galih": "admin@bellagalih.local",
 };
 
 const TENANT_LOCAL_FALLBACK_PASSWORD: Record<TenantSlug, string> = {
   "jogja-lodge": "admin123!",
   "bella-rhema-agnesia": "admin123",
   "rona-bingkai": "admin123",
+  mbakb: "admin123",
+  "bella-galih": "admin123",
 };
 
 const TENANT_DEFAULT_USERNAME: Record<TenantSlug, string> = {
   "jogja-lodge": "jogjalodge",
   "bella-rhema-agnesia": "bella",
   "rona-bingkai": "ronabingkai",
+  mbakb: "mbakb",
+  "bella-galih": "bellagalih",
 };
 
 const UUID_REGEX =
@@ -110,7 +116,9 @@ function isValidTenantSlug(val: unknown): val is TenantSlug {
   return (
     val === "jogja-lodge" ||
     val === "bella-rhema-agnesia" ||
-    val === "rona-bingkai"
+    val === "rona-bingkai" ||
+    val === "mbakb" ||
+    val === "bella-galih"
   );
 }
 
