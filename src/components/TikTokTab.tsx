@@ -195,8 +195,8 @@ export function TikTokTab({
   const grossNewFollowers = d.followersHistory.reduce((a, r) => a + (r.diff > 0 ? r.diff : 0), 0);
   const unfollows = d.followersHistory.reduce((a, r) => a + (r.diff < 0 ? Math.abs(r.diff) : 0), 0);
   const netFollowers = grossNewFollowers - unfollows;
-  const startFollowers = d.followersHistory[0].followers;
-  const endFollowers = d.followersHistory[d.followersHistory.length - 1].followers;
+  const startFollowers = d.followersHistory[0]?.followers ?? 0;
+  const endFollowers = d.followersHistory[d.followersHistory.length - 1]?.followers ?? 0;
 
   const avgViewsPerDay = d.overview.length ? totViews / d.overview.length : 0;
   const profileVisitRate = totViews ? (totProfileViews / totViews) * 100 : 0;
@@ -219,7 +219,10 @@ export function TikTokTab({
   const age2534Pct = d.viewersDemographics.age.find((a) => a.age === "25-34")?.pct ?? 0;
   const age1834Pct = age1824Pct + age2534Pct;
 
-  const peakHour = maxBy(d.followersActivity.hourlyAvg, (h) => h.avgActive);
+  const hasFollowerActivity = d.followersActivity.hourlyAvg.length > 0;
+  const peakHour = hasFollowerActivity
+    ? maxBy(d.followersActivity.hourlyAvg, (h) => h.avgActive)
+    : { hour: "19:00", avgActive: 0 };
   const topEvergreen = [...d.topPosts.most_views]
     .filter((p) => !p.isCurrentMonth)
     .sort((a, b) => b.views - a.views)[0];
@@ -724,39 +727,45 @@ export function TikTokTab({
                   </div>
                 </TabsContent>
                 <TabsContent value="profile" className="mt-0">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
-                    <div className="h-56">
-                      <Doughnut
-                        data={{
-                          labels: d.followersGender.map((g) => g.gender),
-                          datasets: [
-                            {
-                              label: "Porsi Gender",
-                              data: d.followersGender.map((g) => g.pct),
-                              backgroundColor: ["#E11D48", "#18181B", "#D4D4D8"],
-                            },
-                          ],
-                        }}
-                        options={chartOpts("% pengikut") as never}
-                      />
+                  {d.followersGender.length > 0 || d.followersTerritories.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                      <div className="h-56">
+                        <Doughnut
+                          data={{
+                            labels: d.followersGender.map((g) => g.gender),
+                            datasets: [
+                              {
+                                label: "Porsi Gender",
+                                data: d.followersGender.map((g) => g.pct),
+                                backgroundColor: ["#E11D48", "#18181B", "#D4D4D8"],
+                              },
+                            ],
+                          }}
+                          options={chartOpts("% pengikut") as never}
+                        />
+                      </div>
+                      <div className="h-56">
+                        <Bar
+                          data={{
+                            labels: d.followersTerritories.slice(0, 6).map((t) => t.code),
+                            datasets: [
+                              {
+                                label: "Porsi Teritori",
+                                data: d.followersTerritories.slice(0, 6).map((t) => t.pct),
+                                backgroundColor: "#18181B",
+                                borderRadius: 4,
+                              },
+                            ],
+                          }}
+                          options={chartOpts("% pengikut", { indexAxis: "y" as const }) as never}
+                        />
+                      </div>
                     </div>
-                    <div className="h-56">
-                      <Bar
-                        data={{
-                          labels: d.followersTerritories.slice(0, 6).map((t) => t.code),
-                          datasets: [
-                            {
-                              label: "Porsi Teritori",
-                              data: d.followersTerritories.slice(0, 6).map((t) => t.pct),
-                              backgroundColor: "#18181B",
-                              borderRadius: 4,
-                            },
-                          ],
-                        }}
-                        options={chartOpts("% pengikut", { indexAxis: "y" as const }) as never}
-                      />
-                    </div>
-                  </div>
+                  ) : (
+                    <p className="py-10 text-center text-xs text-muted-foreground">
+                      Data demografi pengikut belum tersedia pada periode ini (tersedia otomatis setelah akun mencapai minimal 100 pengikut).
+                    </p>
+                  )}
                 </TabsContent>
               </Tabs>
             );
@@ -898,6 +907,7 @@ export function TikTokTab({
           </div>
         </ReportModule>
 
+        {hasFollowerActivity && (
         <ReportModule
           num="4.3"
           title="Waktu Aktif Pengikut"
@@ -943,6 +953,7 @@ export function TikTokTab({
             />
           </div>
         </ReportModule>
+        )}
       </ReportSection>
 
       {/* ============ RENCANA 30 HARI ============ */}

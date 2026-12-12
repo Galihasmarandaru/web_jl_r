@@ -13,9 +13,9 @@ export const PROFILE = {
   tiktokHandle: "@bellarhemaagnesia",
   instagramInsightsUrl: "https://business.facebook.com/latest/insights/overview",
   tiktokAnalyticsUrl: "https://www.tiktok.com/tiktokstudio/analytics",
-  scheduleDefaultYear: 2026,
-  scheduleDefaultMonth: 10, // November 2026
-  scheduleActiveLabel: "November 2026",
+  scheduleDefaultYear: 2027,
+  scheduleDefaultMonth: 0, // Januari 2027
+  scheduleActiveLabel: "Januari 2027",
   enabledFeatures: ["report", "schedule", "threads-copywriting"] as const,
   palette: [
     { name: "Putih", hex: "#ffffff", role: "Surface / Latar" },

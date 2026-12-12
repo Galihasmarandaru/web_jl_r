@@ -13,9 +13,9 @@ export const PROFILE = {
   tiktokHandle: "@bellagalih",
   instagramInsightsUrl: "https://business.facebook.com/latest/insights/overview",
   tiktokAnalyticsUrl: "https://www.tiktok.com/tiktokstudio/analytics",
-  scheduleDefaultYear: 2026,
-  scheduleDefaultMonth: 10,
-  scheduleActiveLabel: "November 2026",
+  scheduleDefaultYear: 2027,
+  scheduleDefaultMonth: 0,
+  scheduleActiveLabel: "Januari 2027",
   enabledFeatures: ["report", "schedule", "threads-copywriting"] as const,
   palette: [
     { name: "Warm Linen", hex: "#f5f0e6", role: "Surface / Latar" },
