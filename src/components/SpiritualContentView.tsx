@@ -405,7 +405,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
               </Badge>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
-              Simpan dan salin satu klik prompt lembar storyboard 9 scene (Nano Banana 2.1),
+              Simpan dan salin satu klik prompt lembar storyboard 3 baris fleksibel (1–4 scene/baris untuk Nano Banana 2.1),
               3 prompt animasi video per baris (maks 10 detik/row), naskah voice over siap dibacakan (maks 30 detik), caption Facebook, serta catatan rujukan internal.
             </p>
           </div>
@@ -623,7 +623,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                       </TabsTrigger>
                       <TabsTrigger value="storyboard" className="text-xs gap-1.5">
                         <FileImage className="h-3.5 w-3.5" />
-                        Prompt Storyboard (9 Scene)
+                        Prompt Storyboard (3 Baris)
                       </TabsTrigger>
                       <TabsTrigger value="animation" className="text-xs gap-1.5">
                         <Clapperboard className="h-3.5 w-3.5" />
@@ -667,7 +667,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                       </pre>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                         <span>
-                          Tempel utuh langsung ke generator gambar (Nano Banana 2.1) untuk lembar storyboard 3×3 vertikal 9:16.
+                          Tempel utuh langsung ke generator gambar (Nano Banana 2.1) untuk lembar storyboard 3 baris vertikal 9:16 (1–4 scene per baris).
                         </span>
                         <Button
                           size="sm"
@@ -691,17 +691,17 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                       {[
                         {
                           key: "row1",
-                          label: "Row 1 · Panel 1–3 (00:00–00:10 · Maks 10 dtk)",
+                          label: "Row 1 (00:00–00:10 · Maks 10 dtk)",
                           value: item.row1AnimationPrompt,
                         },
                         {
                           key: "row2",
-                          label: "Row 2 · Panel 4–6 (00:10–00:20 · Maks 10 dtk)",
+                          label: "Row 2 (00:10–00:20 · Maks 10 dtk)",
                           value: item.row2AnimationPrompt,
                         },
                         {
                           key: "row3",
-                          label: "Row 3 · Panel 7–9 (00:20–00:30 · Maks 10 dtk)",
+                          label: "Row 3 (00:20–00:30 · Maks 10 dtk)",
                           value: item.row3AnimationPrompt,
                         },
                       ].map((row) => {
@@ -933,7 +933,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
         open={formOpen}
         onClose={() => setFormOpen(false)}
         title={form.id ? "Edit Materi Konten Spiritual" : "Tambah Materi Konten Spiritual"}
-        subtitle="Simpan prompt storyboard 9 scene, naskah voice over siap baca, caption Facebook, dan catatan rujukan internal."
+        subtitle="Simpan prompt storyboard 3 baris (1–4 scene/baris), 3 prompt animasi video, naskah voice over siap baca (maks 30 dtk), caption Facebook, dan catatan rujukan internal."
         maxWidthClass="sm:max-w-3xl"
       >
         <form onSubmit={handleSave} className="space-y-4">
@@ -1073,7 +1073,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
 
           <div className="space-y-1.5">
             <Label htmlFor="sp-prompt" className="text-xs font-bold">
-              Prompt Storyboard 9 Scene (Siap Copy ke Nano Banana 2.1) *
+              Prompt Storyboard 3 Baris (1–4 Scene/Baris · Nano Banana 2.1) *
             </Label>
             <textarea
               id="sp-prompt"
@@ -1082,7 +1082,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
               onChange={(e) =>
                 setForm((f) => ({ ...f, storyboardPrompt: e.target.value }))
               }
-              placeholder="Tempel teks prompt lembar storyboard 9 scene utuh..."
+              placeholder="Tempel teks prompt lembar storyboard 3 baris utuh..."
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
@@ -1090,7 +1090,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
           <div className="grid grid-cols-1 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="sp-anim-row1" className="text-xs font-bold">
-                Prompt Animasi Row 1 · Panel 1–3 (00:00–00:10, Maks 10 dtk)
+                Prompt Animasi Row 1 (00:00–00:10, Maks 10 dtk)
               </Label>
               <textarea
                 id="sp-anim-row1"
@@ -1105,7 +1105,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="sp-anim-row2" className="text-xs font-bold">
-                Prompt Animasi Row 2 · Panel 4–6 (00:10–00:20, Maks 10 dtk)
+                Prompt Animasi Row 2 (00:10–00:20, Maks 10 dtk)
               </Label>
               <textarea
                 id="sp-anim-row2"
@@ -1120,7 +1120,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="sp-anim-row3" className="text-xs font-bold">
-                Prompt Animasi Row 3 · Panel 7–9 (00:20–00:30, Maks 10 dtk)
+                Prompt Animasi Row 3 (00:20–00:30, Maks 10 dtk)
               </Label>
               <textarea
                 id="sp-anim-row3"
