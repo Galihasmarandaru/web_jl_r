@@ -11,6 +11,7 @@ export type PortalFeatureKey =
   | "content-ideas"
   | "threads-copywriting"
   | "spiritual-content"
+  | "healthy-content"
   | "cs-scripts"
   | "work-schedule"
   | "client-brief"
@@ -43,6 +44,29 @@ export interface SpiritualContentItem {
   row3AnimationPrompt: string;
   voiceoverScript: string;
   facebookCaption: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface HealthyContentItem {
+  id: string;
+  tenantSlug?: TenantSlug;
+  title: string;
+  platform: string;
+  estimatedDuration: string;
+  audienceState: string;
+  coreValue: string;
+  storyStatus: SpiritualStoryStatus;
+  productionStatus: SpiritualProductionStatus;
+  narrator: string;
+  healthReference: string;
+  internalNotes: string;
+  storyboardPrompt: string;
+  row1AnimationPrompt: string;
+  row2AnimationPrompt: string;
+  row3AnimationPrompt: string;
+  voiceoverScript: string;
+  caption: string;
   createdAt?: string;
   updatedAt?: string;
 }

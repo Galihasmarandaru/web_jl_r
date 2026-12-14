@@ -14,6 +14,7 @@ import {
   Tooltip,
 } from "chart.js";
 import {
+  Activity,
   BarChart3,
   BookOpen,
   Briefcase,
@@ -49,7 +50,10 @@ import { LoginPage } from "@/components/LoginPage";
 import { PartnersCreatorsView } from "@/components/PartnersCreatorsView";
 import { PricingCalculatorView } from "@/components/PricingCalculatorView";
 import { ProposalGeneratorView } from "@/components/ProposalGeneratorView";
-import { SpiritualContentView } from "@/components/SpiritualContentView";
+import {
+  HealthyContentView,
+  SpiritualContentView,
+} from "@/components/SpiritualContentView";
 import { ThreadsCopywritingView } from "@/components/ThreadsCopywritingView";
 import { TikTokTab } from "@/components/TikTokTab";
 import { WorkScheduleView } from "@/components/WorkScheduleView";
@@ -121,6 +125,11 @@ const HEADER_VIEW_META: Record<
   "spiritual-content": {
     group: "Konten Social Media",
     title: "Konten Spiritual",
+    badge: "Storyboard & VO",
+  },
+  "healthy-content": {
+    group: "Konten Social Media",
+    title: "Konten Healthy",
     badge: "Storyboard & VO",
   },
   "cs-scripts": {
@@ -433,7 +442,8 @@ export function App() {
           {(tenant.enabledFeatures.includes("schedule") ||
             tenant.enabledFeatures.includes("content-ideas") ||
             tenant.enabledFeatures.includes("threads-copywriting") ||
-            tenant.enabledFeatures.includes("spiritual-content")) && (
+            tenant.enabledFeatures.includes("spiritual-content") ||
+            tenant.enabledFeatures.includes("healthy-content")) && (
             <SidebarGroup>
               <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-0.5">
                 Konten Social Media
@@ -516,6 +526,27 @@ export function App() {
                         <div className="flex flex-col text-left min-w-0">
                           <span className="text-xs sm:text-sm font-bold truncate">
                             Konten Spiritual
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            Storyboard &amp; Voice Over Siap Copy
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
+
+                  {/* MENU: KONTEN HEALTHY (STORYBOARD & VOICE OVER) */}
+                  {tenant.enabledFeatures.includes("healthy-content") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "healthy-content"}
+                        onClick={() => setActiveView("healthy-content")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <Activity className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Konten Healthy
                           </span>
                           <span className="text-[10px] text-muted-foreground font-normal truncate">
                             Storyboard &amp; Voice Over Siap Copy
@@ -1210,6 +1241,8 @@ export function App() {
                 return <ThreadsCopywritingView tenant={tenant} />;
               case "spiritual-content":
                 return <SpiritualContentView tenant={tenant} />;
+              case "healthy-content":
+                return <HealthyContentView tenant={tenant} />;
               case "cs-scripts":
                 return (
                   <CsScriptsView

@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  Activity,
   AlertCircle,
   BookOpen,
   Check,
@@ -30,17 +31,22 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTenantCollection } from "@/hooks/useTenantCollection";
 import {
+  deleteHealthyContentFromSupabase,
   deleteSpiritualContentFromSupabase,
+  fetchHealthyContentsFromSupabase,
   fetchSpiritualContentsFromSupabase,
   isSupabaseConfigured,
+  upsertHealthyContentToSupabase,
   upsertSpiritualContentToSupabase,
 } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import type {
+  HealthyContentItem,
   SpiritualContentItem,
   SpiritualProductionStatus,
   SpiritualStoryStatus,
   TenantProfile,
+  TenantSlug,
 } from "@/types/knowledge";
 
 const STORY_STATUS_OPTIONS: SpiritualStoryStatus[] = [
@@ -144,12 +150,140 @@ const EMPTY_FORM: FormState = {
   facebookCaption: "",
 };
 
-export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
+type ContentVariant = "spiritual" | "healthy";
+
+function healthyToUnified(item: HealthyContentItem): SpiritualContentItem {
+  return {
+    id: item.id,
+    tenantSlug: item.tenantSlug,
+    title: item.title,
+    platform: item.platform,
+    estimatedDuration: item.estimatedDuration,
+    audienceState: item.audienceState,
+    coreValue: item.coreValue,
+    storyStatus: item.storyStatus,
+    productionStatus: item.productionStatus,
+    narrator: item.narrator,
+    bibleReference: item.healthReference,
+    internalNotes: item.internalNotes,
+    storyboardPrompt: item.storyboardPrompt,
+    row1AnimationPrompt: item.row1AnimationPrompt,
+    row2AnimationPrompt: item.row2AnimationPrompt,
+    row3AnimationPrompt: item.row3AnimationPrompt,
+    voiceoverScript: item.voiceoverScript,
+    facebookCaption: item.caption,
+    createdAt: item.createdAt,
+    updatedAt: item.updatedAt,
+  };
+}
+
+async function fetchHealthyUnified(
+  tenantSlug: TenantSlug
+): Promise<SpiritualContentItem[] | null> {
+  const rows = await fetchHealthyContentsFromSupabase(tenantSlug);
+  return rows ? rows.map(healthyToUnified) : null;
+}
+
+const VARIANT_CONFIG: Record<
+  ContentVariant,
+  {
+    heading: string;
+    subtitle: string;
+    storageKey: string;
+    tableName: string;
+    skillCommand: string;
+    defaultPlatform: string;
+    defaultNarrator: string;
+    narratorPlaceholder: string;
+    titlePlaceholder: string;
+    valuePlaceholder: string;
+    audiencePlaceholder: string;
+    captionHeading: string;
+    captionLabel: string;
+    captionPlaceholder: string;
+    referenceLabel: string;
+    referenceFieldLabel: string;
+    referencePlaceholder: string;
+    searchPlaceholder: string;
+    emptyTitle: string;
+    modalCreateTitle: string;
+    modalEditTitle: string;
+    modalDeleteTitle: string;
+    modalSubtitle: string;
+  }
+> = {
+  spiritual: {
+    heading: "Konten Spiritual — Storyboard & Voice Over",
+    subtitle:
+      "Simpan dan salin satu klik prompt lembar storyboard 3 baris fleksibel (1–4 scene/baris untuk Nano Banana 2.1), 3 prompt animasi video per baris (maks 10 detik/row), naskah voice over siap dibacakan (maks 30 detik), caption Facebook, serta catatan rujukan internal.",
+    storageKey: "portal_spiritual_contents",
+    tableName: "public.spiritual_contents",
+    skillCommand: "/generate-ide-konten-spiritual",
+    defaultPlatform: "Facebook",
+    defaultNarrator: "Galih",
+    narratorPlaceholder: "Galih / Bella / Bella & Galih",
+    titlePlaceholder: "Contoh: Satu Pesan yang Belum Terkirim",
+    valuePlaceholder: "Contoh: Kerendahan hati menerima bantuan",
+    audiencePlaceholder: "Contoh: Lelah menanggung semuanya sendiri",
+    captionHeading: "Caption Facebook (Publik · Bahasa Sehari-hari)",
+    captionLabel: "Caption Facebook",
+    captionPlaceholder: "Draf caption bahasa sehari-hari untuk Facebook...",
+    referenceLabel: "Rujukan Alkitab",
+    referenceFieldLabel: "Rujukan Alkitab (Catatan Internal)",
+    referencePlaceholder: "Contoh: Lukas 10:25–37 — nilai hadir & menemani",
+    searchPlaceholder: "Cari judul, nilai, ayat, atau VO...",
+    emptyTitle: "Belum Ada Materi Konten Spiritual",
+    modalCreateTitle: "Tambah Materi Konten Spiritual",
+    modalEditTitle: "Edit Materi Konten Spiritual",
+    modalDeleteTitle: "Hapus Materi Konten Spiritual?",
+    modalSubtitle:
+      "Simpan prompt storyboard 3 baris (1–4 scene/baris), 3 prompt animasi video, naskah voice over siap baca (maks 30 dtk), caption Facebook, dan catatan rujukan internal.",
+  },
+  healthy: {
+    heading: "Konten Healthy — Storyboard & Voice Over",
+    subtitle:
+      "Simpan dan salin satu klik prompt lembar storyboard 3 baris fleksibel (1–4 scene/baris, karakter wanita/Bella), 3 prompt animasi video cerah per baris (maks 10 detik/row), naskah voice over siap dibacakan (maks 30 detik), caption TikTok/Reels, serta catatan referensi gaya hidup sehat.",
+    storageKey: "portal_healthy_contents",
+    tableName: "public.healthy_contents",
+    skillCommand: "/generate-ide-konten-healthy",
+    defaultPlatform: "TikTok / Reels",
+    defaultNarrator: "Bella",
+    narratorPlaceholder: "Bella",
+    titlePlaceholder: "Contoh: Lima Menit Pemanasan Sebelum Lari Pagi",
+    valuePlaceholder: "Contoh: Konsistensi gerak ringan tanpa memaksa pace",
+    audiencePlaceholder: "Contoh: Pemula yang malas mulai olahraga pagi",
+    captionHeading: "Caption TikTok / Reels (Publik · Bahasa Sehari-hari)",
+    captionLabel: "Caption TikTok / Reels",
+    captionPlaceholder: "Draf caption santai & suportif untuk TikTok / Reels...",
+    referenceLabel: "Referensi Kebiasaan / Tips Sehat",
+    referenceFieldLabel: "Referensi Kebiasaan / Tips Sehat (Internal)",
+    referencePlaceholder: "Contoh: Dynamic warm-up 5 menit sebelum easy run atau shootaround basket",
+    searchPlaceholder: "Cari judul, olahraga, lari, basket, atau VO...",
+    emptyTitle: "Belum Ada Materi Konten Healthy",
+    modalCreateTitle: "Tambah Materi Konten Healthy",
+    modalEditTitle: "Edit Materi Konten Healthy",
+    modalDeleteTitle: "Hapus Materi Konten Healthy?",
+    modalSubtitle:
+      "Simpan prompt storyboard 3 baris (1–4 scene/baris), 3 prompt animasi video, naskah voice over siap baca (maks 30 dtk), caption publik, dan catatan referensi sehat internal.",
+  },
+};
+
+export function SpiritualContentView({
+  tenant,
+  variant = "spiritual",
+}: {
+  tenant: TenantProfile;
+  variant?: ContentVariant;
+}) {
+  const cfg = VARIANT_CONFIG[variant];
+  const fetcher =
+    variant === "healthy" ? fetchHealthyUnified : fetchSpiritualContentsFromSupabase;
+
   const { items, updateItems, syncError, setSyncError } =
     useTenantCollection<SpiritualContentItem>(
       tenant.slug,
-      "portal_spiritual_contents",
-      fetchSpiritualContentsFromSupabase
+      cfg.storageKey,
+      fetcher
     );
 
   const [selectedProdStatus, setSelectedProdStatus] = React.useState<
@@ -231,7 +365,11 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
   }, [items]);
 
   const openCreateModal = () => {
-    setForm(EMPTY_FORM);
+    setForm({
+      ...EMPTY_FORM,
+      platform: cfg.defaultPlatform,
+      narrator: cfg.defaultNarrator,
+    });
     setFormError(null);
     setFormOpen(true);
   };
@@ -240,13 +378,13 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
     setForm({
       id: item.id,
       title: item.title,
-      platform: item.platform || "Facebook",
+      platform: item.platform || cfg.defaultPlatform,
       estimatedDuration: item.estimatedDuration || "≤ 30 detik",
       audienceState: item.audienceState,
       coreValue: item.coreValue,
       storyStatus: item.storyStatus,
       productionStatus: item.productionStatus,
-      narrator: item.narrator || "Galih",
+      narrator: item.narrator || cfg.defaultNarrator,
       bibleReference: item.bibleReference,
       internalNotes: item.internalNotes,
       storyboardPrompt: item.storyboardPrompt,
@@ -286,44 +424,67 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
     try {
       let saved: SpiritualContentItem | null = null;
       if (isSupabaseConfigured()) {
-        saved = await upsertSpiritualContentToSupabase(tenant.slug, {
-          id: form.id,
-          title,
-          platform: form.platform,
-          estimatedDuration: form.estimatedDuration,
-          audienceState: form.audienceState,
-          coreValue: form.coreValue,
-          storyStatus: form.storyStatus,
-          productionStatus: form.productionStatus,
-          narrator: form.narrator,
-          bibleReference: form.bibleReference,
-          internalNotes: form.internalNotes,
-          storyboardPrompt,
-          row1AnimationPrompt: form.row1AnimationPrompt,
-          row2AnimationPrompt: form.row2AnimationPrompt,
-          row3AnimationPrompt: form.row3AnimationPrompt,
-          voiceoverScript,
-          facebookCaption: form.facebookCaption,
-        });
+        if (variant === "healthy") {
+          const savedHealthy = await upsertHealthyContentToSupabase(tenant.slug, {
+            id: form.id,
+            title,
+            platform: form.platform,
+            estimatedDuration: form.estimatedDuration,
+            audienceState: form.audienceState,
+            coreValue: form.coreValue,
+            storyStatus: form.storyStatus,
+            productionStatus: form.productionStatus,
+            narrator: form.narrator,
+            healthReference: form.bibleReference,
+            internalNotes: form.internalNotes,
+            storyboardPrompt,
+            row1AnimationPrompt: form.row1AnimationPrompt,
+            row2AnimationPrompt: form.row2AnimationPrompt,
+            row3AnimationPrompt: form.row3AnimationPrompt,
+            voiceoverScript,
+            caption: form.facebookCaption,
+          });
+          saved = savedHealthy ? healthyToUnified(savedHealthy) : null;
+        } else {
+          saved = await upsertSpiritualContentToSupabase(tenant.slug, {
+            id: form.id,
+            title,
+            platform: form.platform,
+            estimatedDuration: form.estimatedDuration,
+            audienceState: form.audienceState,
+            coreValue: form.coreValue,
+            storyStatus: form.storyStatus,
+            productionStatus: form.productionStatus,
+            narrator: form.narrator,
+            bibleReference: form.bibleReference,
+            internalNotes: form.internalNotes,
+            storyboardPrompt,
+            row1AnimationPrompt: form.row1AnimationPrompt,
+            row2AnimationPrompt: form.row2AnimationPrompt,
+            row3AnimationPrompt: form.row3AnimationPrompt,
+            voiceoverScript,
+            facebookCaption: form.facebookCaption,
+          });
+        }
         if (!saved) {
           setSyncError(
-            "Gagal menyinkronkan ke Supabase (pastikan migrasi tabel public.spiritual_contents sudah dijalankan). Data disimpan sementara di browser lokal."
+            `Gagal menyinkronkan ke Supabase (pastikan migrasi tabel ${cfg.tableName} sudah dijalankan). Data disimpan sementara di browser lokal.`
           );
         }
       }
 
       const nowIso = new Date().toISOString();
       const nextItem: SpiritualContentItem = saved ?? {
-        id: form.id ?? `local-sp-${Date.now()}`,
+        id: form.id ?? `local-${variant}-${Date.now()}`,
         tenantSlug: tenant.slug,
         title,
-        platform: form.platform.trim() || "Facebook",
+        platform: form.platform.trim() || cfg.defaultPlatform,
         estimatedDuration: form.estimatedDuration.trim() || "≤ 30 detik",
         audienceState: form.audienceState.trim(),
         coreValue: form.coreValue.trim(),
         storyStatus: form.storyStatus,
         productionStatus: form.productionStatus,
-        narrator: form.narrator.trim() || "Galih",
+        narrator: form.narrator.trim() || cfg.defaultNarrator,
         bibleReference: form.bibleReference.trim(),
         internalNotes: form.internalNotes.trim(),
         storyboardPrompt,
@@ -364,9 +525,19 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
     updateItems((prev) => prev.map((x) => (x.id === item.id ? updatedLocal : x)));
 
     if (isSupabaseConfigured()) {
-      const saved = await upsertSpiritualContentToSupabase(tenant.slug, {
-        ...updatedLocal,
-      });
+      let saved: SpiritualContentItem | null = null;
+      if (variant === "healthy") {
+        const res = await upsertHealthyContentToSupabase(tenant.slug, {
+          ...updatedLocal,
+          healthReference: updatedLocal.bibleReference,
+          caption: updatedLocal.facebookCaption,
+        });
+        saved = res ? healthyToUnified(res) : null;
+      } else {
+        saved = await upsertSpiritualContentToSupabase(tenant.slug, {
+          ...updatedLocal,
+        });
+      }
       if (saved) {
         updateItems((prev) => prev.map((x) => (x.id === item.id ? saved : x)));
       }
@@ -378,7 +549,11 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
     setIsDeleting(true);
     try {
       if (isSupabaseConfigured()) {
-        await deleteSpiritualContentFromSupabase(tenant.slug, deletingItem.id);
+        if (variant === "healthy") {
+          await deleteHealthyContentFromSupabase(tenant.slug, deletingItem.id);
+        } else {
+          await deleteSpiritualContentFromSupabase(tenant.slug, deletingItem.id);
+        }
       }
       updateItems((prev) => prev.filter((x) => x.id !== deletingItem.id));
       setDeletingItem(null);
@@ -395,18 +570,21 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <BookOpen className="h-4 w-4" />
+                {variant === "healthy" ? (
+                  <Activity className="h-4 w-4" />
+                ) : (
+                  <BookOpen className="h-4 w-4" />
+                )}
               </div>
               <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-foreground">
-                Konten Spiritual — Storyboard &amp; Voice Over
+                {cfg.heading}
               </h2>
               <Badge variant="secondary" className="text-[11px] font-bold">
                 {items.length} Materi
               </Badge>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
-              Simpan dan salin satu klik prompt lembar storyboard 3 baris fleksibel (1–4 scene/baris untuk Nano Banana 2.1),
-              3 prompt animasi video per baris (maks 10 detik/row), naskah voice over siap dibacakan (maks 30 detik), caption Facebook, serta catatan rujukan internal.
+              {cfg.subtitle}
             </p>
           </div>
           <Button onClick={openCreateModal} className="shrink-0 gap-1.5 font-semibold">
@@ -479,7 +657,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari judul, nilai, ayat, atau VO..."
+              placeholder={cfg.searchPlaceholder}
               className="h-9 pl-8 text-xs"
             />
           </div>
@@ -494,12 +672,12 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
           </div>
           <CardTitle className="text-base sm:text-lg font-extrabold">
             {items.length === 0
-              ? "Belum Ada Materi Konten Spiritual"
+              ? cfg.emptyTitle
               : "Tidak Ada Materi yang Cocok dengan Filter"}
           </CardTitle>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
             {items.length === 0
-              ? "Jalankan skill /generate-ide-konten-spiritual atau klik Tambah Materi untuk mulai menyimpan prompt storyboard dan naskah voice over."
+              ? `Jalankan skill ${cfg.skillCommand} atau klik Tambah Materi untuk mulai menyimpan prompt storyboard dan naskah voice over.`
               : "Coba ubah kata kunci pencarian atau pilih filter status lainnya."}
           </p>
         </Card>
@@ -752,7 +930,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-foreground">
-                            Caption Facebook (Publik · Bahasa Sehari-hari)
+                            {cfg.captionHeading}
                           </span>
                           {item.facebookCaption && (
                             <Button
@@ -786,7 +964,9 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                         </div>
                         {item.bibleReference && (
                           <p className="text-muted-foreground">
-                            <strong className="text-foreground">Rujukan Alkitab: </strong>
+                            <strong className="text-foreground">
+                              {cfg.referenceLabel}:{" "}
+                            </strong>
                             {item.bibleReference}
                           </p>
                         )}
@@ -932,8 +1112,8 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
       <ResponsiveModal
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        title={form.id ? "Edit Materi Konten Spiritual" : "Tambah Materi Konten Spiritual"}
-        subtitle="Simpan prompt storyboard 3 baris (1–4 scene/baris), 3 prompt animasi video, naskah voice over siap baca (maks 30 dtk), caption Facebook, dan catatan rujukan internal."
+        title={form.id ? cfg.modalEditTitle : cfg.modalCreateTitle}
+        subtitle={cfg.modalSubtitle}
         maxWidthClass="sm:max-w-3xl"
       >
         <form onSubmit={handleSave} className="space-y-4">
@@ -953,7 +1133,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                 id="sp-title"
                 value={form.title}
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                placeholder="Contoh: Satu Pesan yang Belum Terkirim"
+                placeholder={cfg.titlePlaceholder}
               />
             </div>
 
@@ -965,7 +1145,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                 id="sp-narrator"
                 value={form.narrator}
                 onChange={(e) => setForm((f) => ({ ...f, narrator: e.target.value }))}
-                placeholder="Galih / Bella / Bella & Galih"
+                placeholder={cfg.narratorPlaceholder}
               />
             </div>
 
@@ -1036,7 +1216,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                 id="sp-value"
                 value={form.coreValue}
                 onChange={(e) => setForm((f) => ({ ...f, coreValue: e.target.value }))}
-                placeholder="Contoh: Kerendahan hati menerima bantuan"
+                placeholder={cfg.valuePlaceholder}
               />
             </div>
 
@@ -1050,7 +1230,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, audienceState: e.target.value }))
                 }
-                placeholder="Contoh: Lelah menanggung semuanya sendiri"
+                placeholder={cfg.audiencePlaceholder}
               />
             </div>
           </div>
@@ -1137,7 +1317,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
 
           <div className="space-y-1.5">
             <Label htmlFor="sp-caption" className="text-xs font-bold">
-              Caption Facebook
+              {cfg.captionLabel}
             </Label>
             <textarea
               id="sp-caption"
@@ -1146,7 +1326,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
               onChange={(e) =>
                 setForm((f) => ({ ...f, facebookCaption: e.target.value }))
               }
-              placeholder="Draf caption bahasa sehari-hari untuk Facebook..."
+              placeholder={cfg.captionPlaceholder}
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
@@ -1154,7 +1334,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="sp-bible" className="text-xs font-bold">
-                Rujukan Alkitab (Catatan Internal)
+                {cfg.referenceFieldLabel}
               </Label>
               <Input
                 id="sp-bible"
@@ -1162,7 +1342,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, bibleReference: e.target.value }))
                 }
-                placeholder="Contoh: Lukas 10:25–37 — nilai hadir & menemani"
+                placeholder={cfg.referencePlaceholder}
               />
             </div>
 
@@ -1201,7 +1381,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
       <ResponsiveModal
         open={Boolean(deletingItem)}
         onClose={() => setDeletingItem(null)}
-        title="Hapus Materi Konten Spiritual?"
+        title={cfg.modalDeleteTitle}
         subtitle={
           deletingItem
             ? `Materi "${deletingItem.title}" akan dihapus secara permanen.`
@@ -1228,4 +1408,8 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
       </ResponsiveModal>
     </div>
   );
+}
+
+export function HealthyContentView({ tenant }: { tenant: TenantProfile }) {
+  return <SpiritualContentView tenant={tenant} variant="healthy" />;
 }

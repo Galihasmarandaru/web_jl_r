@@ -4,6 +4,7 @@ import type {
   B2BPartnerItem,
   ClientBriefItem,
   CsReplyScriptItem,
+  HealthyContentItem,
   ManualContentIdeaItem,
   MomentChecklistItem,
   PlaybookItem,
@@ -1654,4 +1655,137 @@ export async function deleteSpiritualContentFromSupabase(
   id: string
 ): Promise<boolean> {
   return deleteTenantRow("spiritual_contents", tenantSlug, id);
+}
+
+/* ============================================================================
+ * HEALTHY CONTENTS (STORYBOARD 3 BARIS + 3 ROW ANIMASI + VOICE OVER <= 30 DTK)
+ * ========================================================================== */
+
+function mapHealthyContentRow(
+  row: Record<string, unknown>
+): HealthyContentItem {
+  const rawStoryStatus = String(row.story_status ?? "Konsep");
+  const storyStatus: SpiritualStoryStatus = VALID_SPIRITUAL_STORY_STATUSES.includes(
+    rawStoryStatus as SpiritualStoryStatus
+  )
+    ? (rawStoryStatus as SpiritualStoryStatus)
+    : "Konsep";
+
+  const rawProdStatus = String(row.production_status ?? "Draft");
+  const productionStatus: SpiritualProductionStatus =
+    VALID_SPIRITUAL_PRODUCTION_STATUSES.includes(
+      rawProdStatus as SpiritualProductionStatus
+    )
+      ? (rawProdStatus as SpiritualProductionStatus)
+      : "Draft";
+
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    title: String(row.title ?? ""),
+    platform: String(row.platform ?? "TikTok / Reels"),
+    estimatedDuration: String(row.estimated_duration ?? "≤ 30 detik"),
+    audienceState: String(row.audience_state ?? ""),
+    coreValue: String(row.core_value ?? ""),
+    storyStatus,
+    productionStatus,
+    narrator: String(row.narrator ?? "Bella"),
+    healthReference: String(row.health_reference ?? ""),
+    internalNotes: String(row.internal_notes ?? ""),
+    storyboardPrompt: String(row.storyboard_prompt ?? ""),
+    row1AnimationPrompt: String(row.row1_animation_prompt ?? ""),
+    row2AnimationPrompt: String(row.row2_animation_prompt ?? ""),
+    row3AnimationPrompt: String(row.row3_animation_prompt ?? ""),
+    voiceoverScript: String(row.voiceover_script ?? ""),
+    caption: String(row.caption ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchHealthyContentsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<HealthyContentItem[] | null> {
+  const rows = await fetchTenantRows("healthy_contents", tenantSlug, [
+    { column: "updated_at", ascending: false },
+    { column: "created_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapHealthyContentRow) : null;
+}
+
+export async function upsertHealthyContentToSupabase(
+  tenantSlug: TenantSlug,
+  item: {
+    id?: string;
+    title: string;
+    platform?: string;
+    estimatedDuration?: string;
+    audienceState?: string;
+    coreValue?: string;
+    storyStatus: SpiritualStoryStatus;
+    productionStatus: SpiritualProductionStatus;
+    narrator?: string;
+    healthReference?: string;
+    internalNotes?: string;
+    storyboardPrompt: string;
+    row1AnimationPrompt?: string;
+    row2AnimationPrompt?: string;
+    row3AnimationPrompt?: string;
+    voiceoverScript: string;
+    caption?: string;
+  }
+): Promise<HealthyContentItem | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  const title = item.title.trim();
+  const storyboardPrompt = item.storyboardPrompt.trim();
+  const voiceoverScript = item.voiceoverScript.trim();
+  if (!title || !storyboardPrompt || !voiceoverScript) return null;
+
+  const payload = {
+    tenant_slug: tenantSlug,
+    title,
+    platform: (item.platform ?? "TikTok / Reels").trim() || "TikTok / Reels",
+    estimated_duration:
+      (item.estimatedDuration ?? "≤ 30 detik").trim() || "≤ 30 detik",
+    audience_state: (item.audienceState ?? "").trim(),
+    core_value: (item.coreValue ?? "").trim(),
+    story_status: item.storyStatus,
+    production_status: item.productionStatus,
+    narrator: (item.narrator ?? "Bella").trim() || "Bella",
+    health_reference: (item.healthReference ?? "").trim(),
+    internal_notes: (item.internalNotes ?? "").trim(),
+    storyboard_prompt: storyboardPrompt,
+    row1_animation_prompt: (item.row1AnimationPrompt ?? "").trim(),
+    row2_animation_prompt: (item.row2AnimationPrompt ?? "").trim(),
+    row3_animation_prompt: (item.row3AnimationPrompt ?? "").trim(),
+    voiceover_script: voiceoverScript,
+    caption: (item.caption ?? "").trim(),
+  };
+
+  const query =
+    item.id && isUuid(item.id)
+      ? supabase
+          .from("healthy_contents")
+          .update(payload)
+          .eq("id", item.id)
+          .eq("tenant_slug", tenantSlug)
+          .select("*")
+          .single()
+      : supabase
+          .from("healthy_contents")
+          .insert(payload)
+          .select("*")
+          .single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapHealthyContentRow(data as Record<string, unknown>);
+}
+
+export async function deleteHealthyContentFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("healthy_contents", tenantSlug, id);
 }
