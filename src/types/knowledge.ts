@@ -38,6 +38,9 @@ export interface SpiritualContentItem {
   bibleReference: string;
   internalNotes: string;
   storyboardPrompt: string;
+  row1AnimationPrompt: string;
+  row2AnimationPrompt: string;
+  row3AnimationPrompt: string;
   voiceoverScript: string;
   facebookCaption: string;
   createdAt?: string;

@@ -3,6 +3,7 @@ import {
   AlertCircle,
   BookOpen,
   Check,
+  Clapperboard,
   Copy,
   FileImage,
   Mic,
@@ -117,6 +118,9 @@ type FormState = {
   bibleReference: string;
   internalNotes: string;
   storyboardPrompt: string;
+  row1AnimationPrompt: string;
+  row2AnimationPrompt: string;
+  row3AnimationPrompt: string;
   voiceoverScript: string;
   facebookCaption: string;
 };
@@ -124,7 +128,7 @@ type FormState = {
 const EMPTY_FORM: FormState = {
   title: "",
   platform: "Facebook",
-  estimatedDuration: "± 35 detik",
+  estimatedDuration: "≤ 30 detik",
   audienceState: "",
   coreValue: "",
   storyStatus: "Konsep",
@@ -133,6 +137,9 @@ const EMPTY_FORM: FormState = {
   bibleReference: "",
   internalNotes: "",
   storyboardPrompt: "",
+  row1AnimationPrompt: "",
+  row2AnimationPrompt: "",
+  row3AnimationPrompt: "",
   voiceoverScript: "",
   facebookCaption: "",
 };
@@ -203,6 +210,9 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
         item.bibleReference.toLowerCase().includes(q) ||
         item.voiceoverScript.toLowerCase().includes(q) ||
         item.storyboardPrompt.toLowerCase().includes(q) ||
+        item.row1AnimationPrompt.toLowerCase().includes(q) ||
+        item.row2AnimationPrompt.toLowerCase().includes(q) ||
+        item.row3AnimationPrompt.toLowerCase().includes(q) ||
         item.facebookCaption.toLowerCase().includes(q)
       );
     });
@@ -231,7 +241,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
       id: item.id,
       title: item.title,
       platform: item.platform || "Facebook",
-      estimatedDuration: item.estimatedDuration || "± 35 detik",
+      estimatedDuration: item.estimatedDuration || "≤ 30 detik",
       audienceState: item.audienceState,
       coreValue: item.coreValue,
       storyStatus: item.storyStatus,
@@ -240,6 +250,9 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
       bibleReference: item.bibleReference,
       internalNotes: item.internalNotes,
       storyboardPrompt: item.storyboardPrompt,
+      row1AnimationPrompt: item.row1AnimationPrompt || "",
+      row2AnimationPrompt: item.row2AnimationPrompt || "",
+      row3AnimationPrompt: item.row3AnimationPrompt || "",
       voiceoverScript: item.voiceoverScript,
       facebookCaption: item.facebookCaption,
     });
@@ -286,6 +299,9 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
           bibleReference: form.bibleReference,
           internalNotes: form.internalNotes,
           storyboardPrompt,
+          row1AnimationPrompt: form.row1AnimationPrompt,
+          row2AnimationPrompt: form.row2AnimationPrompt,
+          row3AnimationPrompt: form.row3AnimationPrompt,
           voiceoverScript,
           facebookCaption: form.facebookCaption,
         });
@@ -302,7 +318,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
         tenantSlug: tenant.slug,
         title,
         platform: form.platform.trim() || "Facebook",
-        estimatedDuration: form.estimatedDuration.trim() || "± 35 detik",
+        estimatedDuration: form.estimatedDuration.trim() || "≤ 30 detik",
         audienceState: form.audienceState.trim(),
         coreValue: form.coreValue.trim(),
         storyStatus: form.storyStatus,
@@ -311,6 +327,9 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
         bibleReference: form.bibleReference.trim(),
         internalNotes: form.internalNotes.trim(),
         storyboardPrompt,
+        row1AnimationPrompt: form.row1AnimationPrompt.trim(),
+        row2AnimationPrompt: form.row2AnimationPrompt.trim(),
+        row3AnimationPrompt: form.row3AnimationPrompt.trim(),
         voiceoverScript,
         facebookCaption: form.facebookCaption.trim(),
         createdAt: nowIso,
@@ -387,7 +406,7 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
               Simpan dan salin satu klik prompt lembar storyboard 9 scene (Nano Banana 2.1),
-              naskah voice over siap dibacakan, caption Facebook, serta catatan rujukan internal.
+              3 prompt animasi video per baris (maks 10 detik/row), naskah voice over siap dibacakan (maks 30 detik), caption Facebook, serta catatan rujukan internal.
             </p>
           </div>
           <Button onClick={openCreateModal} className="shrink-0 gap-1.5 font-semibold">
@@ -606,6 +625,10 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                         <FileImage className="h-3.5 w-3.5" />
                         Prompt Storyboard (9 Scene)
                       </TabsTrigger>
+                      <TabsTrigger value="animation" className="text-xs gap-1.5">
+                        <Clapperboard className="h-3.5 w-3.5" />
+                        Prompt Animasi (3 Row)
+                      </TabsTrigger>
                       <TabsTrigger value="caption" className="text-xs gap-1.5">
                         <Copy className="h-3.5 w-3.5" />
                         Caption &amp; Catatan Internal
@@ -662,6 +685,67 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
                           {promptCopied ? "Tersalin" : "Salin Prompt Utuh"}
                         </Button>
                       </div>
+                    </TabsContent>
+
+                    <TabsContent value="animation" className="mt-0 space-y-3">
+                      {[
+                        {
+                          key: "row1",
+                          label: "Row 1 · Panel 1–3 (00:00–00:10 · Maks 10 dtk)",
+                          value: item.row1AnimationPrompt,
+                        },
+                        {
+                          key: "row2",
+                          label: "Row 2 · Panel 4–6 (00:10–00:20 · Maks 10 dtk)",
+                          value: item.row2AnimationPrompt,
+                        },
+                        {
+                          key: "row3",
+                          label: "Row 3 · Panel 7–9 (00:20–00:30 · Maks 10 dtk)",
+                          value: item.row3AnimationPrompt,
+                        },
+                      ].map((row) => {
+                        const rowCopyKey = `anim-${row.key}-${item.id}`;
+                        const isRowCopied = copiedKey === rowCopyKey;
+                        return (
+                          <div
+                            key={row.key}
+                            className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-foreground">
+                                {row.label}
+                              </span>
+                              {row.value && (
+                                <Button
+                                  size="sm"
+                                  variant={isRowCopied ? "default" : "outline"}
+                                  className="h-7 text-xs font-semibold gap-1.5"
+                                  onClick={() => triggerCopy(rowCopyKey, row.value)}
+                                >
+                                  {isRowCopied ? (
+                                    <Check className="h-3.5 w-3.5" />
+                                  ) : (
+                                    <Copy className="h-3.5 w-3.5" />
+                                  )}
+                                  {isRowCopied
+                                    ? "Tersalin"
+                                    : `Copy ${row.key.replace("row", "Row ")}`}
+                                </Button>
+                              )}
+                            </div>
+                            {row.value ? (
+                              <pre className="rounded-lg border border-border/70 bg-background/80 p-3 text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground">
+                                {row.value}
+                              </pre>
+                            ) : (
+                              <p className="text-xs text-muted-foreground italic">
+                                Belum ada prompt animasi untuk baris ini.
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
                     </TabsContent>
 
                     <TabsContent value="caption" className="mt-0 space-y-3">
@@ -1001,6 +1085,54 @@ export function SpiritualContentView({ tenant }: { tenant: TenantProfile }) {
               placeholder="Tempel teks prompt lembar storyboard 9 scene utuh..."
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="sp-anim-row1" className="text-xs font-bold">
+                Prompt Animasi Row 1 · Panel 1–3 (00:00–00:10, Maks 10 dtk)
+              </Label>
+              <textarea
+                id="sp-anim-row1"
+                rows={3}
+                value={form.row1AnimationPrompt}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, row1AnimationPrompt: e.target.value }))
+                }
+                placeholder="Prompt image-to-video Bahasa Inggris untuk menganimasikan Row 1..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="sp-anim-row2" className="text-xs font-bold">
+                Prompt Animasi Row 2 · Panel 4–6 (00:10–00:20, Maks 10 dtk)
+              </Label>
+              <textarea
+                id="sp-anim-row2"
+                rows={3}
+                value={form.row2AnimationPrompt}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, row2AnimationPrompt: e.target.value }))
+                }
+                placeholder="Prompt image-to-video Bahasa Inggris untuk menganimasikan Row 2..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="sp-anim-row3" className="text-xs font-bold">
+                Prompt Animasi Row 3 · Panel 7–9 (00:20–00:30, Maks 10 dtk)
+              </Label>
+              <textarea
+                id="sp-anim-row3"
+                rows={3}
+                value={form.row3AnimationPrompt}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, row3AnimationPrompt: e.target.value }))
+                }
+                placeholder="Prompt image-to-video Bahasa Inggris untuk menganimasikan Row 3..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">

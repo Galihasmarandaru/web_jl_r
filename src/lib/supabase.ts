@@ -1550,7 +1550,7 @@ function mapSpiritualContentRow(
     tenantSlug: row.tenant_slug as TenantSlug,
     title: String(row.title ?? ""),
     platform: String(row.platform ?? "Facebook"),
-    estimatedDuration: String(row.estimated_duration ?? "± 35 detik"),
+    estimatedDuration: String(row.estimated_duration ?? "≤ 30 detik"),
     audienceState: String(row.audience_state ?? ""),
     coreValue: String(row.core_value ?? ""),
     storyStatus,
@@ -1559,6 +1559,9 @@ function mapSpiritualContentRow(
     bibleReference: String(row.bible_reference ?? ""),
     internalNotes: String(row.internal_notes ?? ""),
     storyboardPrompt: String(row.storyboard_prompt ?? ""),
+    row1AnimationPrompt: String(row.row1_animation_prompt ?? ""),
+    row2AnimationPrompt: String(row.row2_animation_prompt ?? ""),
+    row3AnimationPrompt: String(row.row3_animation_prompt ?? ""),
     voiceoverScript: String(row.voiceover_script ?? ""),
     facebookCaption: String(row.facebook_caption ?? ""),
     createdAt: row.created_at ? String(row.created_at) : undefined,
@@ -1591,6 +1594,9 @@ export async function upsertSpiritualContentToSupabase(
     bibleReference?: string;
     internalNotes?: string;
     storyboardPrompt: string;
+    row1AnimationPrompt?: string;
+    row2AnimationPrompt?: string;
+    row3AnimationPrompt?: string;
     voiceoverScript: string;
     facebookCaption?: string;
   }
@@ -1607,7 +1613,7 @@ export async function upsertSpiritualContentToSupabase(
     title,
     platform: (item.platform ?? "Facebook").trim() || "Facebook",
     estimated_duration:
-      (item.estimatedDuration ?? "± 35 detik").trim() || "± 35 detik",
+      (item.estimatedDuration ?? "≤ 30 detik").trim() || "≤ 30 detik",
     audience_state: (item.audienceState ?? "").trim(),
     core_value: (item.coreValue ?? "").trim(),
     story_status: item.storyStatus,
@@ -1616,6 +1622,9 @@ export async function upsertSpiritualContentToSupabase(
     bible_reference: (item.bibleReference ?? "").trim(),
     internal_notes: (item.internalNotes ?? "").trim(),
     storyboard_prompt: storyboardPrompt,
+    row1_animation_prompt: (item.row1AnimationPrompt ?? "").trim(),
+    row2_animation_prompt: (item.row2AnimationPrompt ?? "").trim(),
+    row3_animation_prompt: (item.row3AnimationPrompt ?? "").trim(),
     voiceover_script: voiceoverScript,
     facebook_caption: (item.facebookCaption ?? "").trim(),
   };

@@ -98,7 +98,8 @@ _Avoid_: Halaman login publik acak, dashboard terbuka tanpa kredensial
 
 **Lingkup Knowledge Mandiri**:
 Seluruh dokumentasi domain (`CONTEXT.md`), notula terkoreksi (`NOTULA.md`), file referensi analitik (`data_referensi/`), ide konten (`content_idea/`), serta data operasional Rona Bingkai disimpan terisolasi di dalam direktori `/knowledge/rona-bingkai/`.
-_Avoid_: Pencampuran data laporan atau operasional lintas entitas bisnis
+- **Base Knowledge Eksternal Wajib (Rona Bingkai)**: Setiap kali menjalankan skill atau penalaran apa pun yang berkaitan dengan profil **`rona-bingkai`**, agen **WAJIB turut memindai dan membaca seluruh dokumen di `/Users/angaliha26/Documents/Pekerjaan/Rona Bingkai/knowledge/`** (termasuk `knowledge_app.md` — PRD Rona Bingkai App, `question_app.md` — Telaah Kelayakan Rona Bingkai App, dan dokumen baru apa pun yang ditambahkan di sana) sebagai dasar berpikir tambahan, sambil tetap membedakan secara jujur antara layanan jasa produksi langsung Rona Bingkai yang berjalan dan rancangan/pilot *Rona Bingkai App*.
+_Avoid_: Pencampuran data laporan atau operasional lintas entitas bisnis, atau mengabaikan direktori knowledge eksternal Rona Bingkai saat menyusun ide/strategi
 
 **Palet Warna Brand (4 Warna Sinematik Hangat)**:
 Identitas visual resmi Rona Bingkai pada portal menggunakan 4 warna khas bernuansa sinematik hangat:

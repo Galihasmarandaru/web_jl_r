@@ -15,7 +15,7 @@ create table if not exists public.spiritual_contents (
     check (length(trim(title)) > 0),
   platform text not null default 'Facebook'
     check (length(trim(platform)) > 0),
-  estimated_duration text not null default '± 35 detik',
+  estimated_duration text not null default '≤ 30 detik',
   audience_state text not null default '',
   core_value text not null default '',
   story_status text not null default 'Konsep'
@@ -27,6 +27,9 @@ create table if not exists public.spiritual_contents (
   internal_notes text not null default '',
   storyboard_prompt text not null
     check (length(trim(storyboard_prompt)) > 0),
+  row1_animation_prompt text not null default '',
+  row2_animation_prompt text not null default '',
+  row3_animation_prompt text not null default '',
   voiceover_script text not null
     check (length(trim(voiceover_script)) > 0),
   facebook_caption text not null default '',
