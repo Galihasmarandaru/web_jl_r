@@ -15,6 +15,7 @@ import {
 } from "chart.js";
 import {
   BarChart3,
+  BookOpen,
   Briefcase,
   Calculator,
   Calendar,
@@ -48,6 +49,7 @@ import { LoginPage } from "@/components/LoginPage";
 import { PartnersCreatorsView } from "@/components/PartnersCreatorsView";
 import { PricingCalculatorView } from "@/components/PricingCalculatorView";
 import { ProposalGeneratorView } from "@/components/ProposalGeneratorView";
+import { SpiritualContentView } from "@/components/SpiritualContentView";
 import { ThreadsCopywritingView } from "@/components/ThreadsCopywritingView";
 import { TikTokTab } from "@/components/TikTokTab";
 import { WorkScheduleView } from "@/components/WorkScheduleView";
@@ -115,6 +117,11 @@ const HEADER_VIEW_META: Record<
   "threads-copywriting": {
     group: "Konten Social Media",
     title: "Copywriting Threads",
+  },
+  "spiritual-content": {
+    group: "Konten Social Media",
+    title: "Konten Spiritual",
+    badge: "Storyboard & VO",
   },
   "cs-scripts": {
     group: "Operasional & Layanan",
@@ -425,7 +432,8 @@ export function App() {
           {/* GROUP 2: KONTEN SOCIAL MEDIA */}
           {(tenant.enabledFeatures.includes("schedule") ||
             tenant.enabledFeatures.includes("content-ideas") ||
-            tenant.enabledFeatures.includes("threads-copywriting")) && (
+            tenant.enabledFeatures.includes("threads-copywriting") ||
+            tenant.enabledFeatures.includes("spiritual-content")) && (
             <SidebarGroup>
               <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2 mb-0.5">
                 Konten Social Media
@@ -490,6 +498,27 @@ export function App() {
                           </span>
                           <span className="text-[10px] text-muted-foreground font-normal truncate">
                             Single Post &amp; Utas Siap Copy
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
+
+                  {/* MENU: KONTEN SPIRITUAL (STORYBOARD & VOICE OVER) */}
+                  {tenant.enabledFeatures.includes("spiritual-content") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "spiritual-content"}
+                        onClick={() => setActiveView("spiritual-content")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <BookOpen className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Konten Spiritual
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            Storyboard &amp; Voice Over Siap Copy
                           </span>
                         </div>
                       </SidebarMenuButton>
@@ -1179,6 +1208,8 @@ export function App() {
                 );
               case "threads-copywriting":
                 return <ThreadsCopywritingView tenant={tenant} />;
+              case "spiritual-content":
+                return <SpiritualContentView tenant={tenant} />;
               case "cs-scripts":
                 return (
                   <CsScriptsView

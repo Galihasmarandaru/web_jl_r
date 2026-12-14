@@ -10,6 +10,7 @@ export type PortalFeatureKey =
   | "schedule"
   | "content-ideas"
   | "threads-copywriting"
+  | "spiritual-content"
   | "cs-scripts"
   | "work-schedule"
   | "client-brief"
@@ -19,6 +20,29 @@ export type PortalFeatureKey =
   | "assets-inventory"
   | "proposal-generator"
   | "diagram";
+
+export type SpiritualStoryStatus = "Konsep" | "Pengalaman Terkonfirmasi";
+export type SpiritualProductionStatus = "Draft" | "Siap Rekam" | "Sudah Dipost";
+
+export interface SpiritualContentItem {
+  id: string;
+  tenantSlug?: TenantSlug;
+  title: string;
+  platform: string;
+  estimatedDuration: string;
+  audienceState: string;
+  coreValue: string;
+  storyStatus: SpiritualStoryStatus;
+  productionStatus: SpiritualProductionStatus;
+  narrator: string;
+  bibleReference: string;
+  internalNotes: string;
+  storyboardPrompt: string;
+  voiceoverScript: string;
+  facebookCaption: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
 export type ThreadsCopywritingStatus = "Draft" | "Siap Post" | "Sudah Dipost";
 

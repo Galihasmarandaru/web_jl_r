@@ -17,3 +17,7 @@ _Avoid_: Nada menggurui/menghakimi, drama rumah tangga buatan, pamer kemesraan b
 **Palet Warna Brand (Warm Linen & Warm Espresso)**:
 - **Warm Linen (`#f5f0e6`)**: Latar hangat & meneduhkan.
 - **Warm Espresso (`#4a3728`)**: Warna utama (`primary`) dan tipografi tegas yang hangat.
+
+**Konten Spiritual (`spiritual-content`)**:
+Fitur khusus akun **Bella & Galih** untuk menyimpan dan menyalin satu klik hasil skill `/generate-ide-konten-spiritual` (berbasis landasan [SPIRITUAL_FACEBOOK.md](file:///Users/angaliha26/Documents/Pekerjaan/SASS/Social%20Media%20Portal/knowledge/bella-rhema-agnesia/archive/SPIRITUAL_FACEBOOK.md) & kerangka 9 panel `/generate-storyboard-prompt`), mencakup Prompt Storyboard Nano Banana 2.1 siap copy, Naskah Voice Over siap dibacakan, Caption Facebook, serta catatan rujukan Alkitab internal — tersimpan di tabel `public.spiritual_contents` Supabase.
+_Avoid_: Mencampur konten spiritual ke profil komersial lain, menampilkan catatan rujukan internal secara mentah ke teks publik tanpa bahasa sehari-hari, atau menyisipkan CTA jualan/brosur di penutup segmen refleksi

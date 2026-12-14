@@ -13,6 +13,9 @@ import type {
   ProposalPackageRow,
   RentalStoreCatalogItem,
   RentalStoreItem,
+  SpiritualContentItem,
+  SpiritualProductionStatus,
+  SpiritualStoryStatus,
   TalentCreatorItem,
   TenantAssetItem,
   TenantDiagramData,
@@ -1507,4 +1510,139 @@ export async function deleteThreadsCopywritingFromSupabase(
   id: string
 ): Promise<boolean> {
   return deleteTenantRow("threads_copywritings", tenantSlug, id);
+}
+
+/* ============================================================================
+ * SPIRITUAL CONTENTS (STORYBOARD PROMPT + VOICE OVER SIAP BACA)
+ * ========================================================================== */
+
+const VALID_SPIRITUAL_STORY_STATUSES: SpiritualStoryStatus[] = [
+  "Konsep",
+  "Pengalaman Terkonfirmasi",
+];
+
+const VALID_SPIRITUAL_PRODUCTION_STATUSES: SpiritualProductionStatus[] = [
+  "Draft",
+  "Siap Rekam",
+  "Sudah Dipost",
+];
+
+function mapSpiritualContentRow(
+  row: Record<string, unknown>
+): SpiritualContentItem {
+  const rawStoryStatus = String(row.story_status ?? "Konsep");
+  const storyStatus: SpiritualStoryStatus = VALID_SPIRITUAL_STORY_STATUSES.includes(
+    rawStoryStatus as SpiritualStoryStatus
+  )
+    ? (rawStoryStatus as SpiritualStoryStatus)
+    : "Konsep";
+
+  const rawProdStatus = String(row.production_status ?? "Draft");
+  const productionStatus: SpiritualProductionStatus =
+    VALID_SPIRITUAL_PRODUCTION_STATUSES.includes(
+      rawProdStatus as SpiritualProductionStatus
+    )
+      ? (rawProdStatus as SpiritualProductionStatus)
+      : "Draft";
+
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    title: String(row.title ?? ""),
+    platform: String(row.platform ?? "Facebook"),
+    estimatedDuration: String(row.estimated_duration ?? "± 35 detik"),
+    audienceState: String(row.audience_state ?? ""),
+    coreValue: String(row.core_value ?? ""),
+    storyStatus,
+    productionStatus,
+    narrator: String(row.narrator ?? "Galih"),
+    bibleReference: String(row.bible_reference ?? ""),
+    internalNotes: String(row.internal_notes ?? ""),
+    storyboardPrompt: String(row.storyboard_prompt ?? ""),
+    voiceoverScript: String(row.voiceover_script ?? ""),
+    facebookCaption: String(row.facebook_caption ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchSpiritualContentsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<SpiritualContentItem[] | null> {
+  const rows = await fetchTenantRows("spiritual_contents", tenantSlug, [
+    { column: "updated_at", ascending: false },
+    { column: "created_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapSpiritualContentRow) : null;
+}
+
+export async function upsertSpiritualContentToSupabase(
+  tenantSlug: TenantSlug,
+  item: {
+    id?: string;
+    title: string;
+    platform?: string;
+    estimatedDuration?: string;
+    audienceState?: string;
+    coreValue?: string;
+    storyStatus: SpiritualStoryStatus;
+    productionStatus: SpiritualProductionStatus;
+    narrator?: string;
+    bibleReference?: string;
+    internalNotes?: string;
+    storyboardPrompt: string;
+    voiceoverScript: string;
+    facebookCaption?: string;
+  }
+): Promise<SpiritualContentItem | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  const title = item.title.trim();
+  const storyboardPrompt = item.storyboardPrompt.trim();
+  const voiceoverScript = item.voiceoverScript.trim();
+  if (!title || !storyboardPrompt || !voiceoverScript) return null;
+
+  const payload = {
+    tenant_slug: tenantSlug,
+    title,
+    platform: (item.platform ?? "Facebook").trim() || "Facebook",
+    estimated_duration:
+      (item.estimatedDuration ?? "± 35 detik").trim() || "± 35 detik",
+    audience_state: (item.audienceState ?? "").trim(),
+    core_value: (item.coreValue ?? "").trim(),
+    story_status: item.storyStatus,
+    production_status: item.productionStatus,
+    narrator: (item.narrator ?? "Galih").trim() || "Galih",
+    bible_reference: (item.bibleReference ?? "").trim(),
+    internal_notes: (item.internalNotes ?? "").trim(),
+    storyboard_prompt: storyboardPrompt,
+    voiceover_script: voiceoverScript,
+    facebook_caption: (item.facebookCaption ?? "").trim(),
+  };
+
+  const query =
+    item.id && isUuid(item.id)
+      ? supabase
+          .from("spiritual_contents")
+          .update(payload)
+          .eq("id", item.id)
+          .eq("tenant_slug", tenantSlug)
+          .select("*")
+          .single()
+      : supabase
+          .from("spiritual_contents")
+          .insert(payload)
+          .select("*")
+          .single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapSpiritualContentRow(data as Record<string, unknown>);
+}
+
+export async function deleteSpiritualContentFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("spiritual_contents", tenantSlug, id);
 }
