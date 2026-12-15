@@ -19,6 +19,16 @@ export const PROFILE = {
   tiktokHandle: "@ronabingkai",
   instagramInsightsUrl: "https://business.facebook.com/latest/insights/overview",
   tiktokAnalyticsUrl: "https://www.tiktok.com/tiktokstudio/analytics",
+  engagementRate: {
+    instagram: {
+      rate: null,
+      basisLabel: "Interaksi ÷ Jangkauan",
+    },
+    tiktok: {
+      rate: null,
+      basisLabel: "Interaksi ÷ Tayangan",
+    },
+  },
   scheduleDefaultYear: 2026,
   scheduleDefaultMonth: 10, // November 2026
   scheduleActiveLabel: "November 2026",

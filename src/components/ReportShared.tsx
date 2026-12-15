@@ -8,10 +8,12 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
+import { SiInstagram, SiTiktok } from "react-icons/si";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { cn, fmtNum } from "@/lib/utils";
+import { cn, fmtNum, fmtPct, sumBy } from "@/lib/utils";
+import type { PeriodKey, ReportPayload, TenantProfile } from "@/types/knowledge";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                            */
@@ -681,5 +683,259 @@ export function InteractiveActionPlan({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Engagement Rate Overview (Instagram & TikTok berdampingan)          */
+/* ------------------------------------------------------------------ */
+
+function classifyER(
+  platform: "instagram" | "tiktok",
+  rate: number | null
+): { label: string; badgeClass: string } {
+  if (rate === null) {
+    return {
+      label: "Belum Ada Data",
+      badgeClass: "bg-muted text-muted-foreground border-border",
+    };
+  }
+  const [high, good, avg] = platform === "instagram" ? [6, 3, 1] : [8, 4, 2];
+  if (rate >= high) {
+    return {
+      label: "Sangat Tinggi",
+      badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    };
+  }
+  if (rate >= good) {
+    return {
+      label: "Baik",
+      badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+    };
+  }
+  if (rate >= avg) {
+    return {
+      label: "Rata-rata",
+      badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
+    };
+  }
+  return {
+    label: "Perlu Ditingkatkan",
+    badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+  };
+}
+
+export function EngagementRateOverview({
+  tenant,
+  reportData,
+  periodKey,
+  activePlatform,
+  onSelectPlatform,
+}: {
+  tenant: TenantProfile;
+  reportData: ReportPayload;
+  periodKey: PeriodKey;
+  activePlatform: "instagram" | "tiktok";
+  onSelectPlatform: (p: "instagram" | "tiktok") => void;
+}) {
+  const periodIdx = reportData.periods.findIndex((p) => p.key === periodKey);
+  const prevPeriodKey =
+    periodIdx >= 0 && periodIdx < reportData.periods.length - 1
+      ? reportData.periods[periodIdx + 1]?.key
+      : undefined;
+
+  // --- Instagram Engagement Rate (Interaksi / Jangkauan) ---
+  const igSelected = periodKey ? reportData.instagram[periodKey] : undefined;
+  const igFallbackPeriod = reportData.periods.find(
+    (p) => reportData.instagram[p.key]?.available
+  );
+  const igData = igSelected?.available
+    ? igSelected
+    : igFallbackPeriod
+    ? reportData.instagram[igFallbackPeriod.key]
+    : undefined;
+  const igPrev =
+    igSelected?.available && prevPeriodKey && reportData.instagram[prevPeriodKey]?.available
+      ? reportData.instagram[prevPeriodKey]
+      : undefined;
+
+  const igProfileFallback = tenant.engagementRate?.instagram;
+  let igRate: number | null = igProfileFallback?.rate ?? null;
+  let igPeriodText = igProfileFallback?.periodLabel ?? "Belum tersedia";
+  let igFormulaDetail = igProfileFallback?.basisLabel ?? "Interaksi ÷ Jangkauan";
+  let igExtraNote: string | null = null;
+  let igDeltaPp: number | null = null;
+
+  if (igData?.available) {
+    const inter = sumBy(igData.interaksi, (r) => r.val);
+    const reach = sumBy(igData.jangkauan, (r) => r.val);
+    const views = sumBy(igData.tayangan, (r) => r.val);
+    igRate = reach > 0 ? (inter / reach) * 100 : 0;
+    igPeriodText = igData.monthTitle;
+    igFormulaDetail = `${fmtNum(inter)} interaksi ÷ ${fmtNum(reach)} jangkauan`;
+    const erByViews = views > 0 ? (inter / views) * 100 : 0;
+    igExtraNote = `ER Tayangan: ${fmtPct(erByViews, 2)} (${fmtNum(views)} tayangan)`;
+    if (igPrev) {
+      const pInter = sumBy(igPrev.interaksi, (r) => r.val);
+      const pReach = sumBy(igPrev.jangkauan, (r) => r.val);
+      if (pReach > 0) {
+        igDeltaPp = igRate - (pInter / pReach) * 100;
+      }
+    }
+  }
+
+  // --- TikTok Engagement Rate (Interaksi / Tayangan Video) ---
+  const ttSelected = periodKey ? reportData.tiktok[periodKey] : undefined;
+  const ttFallbackPeriod = reportData.periods.find(
+    (p) => reportData.tiktok[p.key]?.available
+  );
+  const ttData = ttSelected?.available
+    ? ttSelected
+    : ttFallbackPeriod
+    ? reportData.tiktok[ttFallbackPeriod.key]
+    : undefined;
+  const ttPrev =
+    ttSelected?.available && prevPeriodKey && reportData.tiktok[prevPeriodKey]?.available
+      ? reportData.tiktok[prevPeriodKey]
+      : undefined;
+
+  const ttProfileFallback = tenant.engagementRate?.tiktok;
+  let ttRate: number | null = ttProfileFallback?.rate ?? null;
+  let ttPeriodText = ttProfileFallback?.periodLabel ?? "Belum tersedia";
+  let ttFormulaDetail = ttProfileFallback?.basisLabel ?? "Interaksi ÷ Tayangan";
+  let ttExtraNote: string | null = null;
+  let ttDeltaPp: number | null = null;
+
+  if (ttData?.available) {
+    const views = sumBy(ttData.overview, (r) => r.views);
+    const likes = sumBy(ttData.overview, (r) => r.likes);
+    const comments = sumBy(ttData.overview, (r) => r.comments);
+    const shares = sumBy(ttData.overview, (r) => r.shares);
+    const inter = likes + comments + shares;
+    ttRate = views > 0 ? (inter / views) * 100 : 0;
+    ttPeriodText = ttData.monthTitle;
+    ttFormulaDetail = `${fmtNum(inter)} interaksi ÷ ${fmtNum(views)} tayangan`;
+    ttExtraNote = `${fmtNum(likes)} suka · ${fmtNum(comments)} komentar · ${fmtNum(shares)} bagikan`;
+    if (ttPrev) {
+      const pViews = sumBy(ttPrev.overview, (r) => r.views);
+      const pInter = sumBy(ttPrev.overview, (r) => r.likes + r.comments + r.shares);
+      if (pViews > 0) {
+        ttDeltaPp = ttRate - (pInter / pViews) * 100;
+      }
+    }
+  }
+
+  const cards = [
+    {
+      key: "instagram" as const,
+      title: "Instagram Engagement Rate",
+      handle: tenant.instagramHandle,
+      icon: <SiInstagram className="h-4 w-4 text-[#E4405F] shrink-0" />,
+      rate: igRate,
+      basisLabel: "Interaksi ÷ Jangkauan",
+      formulaDetail: igFormulaDetail,
+      extraNote: igExtraNote,
+      periodText: igPeriodText,
+      deltaPp: igDeltaPp,
+      grade: classifyER("instagram", igRate),
+    },
+    {
+      key: "tiktok" as const,
+      title: "TikTok Engagement Rate",
+      handle: tenant.tiktokHandle,
+      icon: <SiTiktok className="h-4 w-4 text-foreground shrink-0" />,
+      rate: ttRate,
+      basisLabel: "Interaksi ÷ Tayangan",
+      formulaDetail: ttFormulaDetail,
+      extraNote: ttExtraNote,
+      periodText: ttPeriodText,
+      deltaPp: ttDeltaPp,
+      grade: classifyER("tiktok", ttRate),
+    },
+  ];
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-6">
+      {cards.map((c) => {
+        const isActive = activePlatform === c.key;
+        const deltaLabel =
+          c.deltaPp !== null
+            ? `${c.deltaPp > 0 ? "+" : ""}${c.deltaPp.toFixed(2).replace(".", ",")} pp vs periode lalu`
+            : null;
+        return (
+          <button
+            key={c.key}
+            type="button"
+            onClick={() => onSelectPlatform(c.key)}
+            className={cn(
+              "text-left rounded-xl border bg-card p-4 sm:p-5 transition-all cursor-pointer hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              isActive
+                ? "border-primary/60 ring-1 ring-primary/20 shadow-xs"
+                : "border-border"
+            )}
+          >
+            <div className="flex items-start justify-between gap-2 mb-2.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/70 shrink-0">
+                  {c.icon}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs sm:text-sm font-extrabold text-foreground truncate">
+                    {c.title}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground truncate">
+                    {c.handle} · {c.periodText}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Badge
+                  variant="outline"
+                  className={cn("text-[10px] font-bold border", c.grade.badgeClass)}
+                >
+                  {c.grade.label}
+                </Badge>
+              </div>
+            </div>
+
+            <div className="flex items-baseline justify-between gap-2 flex-wrap">
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl sm:text-3xl font-black tracking-tight tabular-nums text-foreground">
+                  {c.rate !== null ? fmtPct(c.rate, 2) : "—"}
+                </span>
+                <span className="text-[11px] font-semibold text-muted-foreground">
+                  ({c.basisLabel})
+                </span>
+              </div>
+              {deltaLabel && c.deltaPp !== null && (
+                <span
+                  className={cn(
+                    "text-[11px] font-bold tabular-nums",
+                    c.deltaPp > 0
+                      ? "text-emerald-600"
+                      : c.deltaPp < 0
+                      ? "text-rose-600"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {deltaLabel}
+                </span>
+              )}
+            </div>
+
+            <div className="mt-2 pt-2 border-t border-border/60 space-y-0.5 text-[11px] text-muted-foreground">
+              <div className="tabular-nums font-medium text-foreground/85">
+                {c.rate !== null
+                  ? c.formulaDetail
+                  : `Belum ada data ${c.key === "instagram" ? "Instagram" : "TikTok"} untuk dihitung.`}
+              </div>
+              {c.extraNote && (
+                <div className="tabular-nums truncate">{c.extraNote}</div>
+              )}
+            </div>
+          </button>
+        );
+      })}
+    </div>
   );
 }

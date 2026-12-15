@@ -50,6 +50,7 @@ import { LoginPage } from "@/components/LoginPage";
 import { PartnersCreatorsView } from "@/components/PartnersCreatorsView";
 import { PricingCalculatorView } from "@/components/PricingCalculatorView";
 import { ProposalGeneratorView } from "@/components/ProposalGeneratorView";
+import { EngagementRateOverview } from "@/components/ReportShared";
 import {
   HealthyContentView,
   SpiritualContentView,
@@ -1261,21 +1262,32 @@ export function App() {
                 );
               case "report":
               default:
-                return platform === "instagram" ? (
-                  <InstagramTab
-                    periodKey={effectivePeriodKey}
-                    reportData={reportData}
-                    tenant={tenant}
-                    onSwitchPlatform={setPlatform}
-                  />
-                ) : (
-                  <TikTokTab
-                    periodKey={effectivePeriodKey}
-                    onSwitchPeriod={setPeriodKey}
-                    onSwitchPlatform={setPlatform}
-                    reportData={reportData}
-                    tenant={tenant}
-                  />
+                return (
+                  <>
+                    <EngagementRateOverview
+                      tenant={tenant}
+                      reportData={reportData}
+                      periodKey={effectivePeriodKey}
+                      activePlatform={platform}
+                      onSelectPlatform={setPlatform}
+                    />
+                    {platform === "instagram" ? (
+                      <InstagramTab
+                        periodKey={effectivePeriodKey}
+                        reportData={reportData}
+                        tenant={tenant}
+                        onSwitchPlatform={setPlatform}
+                      />
+                    ) : (
+                      <TikTokTab
+                        periodKey={effectivePeriodKey}
+                        onSwitchPeriod={setPeriodKey}
+                        onSwitchPlatform={setPlatform}
+                        reportData={reportData}
+                        tenant={tenant}
+                      />
+                    )}
+                  </>
                 );
             }
           })()}

@@ -13,6 +13,18 @@ export const PROFILE = {
   tiktokHandle: "@bellarhemaagnesia",
   instagramInsightsUrl: "https://business.facebook.com/latest/insights/overview",
   tiktokAnalyticsUrl: "https://www.tiktok.com/tiktokstudio/analytics",
+  engagementRate: {
+    instagram: {
+      rate: 28.54,
+      basisLabel: "Interaksi ÷ Jangkauan",
+      periodLabel: "Sepanjang Tahun 2026",
+    },
+    tiktok: {
+      rate: 1.97,
+      basisLabel: "Interaksi ÷ Tayangan",
+      periodLabel: "Sepanjang Tahun 2026",
+    },
+  },
   scheduleDefaultYear: 2027,
   scheduleDefaultMonth: 0, // Januari 2027
   scheduleActiveLabel: "Januari 2027",

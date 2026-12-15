@@ -17,6 +17,18 @@ export const PROFILE = {
   instagramInsightsUrl:
     "https://business.facebook.com/latest/insights/overview?business_id=2049241912089830&asset_id=108529568964197&time_range=%257B%2522end%2522%253A%25222026-10-31%2522%252C%2522start%2522%253A%25222026-10-01%2522%257D&audience_tab=potential_audience",
   tiktokAnalyticsUrl: "https://www.tiktok.com/tiktokstudio/analytics",
+  engagementRate: {
+    instagram: {
+      rate: 17.53,
+      basisLabel: "Interaksi ÷ Jangkauan",
+      periodLabel: "November 2026",
+    },
+    tiktok: {
+      rate: 2.22,
+      basisLabel: "Interaksi ÷ Tayangan",
+      periodLabel: "November 2026",
+    },
+  },
   scheduleDefaultYear: 2026,
   scheduleDefaultMonth: 11, // Desember 2026
   scheduleActiveLabel: "Desember 2026",

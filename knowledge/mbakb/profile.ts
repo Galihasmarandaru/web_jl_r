@@ -13,6 +13,17 @@ export const PROFILE = {
   tiktokHandle: "@mbakb",
   instagramInsightsUrl: "https://business.facebook.com/latest/insights/overview",
   tiktokAnalyticsUrl: "https://www.tiktok.com/tiktokstudio/analytics",
+  engagementRate: {
+    instagram: {
+      rate: null,
+      basisLabel: "Interaksi ÷ Jangkauan",
+    },
+    tiktok: {
+      rate: 5.14,
+      basisLabel: "Interaksi ÷ Tayangan",
+      periodLabel: "Sepanjang Tahun 2026",
+    },
+  },
   scheduleDefaultYear: 2027,
   scheduleDefaultMonth: 0,
   scheduleActiveLabel: "Januari 2027",

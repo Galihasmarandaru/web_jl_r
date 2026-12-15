@@ -579,6 +579,17 @@ export interface TenantThemeTokens {
   chartTertiary: string;
 }
 
+export interface PlatformEngagementRateInfo {
+  rate: number | null;
+  basisLabel: string;
+  periodLabel?: string;
+}
+
+export interface TenantEngagementRateConfig {
+  instagram: PlatformEngagementRateInfo;
+  tiktok: PlatformEngagementRateInfo;
+}
+
 export interface TenantProfile {
   slug: TenantSlug;
   name: string;
@@ -596,6 +607,7 @@ export interface TenantProfile {
   tiktokHandle: string;
   instagramInsightsUrl: string;
   tiktokAnalyticsUrl: string;
+  engagementRate?: TenantEngagementRateConfig;
   scheduleDefaultYear: number;
   scheduleDefaultMonth: number; // 0-indexed (10 = November)
   scheduleActiveLabel: string;
