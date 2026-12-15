@@ -693,35 +693,64 @@ export function InteractiveActionPlan({
 function classifyER(
   platform: "instagram" | "tiktok",
   rate: number | null
-): { label: string; badgeClass: string } {
+): {
+  label: string;
+  badgeClass: string;
+  boxClass: string;
+  verdict: string;
+  recommendation: string | null;
+} {
+  const isIG = platform === "instagram";
+  const basisWord = isIG ? "jangkauan" : "tayangan";
+
   if (rate === null) {
     return {
       label: "Belum Ada Data",
       badgeClass: "bg-muted text-muted-foreground border-border",
+      boxClass: "bg-muted/40 border-border/70 text-muted-foreground",
+      verdict: `Belum dapat disimpulkan karena data ${isIG ? "Instagram" : "TikTok"} belum tersedia pada profil ini.`,
+      recommendation:
+        "Impor data analitik periode terbaru agar Engagement Rate dan evaluasi performanya dapat dihitung otomatis.",
     };
   }
-  const [high, good, avg] = platform === "instagram" ? [6, 3, 1] : [8, 4, 2];
+  const [high, good, avg] = isIG ? [6, 3, 1] : [8, 4, 2];
   if (rate >= high) {
     return {
       label: "Sangat Tinggi",
       badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      boxClass: "bg-emerald-50/70 border-emerald-200/80 text-emerald-950",
+      verdict: `Bagus sekali — tingkat interaksi jauh di atas tolok ukur normal (≥${high}% dari ${basisWord}).`,
+      recommendation:
+        "Pertahankan pola hook dan format konten pemenang, lalu arahkan interaksi tinggi ini ke kunjungan profil & konversi tujuan utama akun.",
     };
   }
   if (rate >= good) {
     return {
       label: "Baik",
       badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
+      boxClass: "bg-sky-50/70 border-sky-200/80 text-sky-950",
+      verdict: `Bagus — performa interaksi sudah sehat dan berada di atas rata-rata (${good}%–${high}% dari ${basisWord}).`,
+      recommendation:
+        "Perbanyak pemicu simpan (save), bagikan (share), dan pertanyaan ringan di caption/komentar agar naik ke kategori sangat tinggi.",
     };
   }
   if (rate >= avg) {
     return {
       label: "Rata-rata",
       badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
+      boxClass: "bg-amber-50/80 border-amber-200/80 text-amber-950",
+      verdict: `Belum optimal (masih rata-rata, ${avg}%–${good}% dari ${basisWord}) — banyak penonton lewat tanpa berinteraksi.`,
+      recommendation:
+        "Pertajam hook 3 detik pertama, tambahkan CTA komentar dua pilihan atau ajakan simpan, serta balas komentar aktif pada 1 jam pertama setelah unggah.",
     };
   }
   return {
     label: "Perlu Ditingkatkan",
     badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+    boxClass: "bg-rose-50/80 border-rose-200/80 text-rose-950",
+    verdict: `Belum bagus — rasio interaksi masih rendah (<${avg}% dari ${basisWord}), menandakan konten belum cukup memicu respons audiens.`,
+    recommendation:
+      "Evaluasi ulang kesesuaian topik & hook 3 detik pertama, pasang pinned comment pemancing diskusi, fokus pada konten bernilai simpan/bagikan, dan unggah di jam aktif utama audiens.",
   };
 }
 
@@ -931,6 +960,24 @@ export function EngagementRateOverview({
               </div>
               {c.extraNote && (
                 <div className="tabular-nums truncate">{c.extraNote}</div>
+              )}
+            </div>
+
+            <div
+              className={cn(
+                "mt-2.5 rounded-lg border px-3 py-2 text-[11px] leading-relaxed space-y-1",
+                c.grade.boxClass
+              )}
+            >
+              <div>
+                <span className="font-bold">Kesimpulan: </span>
+                <span>{c.grade.verdict}</span>
+              </div>
+              {c.grade.recommendation && (
+                <div className="opacity-90">
+                  <span className="font-bold">Rekomendasi: </span>
+                  <span>{c.grade.recommendation}</span>
+                </div>
               )}
             </div>
           </button>
