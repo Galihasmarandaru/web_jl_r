@@ -2,7 +2,9 @@ import * as React from "react";
 import {
   AlertCircle,
   Calendar as CalendarIcon,
+  Check,
   Clock,
+  Copy,
   Eye,
   Lightbulb,
   Pencil,
@@ -80,7 +82,17 @@ export function ContentIdeasManagerView({
   >("all");
   const [search, setSearch] = React.useState("");
   const [detailIdea, setDetailIdea] = React.useState<ContentIdea | null>(null);
+  const [copiedCaptionId, setCopiedCaptionId] = React.useState<number | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = React.useState<number | null>(null);
+
+  const handleCopyCaption = React.useCallback((ideaId: number, text: string) => {
+    if (!text.trim()) return;
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedCaptionId(ideaId);
+    window.setTimeout(() => {
+      setCopiedCaptionId((prev) => (prev === ideaId ? null : prev));
+    }, 2000);
+  }, []);
 
   const [ideaFormModal, setIdeaFormModal] = React.useState<ContentIdeaFormState | null>(
     null
@@ -137,6 +149,7 @@ export function ContentIdeasManagerView({
         idea.hook.toLowerCase().includes(q) ||
         idea.alur.toLowerCase().includes(q) ||
         idea.cta.toLowerCase().includes(q) ||
+        (idea.caption ?? "").toLowerCase().includes(q) ||
         idea.pilar.toLowerCase().includes(q) ||
         String(idea.id).includes(q)
       );
@@ -167,6 +180,7 @@ export function ContentIdeasManagerView({
       hook: idea.hook,
       alur: idea.alur,
       cta: idea.cta,
+      caption: idea.caption ?? "",
       dasarReport: idea.dasarReport,
       catatan: idea.catatan ?? "",
       scheduleDate: "",
@@ -198,6 +212,7 @@ export function ContentIdeasManagerView({
       ideaFormModal.time.trim() ||
       (ideaFormModal.platform === "instagram" ? "19:00 WIB" : "18:00 WIB");
     const dasarReport = ideaFormModal.dasarReport.trim();
+    const caption = ideaFormModal.caption.trim();
     const catatan = ideaFormModal.catatan.trim();
     const scheduleDate = ideaFormModal.scheduleDate.trim();
 
@@ -226,6 +241,7 @@ export function ContentIdeasManagerView({
           hook,
           alur,
           cta,
+          caption,
           dasarReport,
           catatan,
         };
@@ -246,6 +262,7 @@ export function ContentIdeasManagerView({
           hook,
           alur,
           cta,
+          caption,
           dasarReport,
           catatan,
         });
@@ -296,6 +313,7 @@ export function ContentIdeasManagerView({
         hook,
         alur,
         cta,
+        caption,
         dasarReport,
         catatan,
       };
@@ -328,6 +346,7 @@ export function ContentIdeasManagerView({
         hook,
         alur,
         cta,
+        caption,
         dasarReport,
         catatan,
       });
@@ -354,6 +373,7 @@ export function ContentIdeasManagerView({
           hook,
           alur,
           cta,
+          caption: caption || undefined,
           dasarReport,
           catatan: catatan || undefined,
           targetMonth,
@@ -695,15 +715,37 @@ export function ContentIdeasManagerView({
                 </CardContent>
 
                 <CardFooter className="pt-2.5 pb-3.5 border-t border-border/60 flex items-center justify-between gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => setDetailIdea(idea)}
-                    className="h-8 text-xs gap-1.5 font-semibold cursor-pointer"
-                  >
-                    <Eye className="h-3.5 w-3.5" /> Lihat Detail
-                  </Button>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setDetailIdea(idea)}
+                      className="h-8 text-xs gap-1.5 font-semibold cursor-pointer"
+                    >
+                      <Eye className="h-3.5 w-3.5" /> Lihat Detail
+                    </Button>
+                    {idea.caption?.trim() && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleCopyCaption(idea.id, idea.caption!)}
+                        className="h-8 text-xs gap-1.5 cursor-pointer"
+                        title="Salin caption beserta semboyan & hashtag"
+                      >
+                        {copiedCaptionId === idea.id ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-600" /> Tersalin
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" /> Caption
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
 
                   <div className="flex items-center gap-1.5">
                     <Button
@@ -825,6 +867,38 @@ export function ContentIdeasManagerView({
                   {detailIdea.cta}
                 </p>
               </div>
+
+              {detailIdea.caption?.trim() && (
+                <div className="rounded-xl border border-primary/25 bg-primary/[0.03] p-3.5">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                      Caption Siap Post
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        handleCopyCaption(detailIdea.id, detailIdea.caption!)
+                      }
+                      className="h-7 px-2.5 text-[11px] font-bold gap-1.5 cursor-pointer"
+                    >
+                      {copiedCaptionId === detailIdea.id ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-600" /> Tersalin!
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" /> Salin Caption
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                  <p className="text-foreground leading-relaxed whitespace-pre-line text-xs sm:text-sm">
+                    {detailIdea.caption}
+                  </p>
+                </div>
+              )}
 
               {detailIdea.dasarReport && (
                 <div className="rounded-xl border border-border/70 bg-muted/20 p-3.5">

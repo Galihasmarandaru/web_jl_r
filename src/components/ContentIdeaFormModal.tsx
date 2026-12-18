@@ -22,6 +22,7 @@ export interface ContentIdeaFormState {
   hook: string;
   alur: string;
   cta: string;
+  caption: string;
   dasarReport: string;
   catatan: string;
   scheduleDate: string;
@@ -66,6 +67,7 @@ export function createInitialIdeaFormState(
     hook: "",
     alur: "",
     cta: "",
+    caption: "",
     dasarReport: "",
     catatan: "",
     scheduleDate,
@@ -251,10 +253,30 @@ export function ContentIdeaFormModal({
           />
         </div>
 
-        {/* 4. ALASAN DATA DARI LAPORAN (OPSIONAL) */}
+        {/* 4. CAPTION SIAP POST (OPSIONAL) */}
+        <div className="space-y-1.5">
+          <Label htmlFor="idea-caption" className="text-xs font-bold">
+            4. Caption Siap Post (termasuk semboyan &amp; hashtag){" "}
+            <span className="text-muted-foreground font-normal">(Opsional)</span>
+          </Label>
+          <textarea
+            id="idea-caption"
+            rows={4}
+            placeholder="Tulis caption lengkap siap salin beserta semboyan brand dan hashtag di bagian akhir..."
+            value={formState.caption}
+            onChange={(e) =>
+              onChange((prev) =>
+                prev ? { ...prev, caption: e.target.value } : null
+              )
+            }
+            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
+          />
+        </div>
+
+        {/* 5. ALASAN DATA DARI LAPORAN (OPSIONAL) */}
         <div className="space-y-1.5">
           <Label htmlFor="idea-dasar-report" className="text-xs font-bold">
-            4. Alasan Data dari Laporan{" "}
+            5. Alasan Data dari Laporan{" "}
             <span className="text-muted-foreground font-normal">(Opsional)</span>
           </Label>
           <textarea

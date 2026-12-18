@@ -516,6 +516,7 @@ export type ContentIdea = {
   hook: string;
   alur: string;
   cta: string;
+  caption?: string;
   dasarReport: string;
   catatan?: string;
   isManual?: boolean;
@@ -540,6 +541,7 @@ export interface ManualContentIdeaItem {
   hook: string;
   alur: string;
   cta: string;
+  caption?: string;
   dasarReport: string;
   catatan: string;
   createdAt?: string;

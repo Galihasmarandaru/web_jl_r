@@ -450,6 +450,7 @@ function mapManualContentIdeaRow(
     hook: String(row.hook ?? ""),
     alur: String(row.alur ?? ""),
     cta: String(row.cta ?? ""),
+    caption: row.caption ? String(row.caption) : "",
     dasarReport: String(row.dasar_report ?? ""),
     catatan: String(row.catatan ?? ""),
     createdAt: row.created_at ? String(row.created_at) : undefined,
@@ -490,35 +491,42 @@ export async function upsertManualContentIdeaToSupabase(
     hook: idea.hook.trim(),
     alur: idea.alur.trim(),
     cta: idea.cta.trim(),
+    caption: (idea.caption ?? "").trim(),
     dasar_report: idea.dasarReport.trim(),
     catatan: idea.catatan.trim(),
   };
 
-  const insertPayload: Record<string, unknown> = {
-    ...basePayload,
-    ...(idea.ideaNumber !== undefined ? { idea_number: idea.ideaNumber } : {}),
+  const runMutation = async (payload: Record<string, unknown>) => {
+    const insertPayload: Record<string, unknown> = {
+      ...payload,
+      ...(idea.ideaNumber !== undefined ? { idea_number: idea.ideaNumber } : {}),
+    };
+
+    if (idea.id && isUuid(idea.id)) {
+      return supabase
+        .from("content_ideas")
+        .update(payload)
+        .eq("id", idea.id)
+        .eq("tenant_slug", idea.tenantSlug)
+        .select("*")
+        .single();
+    }
+    if (payload.base_idea_id !== null) {
+      return supabase
+        .from("content_ideas")
+        .upsert(insertPayload, { onConflict: "tenant_slug,base_idea_id" })
+        .select("*")
+        .single();
+    }
+    return supabase.from("content_ideas").insert(insertPayload).select("*").single();
   };
 
-  let query;
-  if (idea.id && isUuid(idea.id)) {
-    query = supabase
-      .from("content_ideas")
-      .update(basePayload)
-      .eq("id", idea.id)
-      .eq("tenant_slug", idea.tenantSlug)
-      .select("*")
-      .single();
-  } else if (basePayload.base_idea_id !== null) {
-    query = supabase
-      .from("content_ideas")
-      .upsert(insertPayload, { onConflict: "tenant_slug,base_idea_id" })
-      .select("*")
-      .single();
-  } else {
-    query = supabase.from("content_ideas").insert(insertPayload).select("*").single();
+  let { data, error } = await runMutation(basePayload);
+  if (error && (error.code === "42703" || error.message?.includes("caption"))) {
+    const { caption: _ignored, ...legacyPayload } = basePayload;
+    void _ignored;
+    ({ data, error } = await runMutation(legacyPayload));
   }
-
-  const { data, error } = await query;
   if (error || !data) return null;
   return mapManualContentIdeaRow(data as Record<string, unknown>);
 }

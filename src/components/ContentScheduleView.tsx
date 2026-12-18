@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Copy,
   Eye,
   GripVertical,
   Layers,
@@ -110,6 +111,14 @@ export function ContentScheduleView({
     idea: ContentIdea;
     dateStr: string;
   } | null>(null);
+  const [copiedCaption, setCopiedCaption] = React.useState(false);
+
+  const handleCopyDetailCaption = React.useCallback((text: string) => {
+    if (!text.trim()) return;
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedCaption(true);
+    window.setTimeout(() => setCopiedCaption(false), 2000);
+  }, []);
   const [ideaFormModal, setIdeaFormModal] = React.useState<ContentIdeaFormState | null>(
     null
   );
@@ -289,6 +298,7 @@ export function ContentScheduleView({
         hook: idea.hook,
         alur: idea.alur,
         cta: idea.cta,
+        caption: idea.caption ?? "",
         dasarReport: idea.dasarReport,
         catatan: idea.catatan ?? "",
         scheduleDate: "",
@@ -305,6 +315,7 @@ export function ContentScheduleView({
     const hook = ideaFormModal.hook.trim();
     const alur = ideaFormModal.alur.trim();
     const cta = ideaFormModal.cta.trim();
+    const caption = ideaFormModal.caption.trim();
     const dasarReport = ideaFormModal.dasarReport.trim();
     const format = ideaFormModal.format.trim();
     const pilar = ideaFormModal.pilar.trim() || "Umum";
@@ -345,6 +356,7 @@ export function ContentScheduleView({
             hook,
             alur,
             cta,
+            caption,
             dasarReport,
             catatan,
           });
@@ -366,6 +378,7 @@ export function ContentScheduleView({
           hook,
           alur,
           cta,
+          caption,
           dasarReport,
           catatan,
           createdAt: new Date().toISOString(),
@@ -413,6 +426,7 @@ export function ContentScheduleView({
             hook,
             alur,
             cta,
+            caption,
             dasarReport,
             catatan,
           });
@@ -443,6 +457,7 @@ export function ContentScheduleView({
           hook,
           alur,
           cta,
+          caption,
           dasarReport,
           catatan,
           updatedAt: new Date().toISOString(),
@@ -482,6 +497,7 @@ export function ContentScheduleView({
               hook,
               alur,
               cta,
+              caption: caption || undefined,
               dasarReport,
               catatan: catatan || undefined,
             },
@@ -1169,9 +1185,43 @@ export function ContentScheduleView({
                 </div>
               </div>
 
+              {selectedIdeaDetail.idea.caption?.trim() && (
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                      4. Caption Siap Post
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        handleCopyDetailCaption(selectedIdeaDetail.idea.caption!)
+                      }
+                      className="h-7 px-2.5 text-[11px] font-bold gap-1.5 cursor-pointer"
+                    >
+                      {copiedCaption ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-600" /> Tersalin!
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" /> Salin Caption
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                  <div className="rounded-lg bg-primary/[0.03] border border-primary/25 p-3 leading-relaxed text-foreground whitespace-pre-line">
+                    {selectedIdeaDetail.idea.caption}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                  4. Alasan Data dari Laporan
+                  {selectedIdeaDetail.idea.caption?.trim()
+                    ? "5. Alasan Data dari Laporan"
+                    : "4. Alasan Data dari Laporan"}
                 </div>
                 <div className="rounded-lg bg-muted/30 border border-border p-3 text-muted-foreground text-xs leading-relaxed">
                   {selectedIdeaDetail.idea.dasarReport.trim() || "-"}

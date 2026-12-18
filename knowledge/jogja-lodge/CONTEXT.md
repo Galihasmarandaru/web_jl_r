@@ -13,8 +13,14 @@ Mahasiswa atau pekerja muda yang menyewa kamar di Jogja Lodge Kost untuk jangka 
 _Avoid_: Tamu, penyewa biasa, konsumen
 
 **Ide Konten**:
-Rencana materi publikasi media sosial (Instagram & TikTok) — baik ide bawaan dari direktori `/knowledge/jogja-lodge/` maupun ide manual yang ditambahkan langsung di portal (`public.content_ideas`) — yang memuat judul ide, hook 3 detik pertama, alur adegan / visual, Call to Action (CTA), serta alasan data dari laporan (opsional).
+Rencana materi publikasi media sosial (Instagram & TikTok) — baik ide bawaan dari direktori `/knowledge/jogja-lodge/` maupun ide manual yang ditambahkan langsung di portal (`public.content_ideas`) — yang memuat judul ide, hook 3 detik pertama, alur adegan / visual, Call to Action (CTA), **caption siap post** (wajib memuat semboyan resmi dan hashtag), serta alasan data dari laporan (opsional).
 _Avoid_: Status, postingan acak, broadcast
+
+**Semboyan & Standar Caption Wajib**:
+Setiap ide konten dan caption publikasi Jogja Lodge Kost (Instagram maupun TikTok) **WAJIB** memuat:
+1. Semboyan resmi persis: **`Jogja Lodge - a Place to call home`**
+2. Deretan **hashtag tertarget** (6–10 hashtag relevan, selalu menyertakan `#JogjaLodge` dan kata kunci lokasi/fasilitas yang faktual).
+_Avoid_: Caption tanpa semboyan resmi, caption tanpa hashtag, hashtag tidak faktual seperti `#kostputri`, `#kosmurah`, `#penginapanharian`, atau `#hotelmelati`
 
 **Kalender Konten**:
 Jadwal bulanan Ide Konten yang dikelompokkan per minggu mengikuti Rencana 30 Hari dari Laporan Performa Media Sosial; setiap Ide Konten punya tanggal, jam tayang, platform utama, alasan dari laporan, serta status keterpasangan (terjadwal/belum terjadwal) pada bulan aktif dengan tetap mendukung pemilihan fleksibel/berulang dan pertukaran tanggal secara langsung (drag-and-drop swap).

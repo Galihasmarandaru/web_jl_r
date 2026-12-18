@@ -15,6 +15,8 @@ export const CONTENT_IDEAS = [
     hook: "“Foto Street View vs aslinya — cari bedanya.”",
     alur: "Tangkapan Street View depan kost → transisi ke video asli di titik yang sama → jalan masuk tanpa putus → berakhir di kamar.",
     cta: "“Mau video call langsung dari kamar? Chat WA 0821-3667-7730.”",
+    caption:
+      "Biar nggak khawatir sama akun kost palsu di Jogja, kita tunjukin langsung perbandingan Google Maps Street View vs kondisi aslinya tanpa potongan sampai ke dalam kamar.\n\nMasih ragu atau posisi di luar kota? Mimin siap Video Call live langsung dari lokasi. Chat WA resmi 0821-3667-7730 ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostEksklusifJogja #InfoKostJogja #KostJogjaUtara #KostSleman #KostDekatPakuwonMall #KostAmanJogja #CariKostJogja",
     dasarReport: "Kata kunci 'akun kost hoax jogja' · Pencarian = 42,0% tayangan TikTok.",
   },
   {
@@ -30,6 +32,8 @@ export const CONTENT_IDEAS = [
     hook: "“Selamat datang di lobi Jogja Lodge. Resepsionisnya ada di sini 👆”",
     alur: "Mimin berperan resepsionis → tunjuk Highlight Kamar → tunjuk Highlight Lokasi → tunjuk link WA di bio sambil bilang “check-in di sini.”",
     cta: "“Klik link WA di bio, Mimin layani langsung.”",
+    caption:
+      "Baru mampir ke profil @jogjalodge? Anggap aja profil ini lobi buat kenalan dulu sebelum kamu survey langsung.\n\nCek Highlight Kamar & Lokasi untuk lihat tipe Deluxe dan VIP, lalu klik link WA di bio — Mimin siap bantu cek slot kamar kosong untukmu.\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostEksklusifJogja #KostRasaHotel #InfoKostJogja #KostSleman #KostFullFurnishedJogja #KostJogja #HunianJogja",
     dasarReport: "241 kunjungan profil, 0 klik bio, baru 3 pesan DM.",
   },
   {
@@ -45,6 +49,8 @@ export const CONTENT_IDEAS = [
     hook: "“Deluxe atau VIP? Geser sebelum kamu chat.”",
     alur: "Slide 2–3 Deluxe (foto + fasilitas) → slide 4–5 VIP (+ dapur pribadi) → slide 6 tabel perbandingan.",
     cta: "“Simpan dulu, lalu klik WA di bio untuk tanya kamar kosong.”",
+    caption:
+      "Biar nggak bingung pas mau tanya kamar, ini katalog singkat perbandingan tipe Deluxe dan VIP di Jogja Lodge. Sama-sama full furnished, ber-AC, ada water heater, dan nyaman buat istirahat maupun kerja—bedanya tipe VIP sudah dilengkapi dapur pribadi di dalam kamar.\n\nSimpan postingan ini dulu, lalu klik link WA di bio buat cek ketersediaan unit bulan ini!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostEksklusifJogja #KostFullFurnishedJogja #KostDapurPribadiJogja #InfoKostJogja #KostSleman #KostJogjaUtara #KostRasaHotel",
     dasarReport: "Unfollow naik +41,7% (-17 pengikut) karena katalog kamar tidak ditemukan.",
   },
   {
@@ -60,6 +66,8 @@ export const CONTENT_IDEAS = [
     hook: "Pakai audio tren yang sama + teks “Part 2: versi kamar 👀”.",
     alur: "Gerakan tren di koridor → potong ke kamar → teks penutup “Kamar ini ada di Highlight.”",
     cta: "“Komen 'MAU' untuk info kamar.”",
+    caption:
+      "Karena kemarin banyak yang mampir, akhirnya kita bikinin Part 2 versi langsung intip kamarnya 👀\n\nPenasaran sama detail kamar Deluxe atau VIP yang ada di video ini? Komen 'MAU' di bawah nanti Mimin kirim infonya, atau cek Highlight di profil ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostEksklusifJogja #KostJogja #KostEstetikJogja #InfoKostJogja #KostSleman #ReelsJogja #KostRasaHotel",
     dasarReport: "Konten #1 'We just had to join the trend' = 1.600 tayangan (67,3% Top 5), tetapi 0 komentar.",
   },
   {
@@ -75,6 +83,8 @@ export const CONTENT_IDEAS = [
     hook: "“Kost eksklusif Jogja, Part 1: kamar Deluxe. Part 2 lebih gila.”",
     alur: "Buka pintu → kasur & AC → water heater → meja kerja & colokan → teks “Part 2: VIP + dapur pribadi, Senin.”",
     cta: "“Follow biar nggak ketinggalan Part 2.”",
+    caption:
+      "Seri Tur Kamar Part 1: kenalan dulu sama kamar Deluxe Jogja Lodge! Dari kasur nyaman, AC dingin, kamar mandi water heater, sampai meja kerja dan colokan yang siap buat kuliah atau WFH.\n\nFollow @jogjalodge sekarang biar nggak ketinggalan Part 2: kamar VIP dengan dapur pribadi di dalam kamar!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #RoomTourKost #KostEksklusifJogja #KostFullFurnishedJogja #KostJogja #KostSleman #InfoKostJogja #KostWFHJogja",
     dasarReport: "Penonton kembali hanya 8–27 pemirsa/hari → butuh konten berseri.",
   },
   {
@@ -90,6 +100,8 @@ export const CONTENT_IDEAS = [
     hook: "“Anak kost be like: belum makan dari pagi, nanggung nugas.”",
     alur: "Laptop di meja kamar → jam berganti cepat → perut bunyi → sadar sudah malam → tutup laptop.",
     cta: "“Tag teman yang selalu begini.”",
+    caption:
+      "Niatnya ngerjain satu revisi dulu sebelum makan, eh tau-tau langit udah gelap aja 😅 Untung kalau kamarnya nyaman dan tenang, fokus tetap jalan—tapi jangan lupa makan juga ya!\n\nTag teman kuliah atau kerja kamu yang hobi nunda makan demi deadline!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #AnakKostJogja #KehidupanAnakKost #KostEksklusifJogja #MahasiswaJogja #PekerjaJogja #KostNyamanJogja #InfoKostJogja",
     dasarReport: "Formula relatable September → 571 tayangan, 15 suka.",
   },
   {
@@ -105,6 +117,8 @@ export const CONTENT_IDEAS = [
     hook: "“Part 2: kamar VIP yang punya dapur sendiri.”",
     alur: "Masuk kamar VIP → dapur pribadi (masak mi) → makan di kamar → teks “Full furnished, nggak perlu keluar.”",
     cta: "“Komen 'VIP' untuk info harga.”",
+    caption:
+      "Sesuai janji, ini dia Seri Tur Kamar Part 2: tipe VIP Jogja Lodge yang sudah punya dapur pribadi langsung di dalam kamar! Mau masak cepat tengah malam atau bikin sarapan pagi nggak perlu keluar kamar dan nggak perlu antre.\n\nPenasaran sama rate bulanannya? Komen 'VIP' di bawah nanti Mimin kirim detailnya ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostDapurPribadiJogja #KostVIPJogja #KostEksklusifJogja #KostFullFurnishedJogja #RoomTourKost #InfoKostJogja #KostSleman",
     dasarReport: "Video kompetitor 'Full Furnished, Mezzanine, Dapur Pribadi' = 2,1 juta tayangan di audiens yang sama.",
   },
   {
@@ -120,6 +134,8 @@ export const CONTENT_IDEAS = [
     hook: "“Dari kamar ke Pakuwon Mall: cuma 5 menit. Buktinya ⏱️”",
     alur: "Timer mulai di pintu kamar → perjalanan dipercepat → timer berhenti di pintu mal.",
     cta: "“Cek Highlight Lokasi di profil.”",
+    caption:
+      "Nggak cuma katanya doang—kita nyalain timer langsung dari kamar sampai pintu Pakuwon Mall Jogja, beneran cuma sekitar 5 menit ⏱️ Mau belanja kebutuhan bulanan, cari makan, atau nongkrong jadi super praktis.\n\nCek Highlight Lokasi di profil @jogjalodge atau klik link WA di bio buat janjian survey ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostDekatPakuwonMall #KostSleman #KostJogjaUtara #KostEksklusifJogja #InfoKostJogja #KostStrategisJogja #TinggalDiJogja",
     dasarReport: "Video evergreen TikTok '5 Menit dari Pakuwon Mall' = 120.246 tayangan.",
   },
   {
@@ -135,6 +151,8 @@ export const CONTENT_IDEAS = [
     hook: "“Ini kamar hotel atau kost? Tebak sebelum detik 10 — tulis di komentar.”",
     alur: "Close-up kasur → water heater → AC → meja kerja → reveal “Kost bulanan di Jogja Lodge.”",
     cta: "“Tebakanmu benar? Komen dulu, jawaban di pinned comment.”",
+    caption:
+      "Jujur, pas lihat detik pertama tadi kamu kira ini kamar hotel atau kost bulanan? 👀 Dari kasur empuk, water heater, AC, sampai meja kerja rapi—semuanya memang disiapin biar kamu bisa pulang dengan nyaman setiap hari.\n\nTulis tebakanmu di komentar ya, detail lengkapnya Mimin taruh di pinned comment!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostRasaHotel #KostEksklusifJogja #KostBulananJogja #InfoKostJogja #KostSleman #KostEstetikJogja #KostFullFurnishedJogja",
     dasarReport: "Kata kunci 'perbedaan kost exclusive dan biasa' · video 'kost rasa hotel' = 70.566 tayangan · komentar masih minim.",
   },
   {
@@ -150,6 +168,8 @@ export const CONTENT_IDEAS = [
     hook: "“Dulu explore Jogja sebulan sekali. Sekarang tiap pulang kerja.”",
     alur: "Keluar kost sore → kuliner dekat kost → kafe → pulang ke kamar yang nyaman.",
     cta: "“Simpan buat referensi tinggal di Jogja.”",
+    caption:
+      "Enaknya tinggal di lokasi strategis Jogja Utara: selesai kerja atau kuliah, kulineran sore dan kafe santai dekat banget dari kost—lalu malamnya langsung pulang ke kamar yang tenang dan nyaman.\n\nSimpan Reels ini buat referensi kamu yang berencana pindah atau tinggal lebih lama di Jogja!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #TinggalDiJogja #ExploreJogja #KostEksklusifJogja #KostJogjaUtara #KostSleman #LifestyleJogja #InfoKostJogja",
     dasarReport: "Konten #1 September dengan formula ini = 9,7 rb tayangan.",
   },
   {
@@ -165,6 +185,8 @@ export const CONTENT_IDEAS = [
     hook: "“Tinggal di sini, alasan bolos gym-mu habis.”",
     alur: "Keluar kamar → gym terdekat (±5–10 menit motor) → kolam renang sekitar → warung sehat → pulang mandi air hangat.",
     cta: "“Cari kost dekat gym di Jogja? Chat WA di bio.”",
+    caption:
+      "Buat yang pengen tetap konsisten olahraga di sela kuliah atau kerja, dari Jogja Lodge akses ke gym, kolam renang, dan pilihan makanan sehat di sekitar kost cuma sekitar 5–10 menit naik motor. Pulangnya langsung mandi air hangat water heater di kamar.\n\nLagi cari kost strategis dekat fasilitas olahraga di Jogja? Klik link WA di bio ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostDekatGymJogja #KostEksklusifJogja #HidupSehatJogja #KostSleman #KostJogjaUtara #InfoKostJogja #PekerjaJogja",
     dasarReport: "Kata kunci 'kos kosan jogja deket gym'.",
   },
   {
@@ -180,6 +202,8 @@ export const CONTENT_IDEAS = [
     hook: "“Pindah kuliah/kerja dari Jakarta ke Jogja? Ini kost eksklusif rasa hotel.”",
     alur: "Koper datang → check-in kamar → buka jendela → teks “Nggak kangen Jakarta.”",
     cta: "“Kirim ke teman yang mau pindah ke Jogja.”",
+    caption:
+      "Mau pindah kuliah, kerja remote, atau mutasi dari Jakarta ke Jogja tapi takut ribet pindahan? Di Jogja Lodge kamu cukup bawa koper—kamar sudah full furnished, bersih, dan siap langsung ditempati.\n\nKirim Reels ini ke teman atau kerabat yang lagi siap-siap pindah ke Jogja ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #PindahKeJogja #PerantauJogja #KostEksklusifJogja #KostRasaHotel #KostFullFurnishedJogja #InfoKostJogja #KostSleman",
     dasarReport: "Jakarta = 6,99% pemirsa potensial (kota terbesar).",
   },
   {
@@ -195,6 +219,8 @@ export const CONTENT_IDEAS = [
     hook: "“Pulang malam sendirian di Jogja? Ini yang bikin aku tenang.”",
     alur: "Pulang malam → CCTV & akses masuk aman → koridor bersih → kunci kamar → rebahan.",
     cta: "“Follow untuk update kamar kosong.”",
+    caption:
+      "Buat perantau yang kadang harus pulang malam habis lembur atau nugas, lingkungan kost yang terang, koridor bersih, dan terpantau CCTV itu bikin hati jauh lebih tenang.\n\nFollow @jogjalodge buat dapetin update ketersediaan kamar Deluxe & VIP terbaru ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostAmanJogja #PerantauJogja #KostEksklusifJogja #KostCampurEksklusifJogja #InfoKostJogja #KostSleman #KostNyamanJogja",
     dasarReport: "Pemirsa TikTok 68% perempuan, 26,2% usia 18–24 thn.",
   },
   {
@@ -210,6 +236,8 @@ export const CONTENT_IDEAS = [
     hook: "“Kuliah di mana? Cek berapa menit dari kamarmu.”",
     alur: "1 slide per tujuan (kampus & mal) berisi jarak menit riil → slide terakhir peta.",
     cta: "“Simpan & kirim ke calon maba.”",
+    caption:
+      "Biar nggak bingung ukur jarak sebelum pilih tempat tinggal di Jogja, geser carousel ini buat cek estimasi waktu tempuh dari Jogja Lodge ke berbagai kampus & pusat perbelanjaan sekitar.\n\nSimpan postingan ini dan kirim ke teman atau calon maba yang lagi cari kost strategis di Jogja!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostDekatKampusJogja #InfoKostJogja #KostJogjaUtara #KostSleman #KostDekatPakuwonMall #MabaJogja #KostEksklusifJogja",
     dasarReport: "Pemirsa IG 18–24 thn baru 11,5%.",
     catatan: "Isi jarak menit dari Google Maps sebelum tayang.",
   },
@@ -226,6 +254,8 @@ export const CONTENT_IDEAS = [
     hook: "“Kamu tim Deluxe atau tim VIP? Komen biar Mimin spill daftar harga!”",
     alur: "Split-screen Deluxe vs VIP → 3 perbedaan cepat → pinned comment berisi kisaran harga + WA 0821-3667-7730.",
     cta: "“Follow @jogjalodge untuk promo bulanan.”",
+    caption:
+      "Kalau kamu dikasih pilihan: tim kamar Deluxe yang praktis dan nyaman, atau tim kamar VIP yang sudah ada dapur pribadi di dalam kamar? Tulis pilihanmu di komentar ya—detail & kontak WA 0821-3667-7730 juga Mimin sematkan di pinned comment!\n\nFollow @jogjalodge biar nggak ketinggalan info slot kamar kosong.\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostEksklusifJogja #KostDeluxeJogja #KostVIPJogja #InfoKostJogja #KostFullFurnishedJogja #KostSleman #KostJogja",
     dasarReport: "Video 'kalian pilih tipe yang mana nih?' = 57.900 tayangan · 190 kunjungan profil → +3 pengikut.",
   },
 
@@ -245,6 +275,8 @@ export const CONTENT_IDEAS = [
     hook: "“Kos kosongan murah? Tunggu dulu, hitung modal beli kasur + AC + lemari ini.” (teks layar besar + bunyi kalkulator)",
     alur: "Split-screen daftar belanja isi kamar kosongan (kasur, AC, meja WFH, gorden, lemari = belasan juta) → cut cepat buka pintu kamar Jogja Lodge → semua siap pakai tinggal bawa koper → rangkuman hemat waktu & biaya.",
     cta: "“Tim bawa koper doang atau tim isi kamar sendiri? Tulis di komentar, nanti Mimin kasih rincian rate-nya!”",
+    caption:
+      "Sekilas kos kosongan luas memang kelihatan lebih irit, tapi coba hitung modal beli kasur, AC, lemari, gorden, sampai meja kerja sendiri—bisa tembus belasan juta belum termasuk repot pindahan.\n\nDi Jogja Lodge kamu tinggal bawa koper, semua sudah siap pakai. Kamu tim bawa koper doang atau tim isi kamar sendiri? Tulis di komentar, nanti Mimin kirim rincian rate Deluxe & VIP-nya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KosKosonganJogja #KostFullFurnishedJogja #KostEksklusifJogja #TipsCariKost #InfoKostJogja #KostSleman #KostJogjaUtara",
     dasarReport: "Menjawab kata kunci #1 TikTok Search Nov ('Kos kosongan luas jogja') & memecah 0 komentar lewat debat perbandingan.",
   },
   {
@@ -260,6 +292,8 @@ export const CONTENT_IDEAS = [
     hook: "“Coba tebak berapa per bulan kamar sedekat ini dari Pakuwon Mall? Salah tebak traktir kopi.” (slow-reveal masuk kamar VIP)",
     alur: "Shot 1 kasur & lampu hangat → Shot 2 meja WFH + colokan → Shot 3 kamar mandi water heater → Shot 4 reveal dapur pribadi VIP → freeze frame ajakan menebak di komentar.",
     cta: "“Tulis tebakan kamu (Rp ... jt) di komentar sekarang — semua yang komen langsung Mimin DM katalog lengkap & slot kosongnya!”",
+    caption:
+      "Clue-nya: cuma 5 menit dari Pakuwon Mall Jogja, full furnished, ada meja kerja, kamar mandi water heater, PLUS dapur pribadi di dalam kamar VIP.\n\nMenurut kamu berapa per bulan? Tulis tebakanmu di komentar sekarang—semua yang ikut nebak langsung Mimin DM katalog lengkap & info slot kamar kosongnya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostDekatPakuwonMall #KostEksklusifJogja #KostVIPJogja #KostDapurPribadiJogja #InfoKostJogja #KostSleman #KostRasaHotel",
     dasarReport: "Menambal kebocoran IG Nov (0 komentar Top 5 & 0 DM, ↓100%) dengan format tebak-tebakan interaktif (5M views di minat pemirsa) pada puncak 20:00 WIB.",
   },
   {
@@ -275,6 +309,8 @@ export const CONTENT_IDEAS = [
     hook: "“Jujur aja: Jogja Lodge itu kost campur — tapi kok penghuni perempuan tetap betah?” (teks bold di depan resepsionis)",
     alur: "Gerbang & resepsionis bersih + CCTV koridor → tampilkan ringkasan tata tertib tegas & privasi kamar mandi dalam → suasana koridor tenang sore/malam → pengelola responsif menyapa.",
     cta: "“Komen 'TATIB' kalau mau Mimin kirim aturan kost & detail keamanannya lewat DM, atau klik link WA di bio.”",
+    caption:
+      "Biar jelas dari awal: Jogja Lodge adalah kost eksklusif campur di Jogja. Justru karena tata tertibnya tegas, koridor terpantau CCTV, kamar mandi dalam penuh privasi, dan pengelolanya responsif, penghuni perempuan maupun orang tua tetap merasa tenang.\n\nKomen 'TATIB' kalau mau Mimin kirim ringkasan aturan & keamanan kost lewat DM, atau klik link WA di bio ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostCampurEksklusifJogja #KostAmanJogja #KostEksklusifJogja #InfoKostJogja #KostSleman #KostNyamanJogja #PerantauJogja",
     dasarReport: "Meluruskan tag #kostputri pada video TikTok 13 Nov (517 tayangan), menyasar 69% pemirsa perempuan TikTok & lonjakan usia 35–44 (19,1%), serta memicu DM IG.",
   },
   {
@@ -290,6 +326,8 @@ export const CONTENT_IDEAS = [
     hook: "“Katanya dekat Pakuwon Mall & SCH Jogja — kita tes pakai stopwatch tanpa edit!” (pegang HP stopwatch di gerbang)",
     alur: "Start timer dari parkiran Jogja Lodge → timelapse menuju Pakuwon Mall (stop ±5 menit) → simulasi rute arah Sleman City Hall (SCH) & jalur utama Jogja Utara → layar perbandingan waktu tempuh.",
     cta: "“Mau Mimin tes stopwatch ke kampus atau kantor kamu? Tulis nama tempatnya di komentar!”",
+    caption:
+      "Biar nggak cuma modal klaim 'dekat mana-mana', kita uji langsung pakai stopwatch dari parkiran Jogja Lodge menuju Pakuwon Mall Jogja (±5 menit) dan rute ke arah Sleman City Hall (SCH) serta jalur utama Jogja Utara.\n\nNext mau Mimin tes stopwatch ke kampus atau kantormu di Jogja? Tulis nama tempatnya di komentar ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostDekatPakuwonMall #KostSCHJogja #KostSleman #KostJogjaUtara #KostEksklusifJogja #InfoKostJogja #KostStrategisJogja",
     dasarReport: "Menggarap 3 kata kunci TikTok Search Nov ('kost sekitar/depan pakuwon mall jogja', 'kost ekslusif jogja SCH JOGJA') + mengulang formula cek jarak 25 Nov (#1 pengikut baru).",
   },
   {
@@ -305,6 +343,8 @@ export const CONTENT_IDEAS = [
     hook: "“Sama-sama eksklusif, beda di 1 ruang ini yang bikin penghuni VIP jarang jajan luar →” (split-photo Deluxe vs VIP)",
     alur: "Slide 1 hook perbandingan → Slide 2–3 bedah Deluxe (AC, water heater, meja WFH) → Slide 4–5 bedah VIP + dapur pribadi → Slide 6 ceklis cocok untuk siapa → Slide 7 panduan klik WA bio & 0821-3667-7730.",
     cta: "“Simpan postingan ini buat bandingin sebelum survey, lalu klik link WA di bio untuk cek kamar kosong bulan ini.”",
+    caption:
+      "Lagi menimbang pilih tipe Deluxe atau VIP di Jogja Lodge? Geser sampai slide 7 buat lihat 7 perbedaan lengkapnya—mulai dari tata ruang, meja kerja WFH, sampai fasilitas dapur pribadi di kamar VIP.\n\nSimpan dulu buat bahan pertimbangan sebelum survey, lalu klik link WA di bio atau chat 0821-3667-7730 untuk cek kamar ready bulan ini.\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostEksklusifJogja #KostDeluxeJogja #KostVIPJogja #KostDapurPribadiJogja #KostFullFurnishedJogja #InfoKostJogja #KostSleman",
     dasarReport: "Memperbaiki performa video 'Deluxe vs VIP' 11 Nov (145 tayangan karena tayang 22:28 WIB) & menahan lonjakan unfollow IG (27 unfollow, ↑58,8%).",
   },
   {
@@ -320,6 +360,8 @@ export const CONTENT_IDEAS = [
     hook: "“Masak makan malam sendiri di kamar kost — nggak perlu antre dapur umum.” (audio ASMR wajan mendesis + close-up masakan)",
     alur: "Siapkan bahan di dapur pribadi VIP → masak cepat 15 detik → plating di meja kamar estetik → santai makan sambil buka laptop → teks 'Khusus tipe VIP, dapur pribadi langsung di dalam kamar.'",
     cta: "“Menu anak kost andalan kamu apa? Komen di bawah — next kita masak menu pilihan komentar terbanyak!”",
+    caption:
+      "Pulang malam lapar tapi malas keluar atau antre dapur umum? Enaknya di kamar tipe VIP Jogja Lodge, dapur pribadinya sudah ada langsung di dalam kamar—tinggal masak cepat, makan hangat, lalu lanjut santai.\n\nMenu makan malam andalan kamu apa nih? Komen di bawah, next kita masak menu pilihan terbanyak!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostDapurPribadiJogja #ASMRMasak #AnakKostJogja #KostVIPJogja #KostEksklusifJogja #InfoKostJogja #KostSleman",
     dasarReport: "Menangkap minat pemirsa TikTok pada ruang makan estetik (INFORMA 51M views) & format serial 'Next kita coba...' (118M/76M views) untuk angkat returning viewers (21,1%).",
   },
   {
@@ -335,6 +377,8 @@ export const CONTENT_IDEAS = [
     hook: "“Healing ke Bukit Pengilon itu sebulan sekali. Tempat pulang kamu itu tiap malam.” (match-cut alam Jogja → pintu kamar sejuk)",
     alur: "Klip singkat suasana wisata sore Jogja → transisi langsung masuk kamar Jogja Lodge → mandi air hangat water heater → rebahan nyaman di kamar bersih ber-AC → teks 'Pilih kost yang bikin tiap pulang berasa staycation.'",
     cta: "“Tag teman kamu yang lagi cari kost nyaman di Jogja, atau klik link bio buat janjian survey minggu ini.”",
+    caption:
+      "Liburan atau healing ke alam Jogja mungkin cuma sebulan sekali, tapi kamar tempat kamu pulang dan istirahat itu kamu temui setiap malam. Jadi wajar banget kalau pilih tempat tinggal yang bikin tiap pulang berasa tenang.\n\nTag temanmu yang lagi cari kost nyaman di Jogja, atau klik link bio buat janjian survey minggu ini!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #TinggalDiJogja #KostNyamanJogja #KostEksklusifJogja #KostRasaHotel #InfoKostJogja #KostSleman #ExploreJogja",
     dasarReport: "Menjembatani anomali IG Nov: video Bukit Pengilon meraih 3.200 tayangan (80,3% Top 5) tapi 0 DM — mengalihkan minat lifestyle langsung ke kamar.",
   },
   {
@@ -350,6 +394,8 @@ export const CONTENT_IDEAS = [
     hook: "“Nyari kost di Sagan biar dekat kampus? Cek dulu 1 hal yang sering bikin nyesel.” (peta mini + POV motor)",
     alur: "Bandingkan dilema area padat kampus (ramai/parkir sempit) vs area strategis dekat Pakuwon Mall → tunjukkan jarak motor ke UGM/UNY/UPN + akses jalan & parkir aman → suasana kamar hening buat skripsi/WFH.",
     cta: "“Kamu anak UGM, UNY, UPN, atau pekerja sekitar Sleman? Komen di bawah biar Mimin kasih rute tercepatnya!”",
+    caption:
+      "Cari kost area Sagan atau sekitar kampus memang praktis, tapi banyak yang baru sadar soal suasana ramai dan parkir sempit setelah pindah. Di area strategis dekat Pakuwon Mall seperti Jogja Lodge, akses ke UGM/UNY/UPN tetap enak dan kamarnya tenang buat skripsi atau WFH.\n\nKamu kuliah di UGM, UNY, UPN, atau kerja area Sleman? Komen di bawah biar Mimin kasih rute tercepatnya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostSaganJogja #KostDekatUGM #KostDekatUNY #KostDekatUPN #KostSleman #KostEksklusifJogja #InfoKostJogja",
     dasarReport: "Menjawab kata kunci TikTok Search Nov ('kost sagan jogja') & menduplikasi video cek jarak kampus 25 Nov (#1 pencetak pengikut baru).",
   },
   {
@@ -365,6 +411,8 @@ export const CONTENT_IDEAS = [
     hook: "“Masih di Jakarta atau Surabaya tapi takut zonk booking kost di Jogja?” (layar HP berdering Video Call WA)",
     alur: "POV staf angkat VC WhatsApp → jalan live tanpa potongan dari gerbang, papan nama reception, lorong, masuk Deluxe & VIP, tes water heater, hingga cek WiFi → tampilkan WA resmi 0821-3667-7730.",
     cta: "“Lagi cari kost dari luar kota? Klik link WA di bio sekarang dan ketik 'VIRTUAL TOUR' — Mimin langsung jadwalkan VC!”",
+    caption:
+      "Posisi masih di Jakarta, Bekasi, Bandung, Medan, atau Surabaya tapi sudah harus booking kost di Jogja? Nggak perlu terbang dulu dan nggak perlu takut zonk—di Jogja Lodge kamu bisa Virtual Tour live lewat Video Call WhatsApp dari depan gerbang sampai cek isi kamar.\n\nKlik link WA di bio atau chat 0821-3667-7730 lalu ketik 'VIRTUAL TOUR' untuk jadwalkan VC bareng Mimin!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #VirtualTourKost #PerantauJogja #KostEksklusifJogja #KostAmanJogja #InfoKostJogja #KostSleman #PindahKeJogja",
     dasarReport: "Menyasar 5 kota Pemirsa Potensial IG (Jakarta 6,99%, Bekasi 2,25%, Bandung 2,18%, Medan 2,13%, Surabaya 1,70%) & mengonversi 238 kunjungan profil IG (0 klik bio).",
   },
   {
@@ -380,6 +428,8 @@ export const CONTENT_IDEAS = [
     hook: "“Ini yang terjadi 15 menit sebelum kunci kamar Jogja Lodge diserahkan ke penghuni baru.” (timelapse staf bawa sprei & ceklis)",
     alur: "Cek suhu AC → tes water heater → pasang sprei baru → lap meja WFH & cermin → semprot pewangi kamar → letakkan kunci di resepsionis → staf tersenyum siap menyambut.",
     cta: "“Mau check-in awal bulan depan? Cek link bio / WA 0821-3667-7730 sebelum slot unitnya penuh!”",
+    caption:
+      "Behind the scenes 15 menit sebelum serah terima kunci ke penghuni baru Jogja Lodge: cek dinginnya AC, tes water heater, ganti sprei bersih, rapikan meja kerja, sampai pastikan kamar wangi dan siap istirahat.\n\nBerencana pindah awal bulan depan? Cek link bio atau WA 0821-3667-7730 sebelum slot unitnya penuh ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #BehindTheScenes #KostBersihJogja #KostEksklusifJogja #KostRasaHotel #InfoKostJogja #KostSleman #KostFullFurnishedJogja",
     dasarReport: "Mengikuti tingginya minat TikTok pada Behind The Scenes (17M views) & performa konten staf autentik IG (#2 IG Nov, 289 tayangan, 11 suka).",
   },
   {
@@ -395,6 +445,8 @@ export const CONTENT_IDEAS = [
     hook: "“Kerja remote / WFH di Jogja paling horor kalau WiFi putus pas meeting — kita tes langsung!” (layar laptop buka Speedtest live)",
     alur: "Close-up meja kerja & colokan → buka speedtest real-time tanpa cut → pindah sudut ke kenyamanan kursi & pencahayaan buat Zoom call → tutup info kost WFH-ready.",
     cta: "“Pekerja remote di Jogja, minimal butuh speed berapa Mbps buat kerja? Komen di bawah!”",
+    caption:
+      "Buat pekerja remote atau yang sering WFH dari kamar, kombinasi meja kerja nyaman, pencahayaan enak, dan koneksi WiFi stabil itu wajib banget biar meeting Zoom lancar tanpa drama.\n\nKamu yang kerja remote di Jogja, minimal butuh speed berapa Mbps biar kerjaan aman? Tulis di komentar ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #KostWFHJogja #RemoteWorkJogja #KostWiFiKencang #KostEksklusifJogja #PekerjaJogja #InfoKostJogja #KostSleman",
     dasarReport: "Menyasar segmen utama usia 25–34 (49,3% TikTok, 40,3% IG) & lonjakan usia 35–44 (19,1% TikTok).",
     catatan: "Ide cadangan Desember 2026 — bisa dijadwalkan untuk mengganti atau menambah slot mingguan.",
   },
@@ -411,6 +463,8 @@ export const CONTENT_IDEAS = [
     hook: "“Sebelum transfer DP kost di Jogja, wajib cek 3 bukti ini biar uang kamu aman!” (teks merah tegas di layar)",
     alur: "Shot 1 cek kecocokan Google Maps & foto asli → Shot 2 wajib minta Video Call live dari depan papan nama kost → Shot 3 pastikan kontak WA resmi 0821-3667-7730 & rekening jelas.",
     cta: "“Simpan & bagikan ke teman/keluarga yang lagi cari kost di Jogja! Klik link bio untuk chat WA resmi Mimin.”",
+    caption:
+      "Lagi cari kost di Jogja dari luar kota? Jangan buru-buru transfer DP sebelum cek 3 hal ini: cocokkan titik Google Maps, minta Video Call live dari depan papan nama kost, dan pastikan kamu chat ke nomor resmi (WA resmi Jogja Lodge hanya 0821-3667-7730).\n\nSimpan & bagikan ke teman atau keluarga yang sedang cari kost di Jogja ya!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #TipsCariKost #AntiPenipuanKost #KostAmanJogja #InfoKostJogja #KostEksklusifJogja #KostSleman #PerantauJogja",
     dasarReport: "Video anti-penipuan (3.041 tayangan) masih masuk Top 5 penyumbang pengikut baru TikTok Nov.",
     catatan: "Ide cadangan Desember 2026 — ampuh memicu share & save calon penghuni luar kota.",
   },
@@ -427,6 +481,8 @@ export const CONTENT_IDEAS = [
     hook: "“Enaknya tinggal di Jogja Lodge: olahraga dekat, pulang langsung mandi air hangat.” (alarm 06:00, keluar gerbang kost)",
     alur: "Keluar kost naik motor menuju gym/kolam renang fasilitas sekitar (±5–10 menit) → pulang ke kamar → nyalakan water heater → seduh kopi & buka laptop di meja kerja.",
     cta: "“Tim olahraga pagi sebelum kerja atau tim gym malam? Komen di bawah!”",
+    caption:
+      "Rutinitas pagi yang bikin mood kerja naik seharian: berangkat olahraga ke gym atau kolam renang sekitar kost cuma ±5–10 menit naik motor, pulang langsung mandi air hangat water heater, lalu siap kerja di meja kamar.\n\nKamu tim olahraga pagi sebelum kerja atau tim gym malam nih? Komen di bawah!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #MorningRoutine #KostDekatGymJogja #KostEksklusifJogja #PekerjaJogja #KostSleman #InfoKostJogja #KostWFHJogja",
     dasarReport: "Mengangkat keunggulan Fasilitas Sekitar (±5–10 menit ke gym & kolam renang) untuk pekerja muda usia 25–34.",
     catatan: "Ide cadangan Desember 2026 — pastikan narasi menyebut gym & kolam renang sebagai fasilitas sekitar (±5–10 menit).",
   },
@@ -443,6 +499,8 @@ export const CONTENT_IDEAS = [
     hook: "“Sama-sama nyaman & modern, tapi biaya IPL, listrik, dan ribetnya beda jauh →” (tabel perbandingan cepat)",
     alur: "Slide 2 perbandingan biaya bulanan + biaya tersembunyi (IPL/maintenance) → Slide 3 kemudahan operasional & kebersihan → Slide 4 fleksibilitas Deluxe vs VIP → Slide 5 CTA survei/VC.",
     cta: "“Simpan tabel ini buat pertimbangan kamu, lalu klik link bio untuk tanya slot unit ready bulan ini.”",
+    caption:
+      "Lagi galau antara sewa apartemen atau pilih kost eksklusif di Jogja? Sama-sama nyaman dan modern, tapi soal biaya tambahan seperti IPL, maintenance, dan fleksibilitas sewa ternyata bedanya lumayan terasa.\n\nSimpan carousel ini buat bahan pertimbangan, lalu klik link WA di bio kalau mau tanya slot unit Deluxe & VIP yang ready bulan ini!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #ApartemenVsKost #KostEksklusifJogja #HunianJogja #KostFullFurnishedJogja #InfoKostJogja #KostSleman #PekerjaJogja",
     dasarReport: "Pemirsa TikTok Jogja Lodge konsisten menonton travelio_id (22K followers, sewa apartemen) selama Okt–Nov 2026.",
     catatan: "Ide cadangan Desember 2026 — efektif menarik segmen pekerja mapan & perantau usia 25–44.",
   },
@@ -459,6 +517,8 @@ export const CONTENT_IDEAS = [
     hook: "“Orang tua awalnya ragu anak ngekost sendiri di Jogja — sampai lihat kamarnya langsung.” (POV bawa koper masuk lorong)",
     alur: "Ekspresi awal ragu saat masuk → kamera tunjukkan resepsionis rapi → buka pintu kamar terang, AC dingin, kamar mandi bersih → teks 'Bukan hotel, tapi tempat anak pulang dengan tenang.'",
     cta: "“Kirim video ini ke orang tua yang lagi bantu cari kost kamu! Link WA resmi ada di bio.”",
+    caption:
+      "Wajar banget kalau orang tua awalnya khawatir melepas anak merantau ke Jogja. Tapi begitu lihat langsung lingkungan yang rapi, terang, aman, dan kamar yang bersih siap huni, biasanya langsung ikut lega.\n\nKirim video ini ke orang tua yang lagi bantu cari kost kamu ya—link WA resmi 0821-3667-7730 ada di bio!\n\nJogja Lodge - a Place to call home\n\n#JogjaLodge #AnakRantauJogja #KostAmanJogja #KostEksklusifJogja #InfoKostJogja #KostSleman #KostNyamanJogja #MabaJogja",
     dasarReport: "Mengangkat ulang tema orang tua 8 Nov (144 tayangan karena tayang 22:22 WIB) ke jam puncak 20:00 WIB menyasar lonjakan usia 35–54 (27,0% TikTok).",
     catatan: "Ide cadangan Desember 2026 — cocok dijadwalkan saat akhir tahun / persiapan semester baru.",
   },
