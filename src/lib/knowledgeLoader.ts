@@ -53,6 +53,9 @@ export function resolveTenantSlugFromIdentifier(identifier: string): TenantSlug 
   }
 
   if (
+    clean === "master_jogjalodge" ||
+    clean === "master-jogjalodge" ||
+    clean === "masterjogjalodge" ||
     clean === "jogjalodge" ||
     clean === "jogja-lodge" ||
     clean === "jogja_lodge" ||

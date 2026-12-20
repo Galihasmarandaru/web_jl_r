@@ -67,15 +67,61 @@ export const supabase: SupabaseClient = createClient(
   }
 );
 
+export type AccountRole = "standard" | "master";
+
 export interface AuthUser {
   id: string;
   email: string;
   username: string;
   tenantSlug: TenantSlug;
+  accountRole?: AccountRole;
+  extraFeatures?: PortalFeatureKey[];
   isLocalFallback?: boolean;
 }
 
 const LOCAL_SESSION_KEY = "white_label_portal_session_v2";
+
+interface SpecialAccountConfig {
+  email: string;
+  username: string;
+  tenantSlug: TenantSlug;
+  accountRole: AccountRole;
+  extraFeatures: PortalFeatureKey[];
+  localFallbackPassword: string;
+}
+
+const SPECIAL_ACCOUNTS: Record<string, SpecialAccountConfig> = {
+  master_jogjalodge: {
+    email: "master_jogjalodge@jogjalodge.local",
+    username: "master_jogjalodge",
+    tenantSlug: "jogja-lodge",
+    accountRole: "master",
+    extraFeatures: ["generate-content"],
+    localFallbackPassword: "Admin123!",
+  },
+};
+
+function resolveSpecialAccount(identifier: string): SpecialAccountConfig | null {
+  const clean = identifier.trim().toLowerCase();
+  if (
+    clean === "master_jogjalodge" ||
+    clean === "master-jogjalodge" ||
+    clean === "masterjogjalodge" ||
+    clean === "master_jogjalodge@jogjalodge.local"
+  ) {
+    return SPECIAL_ACCOUNTS.master_jogjalodge;
+  }
+  return null;
+}
+
+function parseAccountRole(val: unknown): AccountRole {
+  return val === "master" ? "master" : "standard";
+}
+
+function parseExtraFeatures(val: unknown): PortalFeatureKey[] {
+  if (!Array.isArray(val)) return [];
+  return val.filter((item): item is PortalFeatureKey => typeof item === "string");
+}
 
 const TENANT_DEFAULT_EMAIL: Record<TenantSlug, string> = {
   "jogja-lodge": "jogjalodge@jogjalodge.local",
@@ -113,6 +159,10 @@ export function normalizeLoginIdentifier(
   tenantSlug: TenantSlug
 ): string {
   const trimmed = identifier.trim();
+  const special = resolveSpecialAccount(trimmed);
+  if (special) {
+    return special.email;
+  }
   if (!trimmed.includes("@")) {
     return TENANT_DEFAULT_EMAIL[tenantSlug];
   }
@@ -139,7 +189,10 @@ export async function loginWithCredentials(
   isLocalFallback?: boolean;
 }> {
   const trimmedIdentifier = identifier.trim();
-  const resolvedSlug = resolveTenantSlugFromIdentifier(trimmedIdentifier);
+  const specialAccount = resolveSpecialAccount(trimmedIdentifier);
+  const resolvedSlug =
+    specialAccount?.tenantSlug ??
+    resolveTenantSlugFromIdentifier(trimmedIdentifier);
 
   if (!resolvedSlug) {
     return {
@@ -170,13 +223,19 @@ export async function loginWithCredentials(
         const username =
           typeof userMetaUsername === "string" && userMetaUsername
             ? userMetaUsername
-            : TENANT_DEFAULT_USERNAME[tenantSlug];
+            : specialAccount?.username ?? TENANT_DEFAULT_USERNAME[tenantSlug];
+        const accountRole = parseAccountRole(data.user.app_metadata?.account_role);
+        const extraFeatures = parseExtraFeatures(
+          data.user.app_metadata?.extra_features
+        );
 
         const authUser: AuthUser = {
           id: data.user.id,
           email: data.user.email ?? email,
           username,
           tenantSlug,
+          accountRole,
+          extraFeatures,
           isLocalFallback: false,
         };
         localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(authUser));
@@ -189,12 +248,34 @@ export async function loginWithCredentials(
     }
   }
 
+  if (specialAccount) {
+    if (password === specialAccount.localFallbackPassword) {
+      const localUser: AuthUser = {
+        id: `local-${specialAccount.username}-uid`,
+        email: specialAccount.email,
+        username: specialAccount.username,
+        tenantSlug: specialAccount.tenantSlug,
+        accountRole: specialAccount.accountRole,
+        extraFeatures: specialAccount.extraFeatures,
+        isLocalFallback: true,
+      };
+      localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(localUser));
+      return { success: true, user: localUser, isLocalFallback: true };
+    }
+    return {
+      success: false,
+      error: "Username atau kata sandi tidak valid.",
+    };
+  }
+
   if (password === TENANT_LOCAL_FALLBACK_PASSWORD[resolvedSlug]) {
     const localUser: AuthUser = {
       id: `local-${resolvedSlug}-uid`,
       email,
       username: TENANT_DEFAULT_USERNAME[resolvedSlug],
       tenantSlug: resolvedSlug,
+      accountRole: "standard",
+      extraFeatures: [],
       isLocalFallback: true,
     };
     localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(localUser));
@@ -233,12 +314,16 @@ export async function getActiveSession(): Promise<AuthUser | null> {
         typeof userMetaUsername === "string" && userMetaUsername
           ? userMetaUsername
           : TENANT_DEFAULT_USERNAME[resolved];
+      const accountRole = parseAccountRole(u.app_metadata?.account_role);
+      const extraFeatures = parseExtraFeatures(u.app_metadata?.extra_features);
 
       const authUser: AuthUser = {
         id: u.id,
         email,
         username,
         tenantSlug: resolved,
+        accountRole,
+        extraFeatures,
         isLocalFallback: false,
       };
       localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(authUser));

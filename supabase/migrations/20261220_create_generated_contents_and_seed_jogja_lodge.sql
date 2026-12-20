@@ -1,13 +1,16 @@
 -- ==============================================================================
--- Migration: Create public.generated_contents Table, Enable 'generate-content'
---            exclusively for 'jogja-lodge', & Seed 2 Starter Content Packs
---            (Synced with Kelola Ide Konten #22 & #29 + 10 Real Room Photos)
+-- Migration: Create public.generated_contents Table, Register 'master_jogjalodge'
+--            Account (Admin123!), Lock 'generate-content' Exclusively to Master,
+--            Extend Shared Tenant RLS, & Seed 2 Starter Content Packs
 -- Project: White-Label Social Media Portal (shdeumrzrcjywjqniyhh)
--- Best Practices: Supabase Auth, RLS Ownership Predicate, PG Table Design
+-- Best Practices: Supabase Auth, app_metadata JWT RLS, PG Table Design
 -- ==============================================================================
 
 begin;
 
+create extension if not exists pgcrypto;
+
+-- 1. Create public.generated_contents table
 create table if not exists public.generated_contents (
   id uuid primary key default gen_random_uuid(),
   tenant_slug text not null
@@ -49,17 +52,15 @@ create index if not exists idx_generated_contents_tenant_status
 
 alter table public.generated_contents enable row level security;
 
+-- 2. RLS on public.generated_contents: MASTER ONLY (server-controlled app_metadata)
 drop policy if exists "Tenant user can select own generated_contents" on public.generated_contents;
 create policy "Tenant user can select own generated_contents"
   on public.generated_contents
   for select
   to authenticated
   using (
-    exists (
-      select 1 from public.brand_profiles bp
-      where bp.slug = generated_contents.tenant_slug
-        and bp.user_id = (select auth.uid())
-    )
+    (((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = generated_contents.tenant_slug)
+    and (((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master')
   );
 
 drop policy if exists "Tenant user can insert own generated_contents" on public.generated_contents;
@@ -68,11 +69,8 @@ create policy "Tenant user can insert own generated_contents"
   for insert
   to authenticated
   with check (
-    exists (
-      select 1 from public.brand_profiles bp
-      where bp.slug = generated_contents.tenant_slug
-        and bp.user_id = (select auth.uid())
-    )
+    (((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = generated_contents.tenant_slug)
+    and (((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master')
   );
 
 drop policy if exists "Tenant user can update own generated_contents" on public.generated_contents;
@@ -81,18 +79,12 @@ create policy "Tenant user can update own generated_contents"
   for update
   to authenticated
   using (
-    exists (
-      select 1 from public.brand_profiles bp
-      where bp.slug = generated_contents.tenant_slug
-        and bp.user_id = (select auth.uid())
-    )
+    (((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = generated_contents.tenant_slug)
+    and (((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master')
   )
   with check (
-    exists (
-      select 1 from public.brand_profiles bp
-      where bp.slug = generated_contents.tenant_slug
-        and bp.user_id = (select auth.uid())
-    )
+    (((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = generated_contents.tenant_slug)
+    and (((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master')
   );
 
 drop policy if exists "Tenant user can delete own generated_contents" on public.generated_contents;
@@ -101,11 +93,8 @@ create policy "Tenant user can delete own generated_contents"
   for delete
   to authenticated
   using (
-    exists (
-      select 1 from public.brand_profiles bp
-      where bp.slug = generated_contents.tenant_slug
-        and bp.user_id = (select auth.uid())
-    )
+    (((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = generated_contents.tenant_slug)
+    and (((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master')
   );
 
 grant select, insert, update, delete on table public.generated_contents to authenticated;
@@ -115,15 +104,424 @@ create trigger trg_generated_contents_updated_at
   before update on public.generated_contents
   for each row execute function public.set_updated_at();
 
--- Enable 'generate-content' exclusively for 'jogja-lodge'
+-- 3. Register 'master_jogjalodge' (Admin123!) & ensure 'jogjalodge' stays standard
+do $$
+declare
+  v_master_id uuid;
+  v_regular_id uuid;
+begin
+  -- 3A. Create or update master_jogjalodge (master_jogjalodge@jogjalodge.local / Admin123!)
+  select id into v_master_id
+  from auth.users
+  where email = 'master_jogjalodge@jogjalodge.local'
+  limit 1;
+
+  if v_master_id is null then
+    v_master_id := 'a1111111-2222-4333-8444-555555555599';
+    insert into auth.users (
+      id, instance_id, aud, role, email, encrypted_password,
+      email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+      created_at, updated_at, confirmation_token, email_change,
+      email_change_token_new, recovery_token, email_change_token_current,
+      phone_change, phone_change_token, reauthentication_token,
+      email_change_confirm_status, is_sso_user, is_anonymous
+    ) values (
+      v_master_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+      'master_jogjalodge@jogjalodge.local', extensions.crypt('Admin123!', extensions.gen_salt('bf')),
+      now(),
+      '{"provider": "email", "providers": ["email"], "tenant_slug": "jogja-lodge", "account_role": "master", "extra_features": ["generate-content"]}'::jsonb,
+      '{"email_verified": true, "username": "master_jogjalodge", "brand_name": "Jogja Lodge Kost"}'::jsonb,
+      now(), now(), '', '', '', '', '', '', '', '', 0, false, false
+    );
+  else
+    update auth.users
+    set encrypted_password = extensions.crypt('Admin123!', extensions.gen_salt('bf')),
+        raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+          || '{"provider": "email", "providers": ["email"], "tenant_slug": "jogja-lodge", "account_role": "master", "extra_features": ["generate-content"]}'::jsonb,
+        raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
+          || '{"email_verified": true, "username": "master_jogjalodge", "brand_name": "Jogja Lodge Kost"}'::jsonb,
+        updated_at = now()
+    where id = v_master_id;
+  end if;
+
+  insert into auth.identities (
+    id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
+  ) values (
+    v_master_id, v_master_id, v_master_id::text,
+    jsonb_build_object(
+      'sub', v_master_id::text,
+      'email', 'master_jogjalodge@jogjalodge.local',
+      'email_verified', true,
+      'phone_verified', false
+    ),
+    'email', now(), now(), now()
+  ) on conflict (provider_id, provider) do update set
+    identity_data = excluded.identity_data,
+    updated_at = now();
+
+  -- 3B. Ensure regular 'jogjalodge' account has standard role & NO generate-content
+  select user_id into v_regular_id
+  from public.brand_profiles
+  where slug = 'jogja-lodge'
+  limit 1;
+
+  if v_regular_id is not null then
+    update auth.users
+    set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+          || '{"tenant_slug": "jogja-lodge", "account_role": "standard", "extra_features": []}'::jsonb,
+        updated_at = now()
+    where id = v_regular_id;
+  end if;
+end $$;
+
+-- Ensure 'generate-content' is NOT in default brand_profiles.enabled_features for 'jogja-lodge'
 update public.brand_profiles
-set enabled_features = case
-      when not ('generate-content' = any(enabled_features))
-        then array_append(enabled_features, 'generate-content')
-      else enabled_features
-    end,
+set enabled_features = array_remove(enabled_features, 'generate-content'),
     updated_at = now()
 where slug = 'jogja-lodge';
+
+-- 4. Allow master account to access all shared tables of its own tenant ('jogja-lodge')
+-- 4A. public.brand_profiles (SELECT)
+drop policy if exists "Authenticated user can select own brand_profile" on public.brand_profiles;
+create policy "Authenticated user can select own brand_profile"
+  on public.brand_profiles
+  for select
+  to authenticated
+  using (
+    user_id = (select auth.uid())
+    or (
+      ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = slug
+      and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+    )
+  );
+
+-- 4B. public.content_schedules
+drop policy if exists "Tenant user can select own content_schedules" on public.content_schedules;
+create policy "Tenant user can select own content_schedules"
+  on public.content_schedules for select to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = content_schedules.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can insert own content_schedules" on public.content_schedules;
+create policy "Tenant user can insert own content_schedules"
+  on public.content_schedules for insert to authenticated
+  with check (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = content_schedules.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can update own content_schedules" on public.content_schedules;
+create policy "Tenant user can update own content_schedules"
+  on public.content_schedules for update to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = content_schedules.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = content_schedules.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can delete own content_schedules" on public.content_schedules;
+create policy "Tenant user can delete own content_schedules"
+  on public.content_schedules for delete to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = content_schedules.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+-- 4C. public.content_ideas
+drop policy if exists "Tenant user can select own content_ideas" on public.content_ideas;
+create policy "Tenant user can select own content_ideas"
+  on public.content_ideas for select to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = content_ideas.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can insert own content_ideas" on public.content_ideas;
+create policy "Tenant user can insert own content_ideas"
+  on public.content_ideas for insert to authenticated
+  with check (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = content_ideas.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can update own content_ideas" on public.content_ideas;
+create policy "Tenant user can update own content_ideas"
+  on public.content_ideas for update to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = content_ideas.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = content_ideas.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can delete own content_ideas" on public.content_ideas;
+create policy "Tenant user can delete own content_ideas"
+  on public.content_ideas for delete to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = content_ideas.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+-- 4D. public.threads_copywritings
+drop policy if exists "Tenant user can select own threads_copywritings" on public.threads_copywritings;
+create policy "Tenant user can select own threads_copywritings"
+  on public.threads_copywritings for select to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = threads_copywritings.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can insert own threads_copywritings" on public.threads_copywritings;
+create policy "Tenant user can insert own threads_copywritings"
+  on public.threads_copywritings for insert to authenticated
+  with check (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = threads_copywritings.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can update own threads_copywritings" on public.threads_copywritings;
+create policy "Tenant user can update own threads_copywritings"
+  on public.threads_copywritings for update to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = threads_copywritings.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = threads_copywritings.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can delete own threads_copywritings" on public.threads_copywritings;
+create policy "Tenant user can delete own threads_copywritings"
+  on public.threads_copywritings for delete to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = threads_copywritings.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+-- 4E. public.cs_reply_scripts
+drop policy if exists "Tenant user can select own cs_reply_scripts" on public.cs_reply_scripts;
+create policy "Tenant user can select own cs_reply_scripts"
+  on public.cs_reply_scripts for select to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = cs_reply_scripts.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can insert own cs_reply_scripts" on public.cs_reply_scripts;
+create policy "Tenant user can insert own cs_reply_scripts"
+  on public.cs_reply_scripts for insert to authenticated
+  with check (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = cs_reply_scripts.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can update own cs_reply_scripts" on public.cs_reply_scripts;
+create policy "Tenant user can update own cs_reply_scripts"
+  on public.cs_reply_scripts for update to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = cs_reply_scripts.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = cs_reply_scripts.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
+
+drop policy if exists "Tenant user can delete own cs_reply_scripts" on public.cs_reply_scripts;
+create policy "Tenant user can delete own cs_reply_scripts"
+  on public.cs_reply_scripts for delete to authenticated
+  using (
+    exists (
+      select 1 from public.brand_profiles bp
+      where bp.slug = cs_reply_scripts.tenant_slug
+        and (
+          bp.user_id = (select auth.uid())
+          or (
+            ((select auth.jwt()) -> 'app_metadata' ->> 'tenant_slug') = bp.slug
+            and ((select auth.jwt()) -> 'app_metadata' ->> 'account_role') = 'master'
+          )
+        )
+    )
+  );
 
 -- ==============================================================================
 -- Seed 2 Paket Contoh Awal Siap Pakai (Idempotent) untuk 'jogja-lodge'

@@ -36,7 +36,6 @@ export const PROFILE = {
     "report",
     "schedule",
     "threads-copywriting",
-    "generate-content",
     "cs-scripts",
   ] as const,
   palette: [

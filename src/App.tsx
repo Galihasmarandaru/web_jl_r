@@ -234,15 +234,21 @@ export function App() {
     ])
       .then(([bundle, remoteFeatures]) => {
         if (!mounted) return;
-        const baseMerged: PortalFeatureKey[] =
-          remoteFeatures && remoteFeatures.length > 0
-            ? Array.from(
-                new Set<PortalFeatureKey>([
-                  ...bundle.profile.enabledFeatures,
-                  ...remoteFeatures,
-                ])
-              )
-            : [...bundle.profile.enabledFeatures];
+        const userExtraFeatures = currentUser.extraFeatures ?? [];
+        const isMasterAccount = currentUser.accountRole === "master";
+
+        const rawCombined: PortalFeatureKey[] = Array.from(
+          new Set<PortalFeatureKey>([
+            ...bundle.profile.enabledFeatures,
+            ...(remoteFeatures && remoteFeatures.length > 0 ? remoteFeatures : []),
+            ...userExtraFeatures,
+          ])
+        );
+
+        // Fitur 'generate-content' khusus akun master — cegah tampil pada akun reguler
+        const baseMerged: PortalFeatureKey[] = isMasterAccount
+          ? rawCombined
+          : rawCombined.filter((f) => f !== "generate-content");
 
         const withContentIdeas: PortalFeatureKey[] =
           baseMerged.includes("schedule") && !baseMerged.includes("content-ideas")
@@ -1270,7 +1276,9 @@ export function App() {
               case "threads-copywriting":
                 return <ThreadsCopywritingView tenant={tenant} />;
               case "generate-content":
-                return <GenerateContentView tenant={tenant} />;
+                return tenant.enabledFeatures.includes("generate-content") ? (
+                  <GenerateContentView tenant={tenant} />
+                ) : null;
               case "spiritual-content":
                 return <SpiritualContentView tenant={tenant} />;
               case "healthy-content":
