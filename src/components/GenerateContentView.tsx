@@ -91,15 +91,15 @@ const WORKFLOW_STEPS = [
   },
   {
     step: "2",
-    title: "Generate Storyboard 3 Baris (Nano Banana 2.1)",
+    title: "Generate Storyboard Fotorealistik 3 Baris (Nano Banana 3)",
     description:
-      "Klik Copy Storyboard lalu tempel ke Nano Banana 2.1 sambil melampirkan foto asli kamar. Setiap baris fleksibel berisi 1–3 scene sesuai ritme cerita (Baris 1: 00:00–00:10, Baris 2: 00:10–00:20, Baris 3: 00:20–00:30).",
+      "Klik Copy Storyboard lalu tempel ke Nano Banana 3 sambil melampirkan foto asli kamar. Nano Banana 3 merender panel fotorealistik berwarna langsung di atas foto kamar asli dengan tata letak 100% statis (1–3 scene per baris: Baris 1 00:00–00:10, Baris 2 00:10–00:20, Baris 3 00:20–00:30).",
   },
   {
     step: "3",
     title: "Generate 3 Clip Video di Google Flow (Kamera Statis)",
     description:
-      "Jangan hanya memasukkan sketsa hitam-putih. Gunakan mode Ingredients to Video di Google Flow, lampirkan Foto Asli Kamar + potongan baris storyboard, lalu tempel Prompt Video Row 1–3 (masing-masing ≤ 10 detik). Kamera & layout kamar dikunci 100% statis persis foto — hanya posisi orang yang bergerak.",
+      "Potong panel fotorealistik berwarna dari Nano Banana 3, lalu masukkan ke Google Flow (Frames to Video / Ingredients to Video) bersama Foto Asli Kamar. Tempel Prompt Video Row 1–3 (masing-masing ≤ 10 detik) — kamera & layout kamar dikunci 100% statis, hanya posisi orang yang bergerak.",
   },
   {
     step: "4",
@@ -528,7 +528,7 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
               <div className="space-y-0.5">
                 <span className="font-bold">Tips Kunci Layout Statis di Google Flow (Zero Layout Shift): </span>
                 <span>
-                  Selalu lampirkan <strong>foto asli kamar berwarna (Standard / Deluxe / VIP)</strong> sebagai <em>Ingredient</em>. Prompt sudah mengunci <strong>kamera tripod statis 100% persis foto</strong> (tanpa pan/tilt/zoom/putar sudut) agar posisi kasur, sofa, partisi TV, meja, kulkas, microwave, &amp; dapur VIP <strong>tidak berubah sama sekali — hanya posisi orang yang bergerak</strong>. Untuk pindah sudut ruangan, gunakan foto asli sudut berbeda.
+                  Pakai <strong>Nano Banana 3</strong> untuk menghasilkan panel storyboard <strong>fotorealistik berwarna</strong> di atas foto asli kamar (Standard / Deluxe / VIP), lalu masukkan potongan panel + foto asli kamar ke <strong>Google Flow</strong>. Prompt sudah mengunci <strong>kamera tripod statis 100% persis foto</strong> (tanpa pan/tilt/zoom/putar sudut) agar tata letak ruangan <strong>tidak berubah sama sekali — hanya posisi orang yang bergerak</strong>.
                 </span>
               </div>
             </div>
@@ -838,8 +838,9 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                       </pre>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                         <span>
-                          Tempel ke Nano Banana 2.1 bersama foto asli kamar sesuai
-                          panduan di atas (3 baris · 1–3 scene per baris).
+                          Tempel ke Nano Banana 3 bersama foto asli kamar sesuai
+                          panduan di atas untuk storyboard fotorealistik berwarna
+                          (3 baris · 1–3 scene per baris).
                         </span>
                         <Button
                           size="sm"
@@ -1219,7 +1220,7 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
 
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="gc-sb" className="text-xs font-bold">
-                Prompt Storyboard 3 Baris (Nano Banana 2.1) *
+                Prompt Storyboard Fotorealistik 3 Baris (Nano Banana 3) *
               </Label>
               <textarea
                 id="gc-sb"

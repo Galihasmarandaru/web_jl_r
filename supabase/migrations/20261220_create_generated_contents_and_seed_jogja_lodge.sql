@@ -556,7 +556,7 @@ select
   'Siap Rekam',
   'Bella',
   '2 + 3 + 2',
-  E'Attach di Nano Banana 2.1 & Google Flow (Ingredients to Video):\n• Gambar 1 (Wajib · Area Kasur & Lemari Deluxe): knowledge/jogja-lodge/room-references/deluxe/deluxe-wide-bed-wardrobe-desk-fridge.jpg\n• Gambar 2 (Wajib · Area Sofa Biru & Partisi TV Deluxe): knowledge/jogja-lodge/room-references/deluxe/deluxe-living-sofa-blue-partition-tv.jpg\n• Gambar 3 (Opsional · Close Area Kasur & Headboard Deluxe): knowledge/jogja-lodge/room-references/deluxe/deluxe-bed-headboard-curtain.jpg',
+  E'Attach di Nano Banana 3 & Google Flow (Frames/Ingredients to Video):\n• Gambar 1 (Wajib · Area Kasur & Lemari Deluxe): knowledge/jogja-lodge/room-references/deluxe/deluxe-wide-bed-wardrobe-desk-fridge.jpg\n• Gambar 2 (Wajib · Area Sofa Biru & Partisi TV Deluxe): knowledge/jogja-lodge/room-references/deluxe/deluxe-living-sofa-blue-partition-tv.jpg\n• Gambar 3 (Opsional · Close Area Kasur & Headboard Deluxe): knowledge/jogja-lodge/room-references/deluxe/deluxe-bed-headboard-curtain.jpg',
   '“Healing ke Bukit Pengilon itu sebulan sekali. Tempat pulang kamu itu tiap malam.” (Ref. Kelola Ide Konten #22)',
   $sb1$Buat SATU gambar lembar storyboard video berukuran vertikal (rasio 9:16) dengan resolusi setinggi mungkin. SEMUA teks di dalam gambar harus berbahasa Indonesia dan ditulis persis seperti yang ada di dalam tanda kutip di bawah ini. Jangan menambah teks lain, jangan memakai bahasa Inggris, jangan menerjemahkan, dan periksa ejaan setiap kata.
 
@@ -565,7 +565,7 @@ REFERENSI RUANG KAMAR DELUXE (KUNCI LAYOUT STATIS MUTLAK — ZERO LAYOUT SHIFT)
 - Panel 3 & Panel 4 WAJIB mengunci 100% framing & layout persis "Gambar 1 (deluxe-wide-bed-wardrobe-desk-fridge.jpg)": lemari pintu geser abu-abu + cermin penuh + rak terbuka, meja kerja built-in ber-spotlight hangat, kabinet kulkas AQUA hitam & microwave Samsung, kasur di kiri bawah, serta partisi kisi kayu walnut + TV di kanan.
 - Panel 5 & Panel 6 WAJIB mengunci 100% framing & layout persis "Gambar 2 (deluxe-living-sofa-blue-partition-tv.jpg)": sofa 2-dudukan beludru biru navy di bawah AC putih, partisi kisi kayu walnut + TV di kanan, dan kabinet kayu walnut di kiri.
 - Panel 7 WAJIB mengunci 100% framing & layout persis "Gambar 3 (deluxe-bed-headboard-curtain.jpg)": kasur besar sprei abu-abu, headboard panel vertikal 2 warna (abu-abu list emas & kayu walnut), nakas berlaci kiri-kanan, dan gorden cokelat tua tinggi di kiri.
-Ubah tampilannya saja menjadi sketsa pensil hitam-putih tanpa mengubah tata letak ruangan sedikit pun.
+Pertahankan 100% tampilan foto asli berwarna tajam (fotorealistik, warna dinding, lantai marmer, kayu walnut, sofa biru, pencahayaan asli); JANGAN diubah menjadi sketsa hitam-putih.
 
 TATA LETAK LEMBAR (3 BARIS FLEKSIBEL: 2 + 3 + 2 = 7 PANEL)
 1. Bagian paling atas: judul besar "Healing ke Jogja vs Pulang ke Kamar: Kenapa Ini Lebih Penting".
@@ -578,7 +578,7 @@ TATA LETAK LEMBAR (3 BARIS FLEKSIBEL: 2 + 3 + 2 = 7 PANEL)
  - Baris 1 (00:00–00:10): berisi 2 panel bersisian (Panel 1–2).
  - Baris 2 (00:10–00:20): berisi 3 panel bersisian (Panel 3–5).
  - Baris 3 (00:20–00:30): berisi 2 panel bersisian (Panel 6–7).
-Setiap panel terdiri dari: header di atas, gambar sketsa di tengah, baris teknis kecil, dan caption di bawah gambar (maksimal 2 baris).
+Setiap panel terdiri dari: header di atas, gambar fotorealistik berwarna tajam di tengah, baris teknis kecil, dan caption di bawah gambar (maksimal 2 baris).
 
 TOKOH UTAMA (wajah, rambut, dan pakaian sama persis di semua panel)
 Bella, perempuan Indonesia berusia 24 tahun, pekerja muda dengan wajah oval ramah, rambut hitam sebahu rapi, mengenakan kardigan rajut tipis warna krem di atas kaus polos putih, celana kain rapi warna khaki, tas selempang kecil, dan jam tangan tipis.
@@ -601,8 +601,8 @@ Panel 6. Header: "06 | Scene 6". Gambar: Latar ruangan & sudut kamera 100% stati
 
 Panel 7. Header: "07 | Scene 7". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 3 (deluxe-bed-headboard-curtain.jpg) tanpa kasur, headboard 2 warna, nakas, atau gorden bergeser; HANYA posisi Bella yang duduk santai di tepi kasur sprei abu-abu sambil tersenyum ramah ke kamera; grafik ringkas di atas bertuliskan judul "Pilih Kost yang Bikin Betah Pulang!", daftar centang "Kamar Standard, Deluxe & VIP", "AC, Air Hangat, TV, Kulkas & Microwave", "Aman CCTV & 5 Menit Pakuwon Mall", tombol "Janjian Survei Minggu Ini!", serta "WA 0821-3667-7730" dan "@jogjalodge". Baris teknis: "Shot: Statis Persis Foto (Gambar 3) | Sudut: Tetap Persis Foto". Caption: "Scene 7 – Tag temanmu yang cari kost nyaman, atau klik bio buat survei!"
 
-GAYA VISUAL
-Seluruh lembar berupa sketsa pensil hitam-putih (skala abu-abu), bersih, semi-realistis, tanpa warna sama sekali, termasuk bingkai dan teks. Tokoh utama konsisten dan seluruh posisi layout ruangan pada panel kamar WAJIB 100% statis persis foto referensi (hanya posisi orang yang berubah).$sb1$,
+GAYA VISUAL (NANO BANANA 3 — FOTOREALISTIK BERWARNA)
+Seluruh panel di dalam lembar storyboard berupa foto realistis berwarna tajam (clean natural photography, pencahayaan terang alami persis foto kamar lampiran — BUKAN sketsa pensil hitam-putih) dengan bingkai lembar putih bersih dan teks hitam tegas agar potongan panel dapat langsung dipakai di Google Flow. Tokoh utama konsisten dan seluruh posisi layout ruangan pada panel kamar WAJIB 100% statis persis foto referensi (hanya posisi orang yang berubah).$sb1$,
   $v1_r1$Character & Wardrobe Lock (identical across Row 1, Row 2, Row 3): Bella, a 24-year-old Indonesian young woman with a friendly oval face, neat shoulder-length straight black hair, wearing a lightweight cream knit cardigan over a plain white t-shirt, neat khaki trousers, a small crossbody bag, and a slim wristwatch.
 
 Mode: Google Flow (Ingredients to Video — attach Row 1 storyboard slice).
@@ -689,7 +689,7 @@ select
   'Siap Rekam',
   'Raka',
   '2 + 3 + 2',
-  E'Attach di Nano Banana 2.1 & Google Flow (Ingredients to Video):\n• Gambar 1 (Kamar Standard · Row 2 Shot 1): knowledge/jogja-lodge/room-references/standard/standard-wide-bed-tv-fridge.jpg\n• Gambar 2 (Kamar Deluxe · Row 2 Shot 2 & Row 3): knowledge/jogja-lodge/room-references/deluxe/deluxe-living-sofa-blue-partition-tv.jpg\n• Gambar 3 (Kamar VIP Dapur Pribadi · Row 2 Shot 3): knowledge/jogja-lodge/room-references/vip/vip-kitchenette-fridge-desk-entrance.jpg\n• Gambar 4 (Opsional · Area Tidur VIP untuk penutup): knowledge/jogja-lodge/room-references/vip/vip-bed-headboard-charcoal-led.jpg',
+  E'Attach di Nano Banana 3 & Google Flow (Frames/Ingredients to Video):\n• Gambar 1 (Kamar Standard · Row 2 Shot 1): knowledge/jogja-lodge/room-references/standard/standard-wide-bed-tv-fridge.jpg\n• Gambar 2 (Kamar Deluxe · Row 2 Shot 2 & Row 3): knowledge/jogja-lodge/room-references/deluxe/deluxe-living-sofa-blue-partition-tv.jpg\n• Gambar 3 (Kamar VIP Dapur Pribadi · Row 2 Shot 3): knowledge/jogja-lodge/room-references/vip/vip-kitchenette-fridge-desk-entrance.jpg\n• Gambar 4 (Opsional · Area Tidur VIP untuk penutup): knowledge/jogja-lodge/room-references/vip/vip-bed-headboard-charcoal-led.jpg',
   '“Sama-sama nyaman & modern, tapi biaya IPL, listrik, dan ribetnya beda jauh →” (Ref. Kelola Ide Konten #29)',
   $sb2$Buat SATU gambar lembar storyboard video berukuran vertikal (rasio 9:16) dengan resolusi setinggi mungkin. SEMUA teks di dalam gambar harus berbahasa Indonesia dan ditulis persis seperti yang ada di dalam tanda kutip di bawah ini. Jangan menambah teks lain, jangan memakai bahasa Inggris, jangan menerjemahkan, dan periksa ejaan setiap kata.
 
@@ -698,7 +698,7 @@ REFERENSI 3 KATEGORI KAMAR ASLI (KUNCI LAYOUT STATIS MUTLAK — ZERO LAYOUT SHIF
 - Panel 3 WAJIB mengunci 100% framing & layout persis "Gambar 1 (standard-wide-bed-tv-fridge.jpg)": Kamar Standard studio kompak bernuansa kayu oak muda, kasur sprei abu-abu di kiri, gorden cokelat tua di belakang, meja kerja + kursi kayu, TV dinding + kabinet kulkas AQUA hitam & microwave Samsung di kanan, lantai marmer putih.
 - Panel 4 & Panel 6 WAJIB mengunci 100% framing & layout persis "Gambar 2 (deluxe-living-sofa-blue-partition-tv.jpg)": Kamar Deluxe bernuansa kayu walnut dengan sofa 2-dudukan beludru biru navy di bawah AC dan partisi kisi-kisi kayu walnut + TV layar datar.
 - Panel 5 & Panel 7 WAJIB mengunci 100% framing & layout persis "Gambar 3 (vip-kitchenette-fridge-desk-entrance.jpg)": Kamar VIP dengan dapur pribadi lengkap di kiri (kitchen set kayu walnut + pintu abu-abu, meja granit hitam, wastafel stainless, kulkas & microwave), partisi cermin bevel kotak-kotak ber-LED strip vertikal di tengah, dan meja kerja built-in ber-spotlight di kanan.
-Ubah tampilannya saja menjadi sketsa pensil hitam-putih tanpa mengubah tata letak ruangan sedikit pun.
+Pertahankan 100% tampilan foto asli berwarna tajam (fotorealistik, warna dinding, lantai marmer, kayu walnut, sofa biru, pencahayaan asli); JANGAN diubah menjadi sketsa hitam-putih.
 
 TATA LETAK LEMBAR (3 BARIS FLEKSIBEL: 2 + 3 + 2 = 7 PANEL)
 1. Bagian paling atas: judul besar "Sewa Apartemen vs Kost Eksklusif Jogja: Mana Lebih Masuk Akal?".
@@ -711,7 +711,7 @@ TATA LETAK LEMBAR (3 BARIS FLEKSIBEL: 2 + 3 + 2 = 7 PANEL)
  - Baris 1 (00:00–00:10): berisi 2 panel bersisian (Panel 1–2).
  - Baris 2 (00:10–00:20): berisi 3 panel bersisian (Panel 3–5 — 3 kategori: Standard, Deluxe, VIP).
  - Baris 3 (00:20–00:30): berisi 2 panel bersisian (Panel 6–7).
-Setiap panel terdiri dari: header di atas, gambar sketsa di tengah, baris teknis kecil, dan caption di bawah gambar (maksimal 2 baris).
+Setiap panel terdiri dari: header di atas, gambar fotorealistik berwarna tajam di tengah, baris teknis kecil, dan caption di bawah gambar (maksimal 2 baris).
 
 TOKOH UTAMA (wajah, rambut, dan pakaian sama persis di semua panel)
 Raka, pria Indonesia berusia 25 tahun, pekerja muda dengan wajah ramah bersih, rambut hitam pendek tersisir rapi, mengenakan kemeja kasual lengan pendek biru muda polos, celana chino abu-abu tua, jam tangan, dan tas ransel ringkas.
@@ -734,8 +734,8 @@ Panel 6. Header: "06 | Scene 6". Gambar: Latar ruangan & sudut kamera 100% stati
 
 Panel 7. Header: "07 | Scene 7". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 3 (identik dengan Panel 5, tidak ada benda bergeser); HANYA posisi Raka yang kini berdiri di area lantai marmer tengah dekat cermin LED dan meja kerja sambil tersenyum ramah mengarahkan tangan terbuka ke penonton; grafik atas bertuliskan judul "Pilih Kategori Kamarmu!", daftar centang "Kamar Standard, Deluxe & VIP", "Tanpa Ribet Biaya IPL", "TV, AC, Kulkas, Microwave & Air Hangat", "5 Menit ke Pakuwon Mall", tombol "Tanya Unit Tersedia!", serta "WA 0821-3667-7730" dan "@jogjalodge". Baris teknis: "Shot: Statis Persis Foto (Gambar 3) | Sudut: Tetap Persis Foto". Caption: "Scene 7 – Simpan tabel ini, lalu klik link WA di bio buat cek slot!"
 
-GAYA VISUAL
-Seluruh lembar berupa sketsa pensil hitam-putih (skala abu-abu), bersih, semi-realistis, tanpa warna sama sekali, termasuk bingkai dan teks. Tokoh utama konsisten dan seluruh posisi layout ruangan pada panel kamar WAJIB 100% statis persis foto referensi (hanya posisi orang yang berubah).$sb2$,
+GAYA VISUAL (NANO BANANA 3 — FOTOREALISTIK BERWARNA)
+Seluruh panel di dalam lembar storyboard berupa foto realistis berwarna tajam (clean natural photography, pencahayaan terang alami persis foto kamar lampiran — BUKAN sketsa pensil hitam-putih) dengan bingkai lembar putih bersih dan teks hitam tegas agar potongan panel dapat langsung dipakai di Google Flow. Tokoh utama konsisten dan seluruh posisi layout ruangan pada panel kamar WAJIB 100% statis persis foto referensi (hanya posisi orang yang berubah).$sb2$,
   $v2_r1$Character & Wardrobe Lock (identical across Row 1, Row 2, Row 3): Raka, a 25-year-old Indonesian young professional man with a clean friendly face, neat short black hair, wearing a crisp plain light-blue short-sleeve casual button-up shirt, dark grey chino trousers, a wristwatch, and a compact dark backpack.
 
 Mode: Google Flow (Ingredients to Video — attach Row 1 storyboard slice).

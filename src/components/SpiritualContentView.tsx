@@ -215,7 +215,7 @@ const VARIANT_CONFIG: Record<
   spiritual: {
     heading: "Konten Spiritual — Storyboard & Voice Over",
     subtitle:
-      "Simpan dan salin satu klik prompt lembar storyboard 3 baris fleksibel (1–4 scene/baris untuk Nano Banana 2.1), 3 prompt animasi video per baris (maks 10 detik/row), naskah voice over siap dibacakan (maks 30 detik), caption Facebook, serta catatan rujukan internal.",
+      "Simpan dan salin satu klik prompt lembar storyboard 3 baris fleksibel (1–4 scene/baris untuk Nano Banana 3), 3 prompt animasi video per baris (maks 10 detik/row), naskah voice over siap dibacakan (maks 30 detik), caption Facebook, serta catatan rujukan internal.",
     storageKey: "portal_spiritual_contents",
     tableName: "public.spiritual_contents",
     skillCommand: "/generate-ide-konten-spiritual",
@@ -845,7 +845,7 @@ export function SpiritualContentView({
                       </pre>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                         <span>
-                          Tempel utuh langsung ke generator gambar (Nano Banana 2.1) untuk lembar storyboard 3 baris vertikal 9:16 (1–4 scene per baris).
+                          Tempel utuh langsung ke generator gambar (Nano Banana 3) untuk lembar storyboard 3 baris vertikal 9:16 (1–4 scene per baris).
                         </span>
                         <Button
                           size="sm"
@@ -1253,7 +1253,7 @@ export function SpiritualContentView({
 
           <div className="space-y-1.5">
             <Label htmlFor="sp-prompt" className="text-xs font-bold">
-              Prompt Storyboard 3 Baris (1–4 Scene/Baris · Nano Banana 2.1) *
+              Prompt Storyboard 3 Baris (1–4 Scene/Baris · Nano Banana 3) *
             </Label>
             <textarea
               id="sp-prompt"
