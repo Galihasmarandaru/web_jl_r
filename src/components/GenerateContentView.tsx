@@ -97,9 +97,9 @@ const WORKFLOW_STEPS = [
   },
   {
     step: "3",
-    title: "Generate 3 Clip Video di Google Flow",
+    title: "Generate 3 Clip Video di Google Flow (Kamera Statis)",
     description:
-      "Jangan hanya memasukkan sketsa hitam-putih. Gunakan mode Ingredients to Video di Google Flow, lampirkan Foto Asli Kamar + potongan baris storyboard (dan foto karakter bila ada), lalu tempel Prompt Video Row 1, Row 2, dan Row 3 (masing-masing ≤ 10 detik, tanpa teks & tanpa lip-sync).",
+      "Jangan hanya memasukkan sketsa hitam-putih. Gunakan mode Ingredients to Video di Google Flow, lampirkan Foto Asli Kamar + potongan baris storyboard, lalu tempel Prompt Video Row 1–3 (masing-masing ≤ 10 detik). Kamera & layout kamar dikunci 100% statis persis foto — hanya posisi orang yang bergerak.",
   },
   {
     step: "4",
@@ -526,9 +526,9 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
             <div className="rounded-xl border border-amber-300/70 bg-amber-50/70 dark:bg-amber-950/25 dark:border-amber-800/60 px-3.5 py-2.5 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
               <ImageIcon className="h-4 w-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
               <div className="space-y-0.5">
-                <span className="font-bold">Tips Akurasi Kategori Kamar di Google Flow: </span>
+                <span className="font-bold">Tips Kunci Layout Statis di Google Flow (Zero Layout Shift): </span>
                 <span>
-                  Selalu lampirkan <strong>foto asli kamar berwarna (Standard / Deluxe / VIP)</strong> sebagai <em>Ingredient</em> di Google Flow bersama potongan baris storyboard. Hindari mengunggah sketsa pensil hitam-putih sendirian agar warna dinding, posisi kasur, meja kerja, AC, dan dapur VIP tidak berubah.
+                  Selalu lampirkan <strong>foto asli kamar berwarna (Standard / Deluxe / VIP)</strong> sebagai <em>Ingredient</em>. Prompt sudah mengunci <strong>kamera tripod statis 100% persis foto</strong> (tanpa pan/tilt/zoom/putar sudut) agar posisi kasur, sofa, partisi TV, meja, kulkas, microwave, &amp; dapur VIP <strong>tidak berubah sama sekali — hanya posisi orang yang bergerak</strong>. Untuk pindah sudut ruangan, gunakan foto asli sudut berbeda.
                 </span>
               </div>
             </div>
