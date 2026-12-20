@@ -1,0 +1,1416 @@
+import * as React from "react";
+import {
+  AlertCircle,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Clapperboard,
+  Copy,
+  FileImage,
+  Home,
+  Image as ImageIcon,
+  Mic,
+  Pencil,
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+  Video,
+} from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ResponsiveModal } from "@/components/ui/ResponsiveModal";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTenantCollection } from "@/hooks/useTenantCollection";
+import {
+  deleteGeneratedContentFromSupabase,
+  fetchGeneratedContentsFromSupabase,
+  isSupabaseConfigured,
+  upsertGeneratedContentToSupabase,
+} from "@/lib/supabase";
+import { cn } from "@/lib/utils";
+import type {
+  GeneratedContentItem,
+  GeneratedProductionStatus,
+  GeneratedRoomCategory,
+  TenantProfile,
+} from "@/types/knowledge";
+
+const ROOM_CATEGORY_OPTIONS: GeneratedRoomCategory[] = [
+  "Standard",
+  "Deluxe",
+  "VIP",
+  "Campuran",
+];
+
+const PRODUCTION_STATUS_OPTIONS: GeneratedProductionStatus[] = [
+  "Draft",
+  "Siap Rekam",
+  "Sudah Dipost",
+];
+
+const PRODUCTION_BADGE_STYLE: Record<GeneratedProductionStatus, string> = {
+  Draft:
+    "bg-zinc-200/90 text-zinc-900 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700",
+  "Siap Rekam": "bg-amber-600 text-white border-amber-600 [&>svg]:text-white",
+  "Sudah Dipost":
+    "bg-emerald-700 text-white border-emerald-700 [&>svg]:text-white",
+};
+
+const ROOM_BADGE_STYLE: Record<GeneratedRoomCategory, string> = {
+  Standard: "bg-slate-100 text-slate-900 border-slate-300",
+  Deluxe: "bg-sky-100 text-sky-900 border-sky-300",
+  VIP: "bg-amber-100 text-amber-900 border-amber-300",
+  Campuran: "bg-violet-100 text-violet-900 border-violet-300",
+};
+
+const WORKFLOW_STEPS = [
+  {
+    step: "1",
+    title: "Pilih Foto Asli Kamar (Standard / Deluxe / VIP)",
+    description:
+      "Siapkan foto asli kamar vertikal 9:16 (atau 3:4) yang terang, rapi, dan tanpa teks sesuai kategori kamar pada kartu materi. Jika menampilkan lebih dari satu tipe, beri urutan lampiran (Gambar 1 = Standard, Gambar 2 = Deluxe, Gambar 3 = VIP).",
+  },
+  {
+    step: "2",
+    title: "Generate Storyboard 3 Baris (Nano Banana 2.1)",
+    description:
+      "Klik Copy Storyboard lalu tempel ke Nano Banana 2.1 sambil melampirkan foto asli kamar. Setiap baris fleksibel berisi 1–3 scene sesuai ritme cerita (Baris 1: 00:00–00:10, Baris 2: 00:10–00:20, Baris 3: 00:20–00:30).",
+  },
+  {
+    step: "3",
+    title: "Generate 3 Clip Video di Google Flow",
+    description:
+      "Jangan hanya memasukkan sketsa hitam-putih. Gunakan mode Ingredients to Video di Google Flow, lampirkan Foto Asli Kamar + potongan baris storyboard (dan foto karakter bila ada), lalu tempel Prompt Video Row 1, Row 2, dan Row 3 (masing-masing ≤ 10 detik, tanpa teks & tanpa lip-sync).",
+  },
+  {
+    step: "4",
+    title: "Rekam Voice Over Sendiri (Mode Baca VO)",
+    description:
+      "Klik tombol Mode Baca VO untuk membuka tampilan teks besar seperti teleprompter. Bacakan naskah dengan tempo natural mengikuti 3 segmen 10 detik (total ≤ 30 detik) langsung di HP atau aplikasi editing.",
+  },
+  {
+    step: "5",
+    title: "Gabung Video, Audio VO & Caption Publik",
+    description:
+      "Satukan hasil 3 clip Google Flow di CapCut / Reels Editor, pasangkan rekaman Voice Over, tambahkan teks Hook & CTA yang tajam, lalu salin Caption Publik dari kartu untuk langsung dipublikasikan.",
+  },
+] as const;
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback below
+    }
+  }
+  if (typeof document !== "undefined") {
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.top = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      return copied;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+function formatUpdatedDate(iso?: string): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
+type FormState = {
+  id?: string;
+  title: string;
+  roomCategory: GeneratedRoomCategory;
+  platform: string;
+  estimatedDuration: string;
+  productionStatus: GeneratedProductionStatus;
+  narrator: string;
+  rowLayout: string;
+  roomReferenceGuide: string;
+  hookSummary: string;
+  storyboardPrompt: string;
+  row1VideoPrompt: string;
+  row2VideoPrompt: string;
+  row3VideoPrompt: string;
+  voiceoverScript: string;
+  caption: string;
+  internalNotes: string;
+};
+
+const EMPTY_FORM: FormState = {
+  title: "",
+  roomCategory: "Deluxe",
+  platform: "IG Reels / TikTok",
+  estimatedDuration: "≤ 30 detik",
+  productionStatus: "Siap Rekam",
+  narrator: "Bella",
+  rowLayout: "2 + 3 + 2",
+  roomReferenceGuide: "",
+  hookSummary: "",
+  storyboardPrompt: "",
+  row1VideoPrompt: "",
+  row2VideoPrompt: "",
+  row3VideoPrompt: "",
+  voiceoverScript: "",
+  caption: "",
+  internalNotes: "",
+};
+
+export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
+  const { items, updateItems, syncError, setSyncError } =
+    useTenantCollection<GeneratedContentItem>(
+      tenant.slug,
+      "portal_generated_contents",
+      fetchGeneratedContentsFromSupabase
+    );
+
+  const [showGuide, setShowGuide] = React.useState(true);
+  const [selectedStatus, setSelectedStatus] = React.useState<
+    "Semua" | GeneratedProductionStatus
+  >("Semua");
+  const [selectedRoom, setSelectedRoom] = React.useState<
+    "Semua" | GeneratedRoomCategory
+  >("Semua");
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
+
+  // Modal Tambah / Edit
+  const [formOpen, setFormOpen] = React.useState(false);
+  const [form, setForm] = React.useState<FormState>(EMPTY_FORM);
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const [isSaving, setIsSaving] = React.useState(false);
+
+  // Modal Mode Baca Voice Over (Teleprompter)
+  const [readingItem, setReadingItem] =
+    React.useState<GeneratedContentItem | null>(null);
+
+  // Modal Hapus
+  const [deletingItem, setDeletingItem] =
+    React.useState<GeneratedContentItem | null>(null);
+  const [isDeleting, setIsDeleting] = React.useState(false);
+
+  const triggerCopy = async (key: string, text: string) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setCopiedKey(key);
+      window.setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 2000);
+    }
+  };
+
+  const filteredItems = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (
+        selectedStatus !== "Semua" &&
+        item.productionStatus !== selectedStatus
+      ) {
+        return false;
+      }
+      if (selectedRoom !== "Semua" && item.roomCategory !== selectedRoom) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.roomCategory.toLowerCase().includes(q) ||
+        item.hookSummary.toLowerCase().includes(q) ||
+        item.voiceoverScript.toLowerCase().includes(q) ||
+        item.caption.toLowerCase().includes(q) ||
+        item.roomReferenceGuide.toLowerCase().includes(q)
+      );
+    });
+  }, [items, selectedStatus, selectedRoom, searchQuery]);
+
+  const counts = React.useMemo(() => {
+    const map: Record<GeneratedProductionStatus, number> = {
+      Draft: 0,
+      "Siap Rekam": 0,
+      "Sudah Dipost": 0,
+    };
+    for (const item of items) {
+      map[item.productionStatus] = (map[item.productionStatus] ?? 0) + 1;
+    }
+    return map;
+  }, [items]);
+
+  const openCreateModal = () => {
+    setForm(EMPTY_FORM);
+    setFormError(null);
+    setFormOpen(true);
+  };
+
+  const openEditModal = (item: GeneratedContentItem) => {
+    setForm({
+      id: item.id,
+      title: item.title,
+      roomCategory: item.roomCategory,
+      platform: item.platform,
+      estimatedDuration: item.estimatedDuration,
+      productionStatus: item.productionStatus,
+      narrator: item.narrator,
+      rowLayout: item.rowLayout,
+      roomReferenceGuide: item.roomReferenceGuide,
+      hookSummary: item.hookSummary,
+      storyboardPrompt: item.storyboardPrompt,
+      row1VideoPrompt: item.row1VideoPrompt,
+      row2VideoPrompt: item.row2VideoPrompt,
+      row3VideoPrompt: item.row3VideoPrompt,
+      voiceoverScript: item.voiceoverScript,
+      caption: item.caption,
+      internalNotes: item.internalNotes,
+    });
+    setFormError(null);
+    setFormOpen(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+
+    const title = form.title.trim();
+    const storyboardPrompt = form.storyboardPrompt.trim();
+    const voiceoverScript = form.voiceoverScript.trim();
+
+    if (!title) {
+      setFormError("Judul konten wajib diisi.");
+      return;
+    }
+    if (!storyboardPrompt) {
+      setFormError("Prompt Storyboard wajib diisi.");
+      return;
+    }
+    if (!voiceoverScript) {
+      setFormError("Naskah Voice Over wajib diisi.");
+      return;
+    }
+
+    setIsSaving(true);
+    setSyncError(null);
+
+    try {
+      let saved: GeneratedContentItem | null = null;
+      if (isSupabaseConfigured()) {
+        saved = await upsertGeneratedContentToSupabase(tenant.slug, {
+          ...form,
+          title,
+          storyboardPrompt,
+          voiceoverScript,
+        });
+        if (!saved) {
+          setSyncError(
+            "Gagal menyimpan ke database Supabase. Perubahan disimpan sementara di perangkat ini."
+          );
+        }
+      }
+
+      const nowIso = new Date().toISOString();
+      const finalItem: GeneratedContentItem = saved ?? {
+        id:
+          form.id ??
+          (typeof crypto !== "undefined" && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `local-gen-${Date.now()}`),
+        tenantSlug: tenant.slug,
+        title,
+        roomCategory: form.roomCategory,
+        platform: form.platform.trim() || "IG Reels / TikTok",
+        estimatedDuration: form.estimatedDuration.trim() || "≤ 30 detik",
+        productionStatus: form.productionStatus,
+        narrator: form.narrator.trim(),
+        rowLayout: form.rowLayout.trim() || "2 + 2 + 2",
+        roomReferenceGuide: form.roomReferenceGuide.trim(),
+        hookSummary: form.hookSummary.trim(),
+        storyboardPrompt,
+        row1VideoPrompt: form.row1VideoPrompt.trim(),
+        row2VideoPrompt: form.row2VideoPrompt.trim(),
+        row3VideoPrompt: form.row3VideoPrompt.trim(),
+        voiceoverScript,
+        caption: form.caption.trim(),
+        internalNotes: form.internalNotes.trim(),
+        updatedAt: nowIso,
+        createdAt: form.id ? undefined : nowIso,
+      };
+
+      updateItems((prev) => {
+        const exists = prev.some((it) => it.id === finalItem.id);
+        if (exists) {
+          return prev.map((it) => (it.id === finalItem.id ? finalItem : it));
+        }
+        return [finalItem, ...prev];
+      });
+
+      setFormOpen(false);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleQuickStatusChange = async (
+    item: GeneratedContentItem,
+    nextStatus: GeneratedProductionStatus
+  ) => {
+    if (item.productionStatus === nextStatus) return;
+    const optimistic: GeneratedContentItem = {
+      ...item,
+      productionStatus: nextStatus,
+      updatedAt: new Date().toISOString(),
+    };
+    updateItems((prev) =>
+      prev.map((it) => (it.id === item.id ? optimistic : it))
+    );
+
+    if (isSupabaseConfigured()) {
+      const saved = await upsertGeneratedContentToSupabase(tenant.slug, {
+        ...optimistic,
+      });
+      if (!saved) {
+        setSyncError(
+          "Status tersimpan sementara di browser, namun gagal sinkron ke database."
+        );
+      }
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingItem) return;
+    setIsDeleting(true);
+    setSyncError(null);
+    try {
+      if (isSupabaseConfigured()) {
+        const ok = await deleteGeneratedContentFromSupabase(
+          tenant.slug,
+          deletingItem.id
+        );
+        if (!ok) {
+          setSyncError(
+            "Gagal menghapus dari database. Materi dihapus dari tampilan lokal."
+          );
+        }
+      }
+      updateItems((prev) => prev.filter((it) => it.id !== deletingItem.id));
+      setDeletingItem(null);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* HEADER CARD */}
+      <Card className="border-border bg-card">
+        <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-foreground flex items-center gap-2">
+                <Clapperboard className="h-5 w-5 text-primary shrink-0" />
+                Generate Konten — Storyboard, Google Flow &amp; Voice Over
+              </h2>
+              <Badge variant="secondary" className="text-[11px] font-bold">
+                {items.length} Paket
+              </Badge>
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
+              Panduan produksi tahap demi tahap &amp; stok paket konten siap eksekusi
+              (Storyboard 3 baris fleksibel 1–3 scene/baris, 3 Prompt Video Google
+              Flow berbasis foto asli kategori Standard, Deluxe, &amp; VIP,
+              Copywriting Voice Over siap rekam, dan Caption publik).
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowGuide((prev) => !prev)}
+              className="gap-1.5 font-semibold"
+            >
+              <BookOpen className="h-4 w-4" />
+              {showGuide ? "Sembunyikan Panduan" : "Panduan Google Flow"}
+              {showGuide ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </Button>
+            <Button
+              onClick={openCreateModal}
+              size="sm"
+              className="gap-1.5 font-semibold"
+            >
+              <Plus className="h-4 w-4" />
+              Tambah Paket
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* PANDUAN TAHAP DEMI TAHAP (STORYBOARD -> GOOGLE FLOW -> VOICE OVER) */}
+      {showGuide && (
+        <Card className="border-primary/25 bg-card">
+          <CardHeader className="p-4 sm:p-5 pb-3 border-b border-border/60">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <CardTitle className="text-sm sm:text-base font-extrabold flex items-center gap-2">
+                  <Video className="h-4 w-4 text-primary" />
+                  Panduan Produksi Tahap demi Tahap: Foto Kamar Asli → Storyboard → Google Flow → Voice Over
+                </CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  Ikuti 5 tahap ini agar hasil video Google Flow tetap akurat mengikuti tata letak kamar asli kategori <strong>Standard</strong>, <strong>Deluxe</strong>, maupun <strong>VIP</strong>.
+                </p>
+              </div>
+              <Badge variant="outline" className="w-fit text-[10px] font-bold">
+                3 Row × ≤ 10 Detik · 1–3 Scene/Row
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="p-4 sm:p-5 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+              {WORKFLOW_STEPS.map((item) => (
+                <div
+                  key={item.step}
+                  className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-extrabold shrink-0">
+                      {item.step}
+                    </span>
+                    <h3 className="text-xs font-bold leading-snug text-foreground">
+                      {item.title}
+                    </h3>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-xl border border-amber-300/70 bg-amber-50/70 dark:bg-amber-950/25 dark:border-amber-800/60 px-3.5 py-2.5 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
+              <ImageIcon className="h-4 w-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
+              <div className="space-y-0.5">
+                <span className="font-bold">Tips Akurasi Kategori Kamar di Google Flow: </span>
+                <span>
+                  Selalu lampirkan <strong>foto asli kamar berwarna (Standard / Deluxe / VIP)</strong> sebagai <em>Ingredient</em> di Google Flow bersama potongan baris storyboard. Hindari mengunggah sketsa pensil hitam-putih sendirian agar warna dinding, posisi kasur, meja kerja, AC, dan dapur VIP tidak berubah.
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {syncError && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription className="text-xs sm:text-sm">
+            {syncError}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* FILTER BAR */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(["Semua", ...PRODUCTION_STATUS_OPTIONS] as const).map((status) => {
+            const count =
+              status === "Semua" ? items.length : counts[status] ?? 0;
+            const active = selectedStatus === status;
+            return (
+              <Button
+                key={status}
+                size="sm"
+                variant={active ? "default" : "outline"}
+                onClick={() => setSelectedStatus(status)}
+                className="h-8 text-xs font-semibold gap-1.5"
+              >
+                <span>{status}</span>
+                <span
+                  className={cn(
+                    "px-1.5 py-0.2 rounded-full text-[10px]",
+                    active
+                      ? "bg-primary-foreground/20 text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                  )}
+                >
+                  {count}
+                </span>
+              </Button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <Select
+            value={selectedRoom}
+            onValueChange={(v) =>
+              setSelectedRoom(v as "Semua" | GeneratedRoomCategory)
+            }
+          >
+            <SelectTrigger className="h-9 w-full sm:w-48 text-xs">
+              <SelectValue placeholder="Filter kategori kamar" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Semua">Semua Kategori Kamar</SelectItem>
+              {ROOM_CATEGORY_OPTIONS.map((cat) => (
+                <SelectItem key={cat} value={cat}>
+                  Kamar {cat}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <div className="relative w-full sm:w-64">
+            <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari judul, kamar, VO, atau prompt..."
+              className="h-9 pl-8 text-xs"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* DAFTAR KARTU PAKET KONTEN */}
+      {filteredItems.length === 0 ? (
+        <Card className="border-dashed p-10 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+            <Sparkles className="h-6 w-6" />
+          </div>
+          <CardTitle className="text-base sm:text-lg font-extrabold">
+            {items.length === 0
+              ? "Belum Ada Paket Generate Konten"
+              : "Tidak Ada Paket yang Cocok dengan Filter"}
+          </CardTitle>
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
+            {items.length === 0
+              ? "Klik Tambah Paket atau generate materi baru untuk mulai menyimpan prompt storyboard, prompt video Google Flow, dan naskah Voice Over."
+              : "Coba ubah kata kunci pencarian atau pilih filter kategori kamar lainnya."}
+          </p>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 gap-4">
+          {filteredItems.map((item) => {
+            const updatedLabel = formatUpdatedDate(
+              item.updatedAt || item.createdAt
+            );
+            const promptCopied = copiedKey === `sb-${item.id}`;
+            const voCopied = copiedKey === `vo-${item.id}`;
+            const captionCopied = copiedKey === `cap-${item.id}`;
+
+            return (
+              <Card
+                key={item.id}
+                className="border-border bg-card overflow-hidden"
+              >
+                <CardHeader className="p-4 sm:p-5 pb-3 border-b border-border/60 space-y-2.5">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge
+                          className={cn(
+                            "text-[10px] font-bold border",
+                            PRODUCTION_BADGE_STYLE[item.productionStatus]
+                          )}
+                        >
+                          {item.productionStatus}
+                        </Badge>
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "text-[10px] font-bold gap-1",
+                            ROOM_BADGE_STYLE[item.roomCategory]
+                          )}
+                        >
+                          <Home className="h-3 w-3" />
+                          {item.roomCategory === "Campuran"
+                            ? "Campuran (Multi-Tipe)"
+                            : `Kamar ${item.roomCategory}`}
+                        </Badge>
+                        <Badge
+                          variant="secondary"
+                          className="text-[10px] font-medium"
+                        >
+                          {item.platform} · {item.estimatedDuration}
+                        </Badge>
+                        {item.rowLayout && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] font-medium"
+                          >
+                            Baris: {item.rowLayout}
+                          </Badge>
+                        )}
+                        {item.narrator && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] font-medium"
+                          >
+                            VO: {item.narrator}
+                          </Badge>
+                        )}
+                      </div>
+                      <CardTitle className="text-base sm:text-lg font-extrabold leading-snug text-foreground">
+                        {item.title}
+                      </CardTitle>
+                    </div>
+
+                    {/* AKSI CEPAT */}
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      <Button
+                        size="sm"
+                        variant={promptCopied ? "default" : "outline"}
+                        onClick={() =>
+                          triggerCopy(`sb-${item.id}`, item.storyboardPrompt)
+                        }
+                        className="h-8 text-xs font-semibold gap-1.5"
+                      >
+                        {promptCopied ? (
+                          <Check className="h-3.5 w-3.5" />
+                        ) : (
+                          <FileImage className="h-3.5 w-3.5" />
+                        )}
+                        {promptCopied ? "Storyboard Disalin" : "Copy Storyboard"}
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          triggerCopy(`vo-${item.id}`, item.voiceoverScript)
+                        }
+                        className="h-8 text-xs font-semibold gap-1.5"
+                      >
+                        {voCopied ? (
+                          <Check className="h-3.5 w-3.5" />
+                        ) : (
+                          <Mic className="h-3.5 w-3.5" />
+                        )}
+                        {voCopied ? "VO Disalin" : "Copy VO"}
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setReadingItem(item)}
+                        className="h-8 text-xs font-semibold gap-1.5"
+                        title="Buka tampilan teks besar siap baca saat rekaman"
+                      >
+                        <Mic className="h-3.5 w-3.5" />
+                        Mode Baca VO
+                      </Button>
+                    </div>
+                  </div>
+
+                  {item.hookSummary && (
+                    <div className="rounded-lg bg-muted/50 px-3 py-2 border border-border/60 text-xs">
+                      <span className="font-bold text-foreground">
+                        Hook 3 Detik Pertama:{" "}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {item.hookSummary}
+                      </span>
+                    </div>
+                  )}
+                </CardHeader>
+
+                <CardContent className="p-4 sm:p-5">
+                  <Tabs defaultValue="voiceover" className="w-full">
+                    <TabsList className="mb-3 flex-wrap h-auto">
+                      <TabsTrigger
+                        value="voiceover"
+                        className="text-xs gap-1.5"
+                      >
+                        <Mic className="h-3.5 w-3.5" />
+                        Voice Over Siap Rekam
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="storyboard"
+                        className="text-xs gap-1.5"
+                      >
+                        <FileImage className="h-3.5 w-3.5" />
+                        Prompt Storyboard
+                      </TabsTrigger>
+                      <TabsTrigger value="video" className="text-xs gap-1.5">
+                        <Video className="h-3.5 w-3.5" />
+                        Prompt Google Flow (3 Row)
+                      </TabsTrigger>
+                      <TabsTrigger value="caption" className="text-xs gap-1.5">
+                        <Copy className="h-3.5 w-3.5" />
+                        Caption &amp; Catatan
+                      </TabsTrigger>
+                    </TabsList>
+
+                    {/* TAB 1: VOICE OVER */}
+                    <TabsContent value="voiceover" className="mt-0 space-y-2.5">
+                      <div className="rounded-xl border border-border bg-background/70 p-4 text-sm sm:text-[15px] leading-relaxed whitespace-pre-wrap text-foreground font-medium">
+                        {item.voiceoverScript}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                        <span>
+                          Rekam langsung mengikuti pembagian 3 segmen × 10 detik
+                          agar sinkron persis dengan 3 clip hasil Google Flow.
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs gap-1"
+                            onClick={() => setReadingItem(item)}
+                          >
+                            <Mic className="h-3.5 w-3.5" />
+                            Teleprompter
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 text-xs gap-1"
+                            onClick={() =>
+                              triggerCopy(`vo-${item.id}`, item.voiceoverScript)
+                            }
+                          >
+                            {voCopied ? (
+                              <Check className="h-3.5 w-3.5" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                            {voCopied ? "Tersalin" : "Salin Naskah VO"}
+                          </Button>
+                        </div>
+                      </div>
+                    </TabsContent>
+
+                    {/* TAB 2: PROMPT STORYBOARD */}
+                    <TabsContent
+                      value="storyboard"
+                      className="mt-0 space-y-3"
+                    >
+                      {item.roomReferenceGuide && (
+                        <div className="rounded-xl border border-primary/25 bg-primary/5 p-3.5 space-y-1">
+                          <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                            <ImageIcon className="h-3.5 w-3.5 text-primary" />
+                            Foto Referensi Kamar yang Wajib Dilampirkan
+                          </div>
+                          <p className="text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                            {item.roomReferenceGuide}
+                          </p>
+                        </div>
+                      )}
+
+                      <pre className="rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground max-h-80 overflow-y-auto">
+                        {item.storyboardPrompt}
+                      </pre>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                        <span>
+                          Tempel ke Nano Banana 2.1 bersama foto asli kamar sesuai
+                          panduan di atas (3 baris · 1–3 scene per baris).
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 text-xs gap-1"
+                          onClick={() =>
+                            triggerCopy(`sb-${item.id}`, item.storyboardPrompt)
+                          }
+                        >
+                          {promptCopied ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          {promptCopied ? "Tersalin" : "Salin Prompt Storyboard"}
+                        </Button>
+                      </div>
+                    </TabsContent>
+
+                    {/* TAB 3: PROMPT GOOGLE FLOW (3 ROW) */}
+                    <TabsContent value="video" className="mt-0 space-y-3">
+                      <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
+                        Buka <strong>Google Flow → Ingredients to Video</strong>,
+                        unggah <strong>foto asli kamar ({item.roomCategory})</strong>{" "}
+                        beserta potongan baris storyboard terkait, lalu tempel prompt
+                        masing-masing Row di bawah ini (maks 10 detik per Row).
+                      </div>
+
+                      {[
+                        {
+                          key: "row1",
+                          label: "Row 1 · 00:00–00:10 (Clip 1 · Maks 10 dtk)",
+                          value: item.row1VideoPrompt,
+                        },
+                        {
+                          key: "row2",
+                          label: "Row 2 · 00:10–00:20 (Clip 2 · Maks 10 dtk)",
+                          value: item.row2VideoPrompt,
+                        },
+                        {
+                          key: "row3",
+                          label: "Row 3 · 00:20–00:30 (Clip 3 · Maks 10 dtk)",
+                          value: item.row3VideoPrompt,
+                        },
+                      ].map((row) => {
+                        const rowCopyKey = `vid-${row.key}-${item.id}`;
+                        const isRowCopied = copiedKey === rowCopyKey;
+                        return (
+                          <div
+                            key={row.key}
+                            className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                                <Clapperboard className="h-3.5 w-3.5 text-primary" />
+                                {row.label}
+                              </span>
+                              {row.value && (
+                                <Button
+                                  size="sm"
+                                  variant={isRowCopied ? "default" : "outline"}
+                                  className="h-7 text-xs gap-1 font-semibold"
+                                  onClick={() =>
+                                    triggerCopy(rowCopyKey, row.value)
+                                  }
+                                >
+                                  {isRowCopied ? (
+                                    <Check className="h-3.5 w-3.5" />
+                                  ) : (
+                                    <Copy className="h-3.5 w-3.5" />
+                                  )}
+                                  {isRowCopied ? "Tersalin" : "Copy Prompt"}
+                                </Button>
+                              )}
+                            </div>
+                            {row.value ? (
+                              <pre className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground bg-background/80 rounded-lg border border-border/60 p-3">
+                                {row.value}
+                              </pre>
+                            ) : (
+                              <p className="text-xs text-muted-foreground italic">
+                                Belum diisi. Klik Edit untuk menambahkan prompt
+                                Google Flow pada baris ini.
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </TabsContent>
+
+                    {/* TAB 4: CAPTION & CATATAN */}
+                    <TabsContent value="caption" className="mt-0 space-y-3">
+                      <div className="rounded-xl border border-border bg-background/70 p-4 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-foreground">
+                            Caption Publik Siap Post
+                          </span>
+                          {item.caption && (
+                            <Button
+                              size="sm"
+                              variant={captionCopied ? "default" : "outline"}
+                              className="h-7 text-xs gap-1"
+                              onClick={() =>
+                                triggerCopy(`cap-${item.id}`, item.caption)
+                              }
+                            >
+                              {captionCopied ? (
+                                <Check className="h-3.5 w-3.5" />
+                              ) : (
+                                <Copy className="h-3.5 w-3.5" />
+                              )}
+                              {captionCopied ? "Tersalin" : "Salin Caption"}
+                            </Button>
+                          )}
+                        </div>
+                        <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                          {item.caption || "Belum ada caption."}
+                        </p>
+                      </div>
+
+                      {item.internalNotes && (
+                        <div className="rounded-xl border border-border bg-muted/35 p-3.5 space-y-1">
+                          <div className="text-xs font-bold text-foreground">
+                            Catatan Produksi &amp; Editing (Internal)
+                          </div>
+                          <p className="text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                            {item.internalNotes}
+                          </p>
+                        </div>
+                      )}
+                    </TabsContent>
+                  </Tabs>
+                </CardContent>
+
+                <CardFooter className="px-4 sm:px-5 py-3 bg-muted/30 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                    {updatedLabel && <span>Diperbarui {updatedLabel}</span>}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Select
+                      value={item.productionStatus}
+                      onValueChange={(v) =>
+                        handleQuickStatusChange(
+                          item,
+                          v as GeneratedProductionStatus
+                        )
+                      }
+                    >
+                      <SelectTrigger className="h-7 w-32 text-[11px] font-semibold">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PRODUCTION_STATUS_OPTIONS.map((st) => (
+                          <SelectItem key={st} value={st} className="text-xs">
+                            {st}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openEditModal(item)}
+                      className="h-7 text-xs gap-1"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setDeletingItem(item)}
+                      className="h-7 text-xs gap-1 text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      Hapus
+                    </Button>
+                  </div>
+                </CardFooter>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* MODAL TAMBAH / EDIT PAKET */}
+      <ResponsiveModal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title={
+          form.id ? "Edit Paket Generate Konten" : "Tambah Paket Generate Konten"
+        }
+        subtitle="Simpan prompt storyboard 3 baris (1–3 scene/baris), 3 prompt video Google Flow dengan referensi foto kamar, naskah voice over siap rekam, dan caption publik."
+        maxWidthClass="max-w-3xl"
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          {formError && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription className="text-xs">
+                {formError}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gc-title" className="text-xs font-bold">
+                Judul Konten *
+              </Label>
+              <Input
+                id="gc-title"
+                value={form.title}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, title: e.target.value }))
+                }
+                placeholder="Contoh: Healing ke Jogja vs Pulang ke Kamar"
+                className="text-xs sm:text-sm"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold">Kategori Kamar</Label>
+              <Select
+                value={form.roomCategory}
+                onValueChange={(v) =>
+                  setForm((f) => ({
+                    ...f,
+                    roomCategory: v as GeneratedRoomCategory,
+                  }))
+                }
+              >
+                <SelectTrigger className="text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ROOM_CATEGORY_OPTIONS.map((cat) => (
+                    <SelectItem key={cat} value={cat} className="text-xs">
+                      {cat === "Campuran" ? "Campuran (Multi-Tipe)" : `Kamar ${cat}`}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold">Status Produksi</Label>
+              <Select
+                value={form.productionStatus}
+                onValueChange={(v) =>
+                  setForm((f) => ({
+                    ...f,
+                    productionStatus: v as GeneratedProductionStatus,
+                  }))
+                }
+              >
+                <SelectTrigger className="text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PRODUCTION_STATUS_OPTIONS.map((st) => (
+                    <SelectItem key={st} value={st} className="text-xs">
+                      {st}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gc-platform" className="text-xs font-bold">
+                Platform
+              </Label>
+              <Input
+                id="gc-platform"
+                value={form.platform}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, platform: e.target.value }))
+                }
+                placeholder="IG Reels / TikTok"
+                className="text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gc-duration" className="text-xs font-bold">
+                Estimasi Durasi
+              </Label>
+              <Input
+                id="gc-duration"
+                value={form.estimatedDuration}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, estimatedDuration: e.target.value }))
+                }
+                placeholder="± 30 detik"
+                className="text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gc-layout" className="text-xs font-bold">
+                Susunan Baris (1–3 Scene/Row)
+              </Label>
+              <Input
+                id="gc-layout"
+                value={form.rowLayout}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, rowLayout: e.target.value }))
+                }
+                placeholder="Contoh: 2 + 3 + 2"
+                className="text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="gc-narrator" className="text-xs font-bold">
+                Narator / Karakter
+              </Label>
+              <Input
+                id="gc-narrator"
+                value={form.narrator}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, narrator: e.target.value }))
+                }
+                placeholder="Bella / Raka"
+                className="text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gc-hook" className="text-xs font-bold">
+                Hook 3 Detik Pertama
+              </Label>
+              <Input
+                id="gc-hook"
+                value={form.hookSummary}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, hookSummary: e.target.value }))
+                }
+                placeholder="Kalimat pembuka penghenti scroll..."
+                className="text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gc-ref" className="text-xs font-bold">
+                Panduan Foto Referensi Kamar
+              </Label>
+              <textarea
+                id="gc-ref"
+                rows={3}
+                value={form.roomReferenceGuide}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, roomReferenceGuide: e.target.value }))
+                }
+                placeholder="Contoh: Gambar 1 = Foto asli Kamar Deluxe (sudut wide)..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gc-vo" className="text-xs font-bold">
+                Copywriting Voice Over Siap Rekam (≤ 30 detik) *
+              </Label>
+              <textarea
+                id="gc-vo"
+                rows={6}
+                value={form.voiceoverScript}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, voiceoverScript: e.target.value }))
+                }
+                placeholder="[00:00–00:10 · Row 1] ..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gc-sb" className="text-xs font-bold">
+                Prompt Storyboard 3 Baris (Nano Banana 2.1) *
+              </Label>
+              <textarea
+                id="gc-sb"
+                rows={6}
+                value={form.storyboardPrompt}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, storyboardPrompt: e.target.value }))
+                }
+                placeholder="Tempel prompt lembar storyboard 3 baris (1–3 scene per baris)..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gc-r1" className="text-xs font-bold">
+                Prompt Video Google Flow — Row 1 (00:00–00:10)
+              </Label>
+              <textarea
+                id="gc-r1"
+                rows={4}
+                value={form.row1VideoPrompt}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, row1VideoPrompt: e.target.value }))
+                }
+                placeholder="Prompt bahasa Inggris Google Flow untuk Row 1..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gc-r2" className="text-xs font-bold">
+                Prompt Video Google Flow — Row 2 (00:10–00:20)
+              </Label>
+              <textarea
+                id="gc-r2"
+                rows={4}
+                value={form.row2VideoPrompt}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, row2VideoPrompt: e.target.value }))
+                }
+                placeholder="Prompt bahasa Inggris Google Flow untuk Row 2..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gc-r3" className="text-xs font-bold">
+                Prompt Video Google Flow — Row 3 (00:20–00:30)
+              </Label>
+              <textarea
+                id="gc-r3"
+                rows={4}
+                value={form.row3VideoPrompt}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, row3VideoPrompt: e.target.value }))
+                }
+                placeholder="Prompt bahasa Inggris Google Flow untuk Row 3..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gc-cap" className="text-xs font-bold">
+                Caption Publik
+              </Label>
+              <textarea
+                id="gc-cap"
+                rows={4}
+                value={form.caption}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, caption: e.target.value }))
+                }
+                placeholder="Caption publik lengkap dengan semboyan & hashtag..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="gc-notes" className="text-xs font-bold">
+                Catatan Produksi (Internal)
+              </Label>
+              <textarea
+                id="gc-notes"
+                rows={3}
+                value={form.internalNotes}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, internalNotes: e.target.value }))
+                }
+                placeholder="Outfit terkunci, catatan editing CapCut, dsb..."
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setFormOpen(false)}
+              disabled={isSaving}
+            >
+              Batal
+            </Button>
+            <Button type="submit" size="sm" disabled={isSaving}>
+              {isSaving ? "Menyimpan..." : "Simpan Paket"}
+            </Button>
+          </div>
+        </form>
+      </ResponsiveModal>
+
+      {/* MODAL MODE BACA VOICE OVER (TELEPROMPTER) */}
+      <ResponsiveModal
+        open={Boolean(readingItem)}
+        onClose={() => setReadingItem(null)}
+        title={readingItem ? `Mode Baca VO — ${readingItem.title}` : ""}
+        subtitle={
+          readingItem
+            ? `Kategori ${readingItem.roomCategory} · ${readingItem.estimatedDuration} · Narator: ${readingItem.narrator || "Tim"}`
+            : undefined
+        }
+        maxWidthClass="max-w-2xl"
+      >
+        {readingItem && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-border bg-muted/30 p-5 text-base sm:text-lg leading-loose whitespace-pre-wrap font-medium text-foreground">
+              {readingItem.voiceoverScript}
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-muted-foreground">
+                Bacakan santai &amp; jelas dengan jeda napas tipis di tiap pergantian segmen 10 detik.
+              </span>
+              <Button
+                size="sm"
+                onClick={() =>
+                  triggerCopy(
+                    `vo-modal-${readingItem.id}`,
+                    readingItem.voiceoverScript
+                  )
+                }
+                className="gap-1.5"
+              >
+                {copiedKey === `vo-modal-${readingItem.id}` ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {copiedKey === `vo-modal-${readingItem.id}`
+                  ? "Tersalin"
+                  : "Salin VO"}
+              </Button>
+            </div>
+          </div>
+        )}
+      </ResponsiveModal>
+
+      {/* MODAL HAPUS */}
+      <ResponsiveModal
+        open={Boolean(deletingItem)}
+        onClose={() => setDeletingItem(null)}
+        title="Hapus Paket Generate Konten?"
+        subtitle="Paket yang dihapus tidak dapat dikembalikan."
+        maxWidthClass="max-w-md"
+      >
+        {deletingItem && (
+          <div className="space-y-4">
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Apakah kamu yakin ingin menghapus paket{" "}
+              <strong className="text-foreground">{deletingItem.title}</strong>?
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setDeletingItem(null)}
+                disabled={isDeleting}
+              >
+                Batal
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleConfirmDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Menghapus..." : "Ya, Hapus"}
+              </Button>
+            </div>
+          </div>
+        )}
+      </ResponsiveModal>
+    </div>
+  );
+}

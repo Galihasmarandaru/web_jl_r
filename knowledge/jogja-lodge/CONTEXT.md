@@ -104,3 +104,15 @@ _Avoid_: Warna biru/hijau/emas sebagai identitas utama Jogja Lodge Kost
 **Script Balasan CS (`cs-scripts`)**:
 Halaman panduan template teks balasan cepat untuk WhatsApp dan DM calon penghuni Jogja Lodge Kost yang disusun dalam 4 kategori utama (*Info Dasar*, *Ketersediaan*, *Janjian Survey*, *Booking & DP*) berisi 11 template bawaan (`csReplyScripts.ts`) dengan tombol salin 1-klik, editor teks, tambah/hapus script kustom, dan sinkronisasi persisten ke `public.cs_reply_scripts` di Supabase.
 _Avoid_: Balasan acak tanpa alur, teks hardcode di `/web`
+
+**Kategori Kamar (`Standard`, `Deluxe`, `VIP`) & Referensi Foto (`room-references/`)**:
+Jogja Lodge Kost memiliki **3 kategori kamar** dengan tata letak berbeda:
+1. **Kamar Standard**: Kamar fungsional nyaman untuk penghuni (kasur, AC, meja/lemari, kamar mandi dalam + *water heater*). Foto referensi disimpan di `knowledge/jogja-lodge/room-references/standard/`.
+2. **Kamar Deluxe**: Kamar lebih luas (*spacious*) dengan kasur nyaman, AC, *water heater*, meja kerja ergonomis, banyak colokan listrik, lemari lega, dan jendela terang. Foto referensi disimpan di `knowledge/jogja-lodge/room-references/deluxe/`.
+3. **Kamar VIP**: Seluruh keunggulan kamar Deluxe ditambah **dapur pribadi** di dalam kamar (nuansa studio apartemen). Foto referensi disimpan di `knowledge/jogja-lodge/room-references/vip/`.
+Saat membuat storyboard (**Nano Banana 2.1**) maupun video (**Google Flow**), tata letak kamar wajib merujuk foto asli sesuai kategori (`Standard`, `Deluxe`, atau `VIP`) dan *spatial anchor* yang diekstrak dari `room-references/`.
+_Avoid_: Mengarang layout kamar tanpa mengacu kategori, mencampur foto dapur VIP untuk kamar Standard/Deluxe
+
+**Generate Konten (`generate-content`)**:
+Fitur khusus produksi video berbasis AI untuk Jogja Lodge Kost yang menyimpan paket konten siap eksekusi di `public.generated_contents` Supabase, terdiri dari: (1) **Panduan Produksi Tahap demi Tahap** (Pilih Foto Kamar → Storyboard Nano Banana 2.1 → Video Google Flow *Ingredients to Video* → Rekam Voice Over → Gabung Video), (2) **Prompt Storyboard 3 Baris Fleksibel** (1–3 scene per baris menyesuaikan ritme cerita, merujuk foto kamar `Standard`/`Deluxe`/`VIP`), (3) **3 Prompt Video Google Flow** (Row 1: `00:00–00:10`, Row 2: `00:10–00:20`, Row 3: `00:20–00:30`, masing-masing ≤ 10 detik), (4) **Copywriting Voice Over Siap Baca** (≤ 30 detik, sinkron 3 segmen × 10 detik, dilengkapi Mode Baca Teleprompter), serta (5) **Caption Publik** (wajib memuat semboyan resmi `Jogja Lodge - a Place to call home` + hashtag tertarget).
+_Avoid_: Memasukkan sketsa pensil hitam-putih langsung ke Google Flow tanpa foto kamar asli, konten tanpa semboyan resmi di caption

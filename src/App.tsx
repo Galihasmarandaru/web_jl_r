@@ -23,6 +23,7 @@ import {
   CalendarDays,
   Check,
   ChevronsUpDown,
+  Clapperboard,
   ClipboardList,
   Compass,
   ExternalLink,
@@ -45,6 +46,7 @@ import { ContentScheduleView } from "@/components/ContentScheduleView";
 import { CsScriptsView } from "@/components/CsScriptsView";
 import { DiagramView } from "@/components/DiagramView";
 import { FieldPlaybookView } from "@/components/FieldPlaybookView";
+import { GenerateContentView } from "@/components/GenerateContentView";
 import { InstagramTab } from "@/components/InstagramTab";
 import { LoginPage } from "@/components/LoginPage";
 import { PartnersCreatorsView } from "@/components/PartnersCreatorsView";
@@ -122,6 +124,11 @@ const HEADER_VIEW_META: Record<
   "threads-copywriting": {
     group: "Konten Social Media",
     title: "Copywriting Threads",
+  },
+  "generate-content": {
+    group: "Konten Social Media",
+    title: "Generate Konten",
+    badge: "Storyboard · Flow · VO",
   },
   "spiritual-content": {
     group: "Konten Social Media",
@@ -443,6 +450,7 @@ export function App() {
           {(tenant.enabledFeatures.includes("schedule") ||
             tenant.enabledFeatures.includes("content-ideas") ||
             tenant.enabledFeatures.includes("threads-copywriting") ||
+            tenant.enabledFeatures.includes("generate-content") ||
             tenant.enabledFeatures.includes("spiritual-content") ||
             tenant.enabledFeatures.includes("healthy-content")) && (
             <SidebarGroup>
@@ -509,6 +517,27 @@ export function App() {
                           </span>
                           <span className="text-[10px] text-muted-foreground font-normal truncate">
                             Single Post &amp; Utas Siap Copy
+                          </span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
+
+                  {/* MENU: GENERATE KONTEN (STORYBOARD, GOOGLE FLOW & VO) */}
+                  {tenant.enabledFeatures.includes("generate-content") && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={activeView === "generate-content"}
+                        onClick={() => setActiveView("generate-content")}
+                        className="h-11 px-3 font-semibold cursor-pointer"
+                      >
+                        <Clapperboard className="h-4 w-4 shrink-0 text-primary" />
+                        <div className="flex flex-col text-left min-w-0">
+                          <span className="text-xs sm:text-sm font-bold truncate">
+                            Generate Konten
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-normal truncate">
+                            Storyboard, Google Flow &amp; VO
                           </span>
                         </div>
                       </SidebarMenuButton>
@@ -1240,6 +1269,8 @@ export function App() {
                 );
               case "threads-copywriting":
                 return <ThreadsCopywritingView tenant={tenant} />;
+              case "generate-content":
+                return <GenerateContentView tenant={tenant} />;
               case "spiritual-content":
                 return <SpiritualContentView tenant={tenant} />;
               case "healthy-content":

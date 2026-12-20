@@ -4,6 +4,9 @@ import type {
   B2BPartnerItem,
   ClientBriefItem,
   CsReplyScriptItem,
+  GeneratedContentItem,
+  GeneratedProductionStatus,
+  GeneratedRoomCategory,
   HealthyContentItem,
   ManualContentIdeaItem,
   MomentChecklistItem,
@@ -1796,4 +1799,149 @@ export async function deleteHealthyContentFromSupabase(
   id: string
 ): Promise<boolean> {
   return deleteTenantRow("healthy_contents", tenantSlug, id);
+}
+
+/* ==========================================================================
+ * GENERATED CONTENTS (Storyboard 3 Baris + Google Flow Video + Voice Over)
+ * ========================================================================== */
+
+const VALID_GENERATED_ROOM_CATEGORIES: GeneratedRoomCategory[] = [
+  "Standard",
+  "Deluxe",
+  "VIP",
+  "Campuran",
+];
+
+const VALID_GENERATED_PRODUCTION_STATUSES: GeneratedProductionStatus[] = [
+  "Draft",
+  "Siap Rekam",
+  "Sudah Dipost",
+];
+
+function mapGeneratedContentRow(
+  row: Record<string, unknown>
+): GeneratedContentItem {
+  const rawCategory = String(row.room_category ?? "Deluxe");
+  const roomCategory: GeneratedRoomCategory =
+    VALID_GENERATED_ROOM_CATEGORIES.includes(rawCategory as GeneratedRoomCategory)
+      ? (rawCategory as GeneratedRoomCategory)
+      : "Deluxe";
+
+  const rawStatus = String(row.production_status ?? "Siap Rekam");
+  const productionStatus: GeneratedProductionStatus =
+    VALID_GENERATED_PRODUCTION_STATUSES.includes(
+      rawStatus as GeneratedProductionStatus
+    )
+      ? (rawStatus as GeneratedProductionStatus)
+      : "Siap Rekam";
+
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    title: String(row.title ?? ""),
+    roomCategory,
+    platform: String(row.platform ?? "IG Reels / TikTok"),
+    estimatedDuration: String(row.estimated_duration ?? "≤ 30 detik"),
+    productionStatus,
+    narrator: String(row.narrator ?? ""),
+    rowLayout: String(row.row_layout ?? "2 + 2 + 2"),
+    roomReferenceGuide: String(row.room_reference_guide ?? ""),
+    hookSummary: String(row.hook_summary ?? ""),
+    storyboardPrompt: String(row.storyboard_prompt ?? ""),
+    row1VideoPrompt: String(row.row1_video_prompt ?? ""),
+    row2VideoPrompt: String(row.row2_video_prompt ?? ""),
+    row3VideoPrompt: String(row.row3_video_prompt ?? ""),
+    voiceoverScript: String(row.voiceover_script ?? ""),
+    caption: String(row.caption ?? ""),
+    internalNotes: String(row.internal_notes ?? ""),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchGeneratedContentsFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<GeneratedContentItem[] | null> {
+  const rows = await fetchTenantRows("generated_contents", tenantSlug, [
+    { column: "updated_at", ascending: false },
+    { column: "created_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapGeneratedContentRow) : null;
+}
+
+export async function upsertGeneratedContentToSupabase(
+  tenantSlug: TenantSlug,
+  item: {
+    id?: string;
+    title: string;
+    roomCategory: GeneratedRoomCategory;
+    platform?: string;
+    estimatedDuration?: string;
+    productionStatus: GeneratedProductionStatus;
+    narrator?: string;
+    rowLayout?: string;
+    roomReferenceGuide?: string;
+    hookSummary?: string;
+    storyboardPrompt: string;
+    row1VideoPrompt?: string;
+    row2VideoPrompt?: string;
+    row3VideoPrompt?: string;
+    voiceoverScript: string;
+    caption?: string;
+    internalNotes?: string;
+  }
+): Promise<GeneratedContentItem | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  const title = item.title.trim();
+  const storyboardPrompt = item.storyboardPrompt.trim();
+  const voiceoverScript = item.voiceoverScript.trim();
+  if (!title || !storyboardPrompt || !voiceoverScript) return null;
+
+  const payload = {
+    tenant_slug: tenantSlug,
+    title,
+    room_category: item.roomCategory,
+    platform: (item.platform ?? "IG Reels / TikTok").trim() || "IG Reels / TikTok",
+    estimated_duration:
+      (item.estimatedDuration ?? "≤ 30 detik").trim() || "≤ 30 detik",
+    production_status: item.productionStatus,
+    narrator: (item.narrator ?? "").trim(),
+    row_layout: (item.rowLayout ?? "2 + 2 + 2").trim() || "2 + 2 + 2",
+    room_reference_guide: (item.roomReferenceGuide ?? "").trim(),
+    hook_summary: (item.hookSummary ?? "").trim(),
+    storyboard_prompt: storyboardPrompt,
+    row1_video_prompt: (item.row1VideoPrompt ?? "").trim(),
+    row2_video_prompt: (item.row2VideoPrompt ?? "").trim(),
+    row3_video_prompt: (item.row3VideoPrompt ?? "").trim(),
+    voiceover_script: voiceoverScript,
+    caption: (item.caption ?? "").trim(),
+    internal_notes: (item.internalNotes ?? "").trim(),
+  };
+
+  const query =
+    item.id && isUuid(item.id)
+      ? supabase
+          .from("generated_contents")
+          .update(payload)
+          .eq("id", item.id)
+          .eq("tenant_slug", tenantSlug)
+          .select("*")
+          .single()
+      : supabase
+          .from("generated_contents")
+          .insert(payload)
+          .select("*")
+          .single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapGeneratedContentRow(data as Record<string, unknown>);
+}
+
+export async function deleteGeneratedContentFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("generated_contents", tenantSlug, id);
 }

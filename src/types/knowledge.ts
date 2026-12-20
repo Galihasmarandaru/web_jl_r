@@ -10,6 +10,7 @@ export type PortalFeatureKey =
   | "schedule"
   | "content-ideas"
   | "threads-copywriting"
+  | "generate-content"
   | "spiritual-content"
   | "healthy-content"
   | "cs-scripts"
@@ -21,6 +22,37 @@ export type PortalFeatureKey =
   | "assets-inventory"
   | "proposal-generator"
   | "diagram";
+
+export type GeneratedRoomCategory =
+  | "Standard"
+  | "Deluxe"
+  | "VIP"
+  | "Campuran";
+
+export type GeneratedProductionStatus = "Draft" | "Siap Rekam" | "Sudah Dipost";
+
+export interface GeneratedContentItem {
+  id: string;
+  tenantSlug?: TenantSlug;
+  title: string;
+  roomCategory: GeneratedRoomCategory;
+  platform: string;
+  estimatedDuration: string;
+  productionStatus: GeneratedProductionStatus;
+  narrator: string;
+  rowLayout: string;
+  roomReferenceGuide: string;
+  hookSummary: string;
+  storyboardPrompt: string;
+  row1VideoPrompt: string;
+  row2VideoPrompt: string;
+  row3VideoPrompt: string;
+  voiceoverScript: string;
+  caption: string;
+  internalNotes: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
 export type SpiritualStoryStatus = "Konsep" | "Pengalaman Terkonfirmasi";
 export type SpiritualProductionStatus = "Draft" | "Siap Rekam" | "Sudah Dipost";
