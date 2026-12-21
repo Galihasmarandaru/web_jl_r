@@ -94,8 +94,12 @@ create trigger trg_character_profiles_updated_at
   for each row execute function public.set_updated_at();
 
 -- ==============================================================================
--- Seed 2 Starter Character Profiles (Idempotent) for 'jogja-lodge'
+-- Seed / Refresh 2 Starter Character Profiles (Idempotent) for 'jogja-lodge'
 -- ==============================================================================
+
+delete from public.character_profiles
+where tenant_slug = 'jogja-lodge'
+  and name in ('Bella — Smart Casual Krim', 'Raka — Smart Casual Biru Muda');
 
 insert into public.character_profiles (
   tenant_slug,
@@ -133,20 +137,21 @@ CHARACTER IDENTITY (100% IDENTICAL ACROSS ALL 8 FRAMES):
 Hair condition (must stay 100% consistent in length, parting, volume, and silhouette from every angle): neat shoulder-length straight natural black hair with soft middle-side parting, smooth healthy texture falling cleanly around shoulders and back of neck.
 Wearing only a simple plain white crew-neck top visible at the collarbone so the neck and hair silhouette remain completely unobstructed.
 
-EXACT 8 COMPASS ANGLES (360-DEGREE FULL HEAD & HAIR COVERAGE):
-Top Row (left to right):
-1. Front view (0°, straight-on eye level)
-2. Front-Right 3/4 view (45°, facing right)
-3. Right Side Profile (90°, exact right profile)
-4. Back-Right 3/4 view (135°, showing rear right hair fall & ear line)
-Bottom Row (left to right):
-5. Exact Back view (180°, full rear view of hair length, crown, and ends)
-6. Back-Left 3/4 view (225°, showing rear left hair fall)
-7. Left Side Profile (270°, exact left profile)
-8. Front-Left 3/4 view (315°, facing left)
+EXACT 8 COMPASS ANGLES (360-DEGREE FULL HEAD & HAIR COVERAGE — NO DUPLICATE ANGLES):
+Top Row — Row 1 (turning clockwise toward the RIGHT edge of the frame, left to right):
+1. Row 1, Col 1 — Front View (0°): Looking straight at the camera, both ears equally visible.
+2. Row 1, Col 2 — Front-Right 3/4 View (45°): Head turned 45° toward the RIGHT edge of the frame (nose pointing RIGHT, RIGHT ear clearly visible, left ear mostly hidden).
+3. Row 1, Col 3 — Right Side Profile (90°): Pure side profile facing strictly toward the RIGHT edge of the frame (nose pointing RIGHT, ONLY RIGHT ear visible).
+4. Row 1, Col 4 — Rear-Right 3/4 View (135°): Head turned away toward the RIGHT edge of the frame (back of head dominant, jawline/cheek receding toward the RIGHT edge, ONLY RIGHT ear visible, left ear completely hidden).
+
+Bottom Row — Row 2 (continuing around the back toward the LEFT edge of the frame, left to right):
+5. Row 2, Col 1 — Exact Back View (180°): Full dead-center rear view of the head, crown, and back hairline, both ears barely visible symmetrically, ZERO face visible.
+6. Row 2, Col 2 — Rear-Left 3/4 View (225°): STRICTLY the horizontal mirror opposite of Row 1 Col 4! Head turned away toward the LEFT edge of the frame (back-left of head dominant, jawline/cheek receding toward the LEFT edge, ONLY the LEFT ear visible, RIGHT ear completely hidden — DO NOT face right and DO NOT duplicate Row 1 Col 4).
+7. Row 2, Col 3 — Left Side Profile (270°): Pure side profile facing strictly toward the LEFT edge of the frame (nose pointing LEFT, ONLY LEFT ear visible).
+8. Row 2, Col 4 — Front-Left 3/4 View (315°): Head turned 45° toward the LEFT edge of the frame (nose pointing LEFT, LEFT ear clearly visible, right ear mostly hidden).
 
 STYLE & CONSISTENCY RULES:
-Photorealistic 85mm studio portrait photography, consistent camera distance, identical head scale, identical lighting and skin tone across all 8 views, neutral relaxed expression, crisp hair strands, no text labels, no watermarks, no extra props.$h1$,
+Photorealistic 85mm studio portrait photography, consistent camera distance, identical head scale, identical lighting and skin tone across all 8 views, neutral relaxed expression, crisp hair strands, every single one of the 8 frames MUST show a distinct unique angle (strictly verify Row 2 Col 2 faces LEFT showing the LEFT ear, opposite of Row 1 Col 4), no text labels, no watermarks, no extra props.$h1$,
   $b1$Using the attached 8-angle head-and-hair turnaround image as the STRICT facial and hair identity reference, create ONE ultra-sharp photorealistic full-body 3-view character proportion and outfit reference sheet (horizontal 16:9 layout, 3 equal vertical panels side by side: Front View, Side Profile View, Back View) on a plain light neutral studio grey background with soft even studio lighting.
 
 IDENTITY LOCK:
@@ -204,20 +209,21 @@ CHARACTER IDENTITY (100% IDENTICAL ACROSS ALL 8 FRAMES):
 Hair condition (must stay 100% consistent in length, parting, fade/taper, and silhouette from every angle): neat short tapered black hair with clean side parting, lightly textured top, tidy tapered sides and nape.
 Wearing only a simple plain white crew-neck top visible at the collarbone so the neck and hairline remain completely unobstructed.
 
-EXACT 8 COMPASS ANGLES (360-DEGREE FULL HEAD & HAIR COVERAGE):
-Top Row (left to right):
-1. Front view (0°, straight-on eye level)
-2. Front-Right 3/4 view (45°, facing right)
-3. Right Side Profile (90°, exact right profile)
-4. Back-Right 3/4 view (135°, showing rear right hair taper & ear line)
-Bottom Row (left to right):
-5. Exact Back view (180°, full rear view of hair crown and clean nape taper)
-6. Back-Left 3/4 view (225°, showing rear left hair taper)
-7. Left Side Profile (270°, exact left profile)
-8. Front-Left 3/4 view (315°, facing left)
+EXACT 8 COMPASS ANGLES (360-DEGREE FULL HEAD & HAIR COVERAGE — NO DUPLICATE ANGLES):
+Top Row — Row 1 (turning clockwise toward the RIGHT edge of the frame, left to right):
+1. Row 1, Col 1 — Front View (0°): Looking straight at the camera, both ears equally visible.
+2. Row 1, Col 2 — Front-Right 3/4 View (45°): Head turned 45° toward the RIGHT edge of the frame (nose pointing RIGHT, RIGHT ear clearly visible, left ear mostly hidden).
+3. Row 1, Col 3 — Right Side Profile (90°): Pure side profile facing strictly toward the RIGHT edge of the frame (nose pointing RIGHT, ONLY RIGHT ear visible).
+4. Row 1, Col 4 — Rear-Right 3/4 View (135°): Head turned away toward the RIGHT edge of the frame (back of head dominant, jawline/cheek receding toward the RIGHT edge, ONLY RIGHT ear visible, left ear completely hidden).
+
+Bottom Row — Row 2 (continuing around the back toward the LEFT edge of the frame, left to right):
+5. Row 2, Col 1 — Exact Back View (180°): Full dead-center rear view of the head, crown, and back hairline, both ears barely visible symmetrically, ZERO face visible.
+6. Row 2, Col 2 — Rear-Left 3/4 View (225°): STRICTLY the horizontal mirror opposite of Row 1 Col 4! Head turned away toward the LEFT edge of the frame (back-left of head dominant, jawline/cheek receding toward the LEFT edge, ONLY the LEFT ear visible, RIGHT ear completely hidden — DO NOT face right and DO NOT duplicate Row 1 Col 4).
+7. Row 2, Col 3 — Left Side Profile (270°): Pure side profile facing strictly toward the LEFT edge of the frame (nose pointing LEFT, ONLY LEFT ear visible).
+8. Row 2, Col 4 — Front-Left 3/4 View (315°): Head turned 45° toward the LEFT edge of the frame (nose pointing LEFT, LEFT ear clearly visible, right ear mostly hidden).
 
 STYLE & CONSISTENCY RULES:
-Photorealistic 85mm studio portrait photography, consistent camera distance, identical head scale, identical lighting and skin tone across all 8 views, neutral relaxed expression, crisp hair texture, no text labels, no watermarks, no extra props.$h2$,
+Photorealistic 85mm studio portrait photography, consistent camera distance, identical head scale, identical lighting and skin tone across all 8 views, neutral relaxed expression, crisp hair texture, every single one of the 8 frames MUST show a distinct unique angle (strictly verify Row 2 Col 2 faces LEFT showing the LEFT ear, opposite of Row 1 Col 4), no text labels, no watermarks, no extra props.$h2$,
   $b2$Using the attached 8-angle head-and-hair turnaround image as the STRICT facial and hair identity reference, create ONE ultra-sharp photorealistic full-body 3-view character proportion and outfit reference sheet (horizontal 16:9 layout, 3 equal vertical panels side by side: Front View, Side Profile View, Back View) on a plain light neutral studio grey background with soft even studio lighting.
 
 IDENTITY LOCK:
