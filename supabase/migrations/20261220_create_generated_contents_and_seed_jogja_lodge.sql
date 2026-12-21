@@ -601,32 +601,46 @@ EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pi
 ATTACH_FILE: deluxe/vertical-9x16/deluxe-bed-headboard-curtain-9x16.jpg
 PROMPT:
 EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, grey bedding, pillows, two-tone vertical headboard, nightstand, wall outlet, and lighting in their exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert the exact same woman Bella (same face, shoulder-length black hair, cream cardigan over white t-shirt, khaki trousers) seated comfortably on the edge of the bed looking warmly toward the camera with a genuine relaxed smile, keeping open wall/headboard space above her head clean for text overlay added later. Match exact room lighting and soft shadows on the bedding. Vertical 9:16 photograph, no text, no watermark.$sb1$,
-  $v1_r1$Mode: Google Flow (Frames to Video — attach Nano Banana 3 Scene 1 keyframe as Start Frame for Clip 1A [5s], and Scene 2 keyframe as Start Frame for Clip 1B [5s]).
+  $v1_r1$Mode: Google Flow (Ingredients to Video — Ratio 9:16 Portrait).
+Attach in exact order (2 images from Nano Banana 3):
+- Image 1 = Hasil Scene 1 (Outdoor Bukit Pengilon)
+- Image 2 = Hasil Scene 2 (Sidewalk Jogja)
 
-- Clip 1A (00:00–00:05 · Start Frame = Scene 1): Static tripod camera on Bukit Pengilon hilltop; breeze moves Bella's hair and grass gently as she turns her head slightly with a peaceful smile overlooking the sea.
-- Clip 1B (00:05–00:10 · Start Frame = Scene 2): Steady eye-level shot; Bella walks slowly forward along the city sidewalk looking mildly tired after work, holding her crossbody bag strap.
+Create ONE continuous 10-second realistic vertical 9:16 video sequence using ONLY the 2 attached Scene images:
+- Shot 1 (00:00–00:05 · Strictly match Image 1 / Hasil Scene 1): Static tripod camera on Bukit Pengilon hilltop; breeze gently moves the subject's hair and grass while turning their head slightly with a peaceful smile overlooking the sea.
+- Shot 2 (00:05–00:10 · Clean cut, strictly match Image 2 / Hasil Scene 2): Steady eye-level shot; the exact same subject walks calmly forward along the Yogyakarta city sidewalk looking mildly tired after work, holding their bag strap.
 
-Duration: 5 seconds each (total 10s). Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, exact wardrobe consistency, no morphing.$v1_r1$,
-  $v1_r2$Mode: Google Flow (Frames to Video — attach Nano Banana 3 Scene 3 keyframe as Start Frame & Scene 4 keyframe as End Frame for Clip 2A [6s], then Scene 5 keyframe as Start Frame for Clip 2B [4s]).
-
-ABSOLUTE STATIC CAMERA & PIXEL-LOCKED ROOM (ZERO LAYOUT SHIFT):
-100% locked-off static tripod camera identical to the attached Start/End Frames. Keep the entire room, walls, glossy marble floor, bedding, wardrobe, built-in desk, black fridge, microwave, royal-blue sofa, AC, and wooden TV partition completely frozen and motionless.
-STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY Bella moves naturally inside the fixed room.
-
-- Clip 2A (00:10–00:16 · Start = Scene 3, End = Scene 4): Bella gently places her crossbody bag on the built-in desk, exhales with relief, then steps calmly over to the black mini-fridge and opens it to take out a chilled drink.
-- Clip 2B (00:16–00:20 · Start = Scene 5): Bella settles comfortably onto the royal-blue velvet sofa holding her warm mug, relaxing her shoulders with a gentle smile.
-
-Duration: 10 seconds total. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v1_r2$,
-  $v1_r3$Mode: Google Flow (Frames to Video — attach Nano Banana 3 Scene 6 keyframe as Start Frame for Clip 3A [5s], and Scene 7 keyframe as Start Frame for Clip 3B [5s]).
+Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, exact character and wardrobe consistency across both shots, no morphing.$v1_r1$,
+  $v1_r2$Mode: Google Flow (Ingredients to Video — Ratio 9:16 Portrait).
+Attach in exact order (3 images from Nano Banana 3):
+- Image 1 = Hasil Scene 3 (Deluxe Desk Area — deluxe-wide-bed-wardrobe-desk-fridge-9x16.jpg)
+- Image 2 = Hasil Scene 4 (Deluxe Fridge Area — deluxe-wide-bed-wardrobe-desk-fridge-9x16.jpg)
+- Image 3 = Hasil Scene 5 (Deluxe Blue Sofa — deluxe-living-sofa-blue-partition-tv-9x16.jpg)
 
 ABSOLUTE STATIC CAMERA & PIXEL-LOCKED ROOM (ZERO LAYOUT SHIFT):
-100% locked-off static tripod camera identical to the attached Start Frames. Keep the entire room, walls, marble floor, royal-blue sofa, wooden partition, grey bed, two-tone headboard, and lighting completely frozen and motionless.
-STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY Bella moves naturally with subtle realistic motion.
+100% locked-off static tripod camera identical to each attached Scene image. Keep the entire room, walls, glossy white marble floor, bedding, wardrobe, built-in desk, black fridge, microwave, royal-blue velvet sofa, AC unit, and wooden slatted TV partition completely frozen and motionless.
+STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY the human subject moves naturally inside each fixed room frame.
 
-- Clip 3A (00:20–00:25 · Start = Scene 6): Bella leans back peacefully on the royal-blue sofa, takes a small relaxed sip from her warm mug, and exhales comfortably while looking ahead.
-- Clip 3B (00:25–00:30 · Start = Scene 7): Seated on the edge of the grey bed, Bella rests her hand softly on the blanket and smiles warmly and welcomingly toward the camera with subtle natural breathing and blinking.
+Create ONE 10-second realistic vertical 9:16 video sequence following the 3 attached Scene images:
+- Shot 1 (00:00–00:03 · Strictly match Image 1 / Hasil Scene 3): Subject gently places their bag onto the built-in desk under the warm spotlight and exhales with a relieved smile while the room stays 100% motionless.
+- Shot 2 (00:03–00:06 · Smooth continuation to Image 2 / Hasil Scene 4 in the exact same frozen frame): Subject steps over to the black mini-fridge, smoothly opens the door to reach for a cold drink, and smiles comfortably.
+- Shot 3 (00:06–00:10 · Clean cut, strictly match Image 3 / Hasil Scene 5): Subject settles comfortably onto the royal-blue velvet sofa holding a warm ceramic mug, relaxing their shoulders with a calm smile.
 
-Duration: 5 seconds each (total 10s). Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v1_r3$,
+Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v1_r2$,
+  $v1_r3$Mode: Google Flow (Ingredients to Video — Ratio 9:16 Portrait).
+Attach in exact order (2 images from Nano Banana 3):
+- Image 1 = Hasil Scene 6 (Deluxe Blue Sofa — deluxe-living-sofa-blue-partition-tv-9x16.jpg)
+- Image 2 = Hasil Scene 7 (Deluxe Bed & Headboard — deluxe-bed-headboard-curtain-9x16.jpg)
+
+ABSOLUTE STATIC CAMERA & PIXEL-LOCKED ROOM (ZERO LAYOUT SHIFT):
+100% locked-off static tripod camera identical to each attached Scene image. Keep the entire room, walls, marble floor, royal-blue sofa, wooden partition, grey bed, two-tone headboard, nightstand, and lighting completely frozen and motionless.
+STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY the human subject moves naturally with subtle realistic motion.
+
+Create ONE 10-second realistic vertical 9:16 closing sequence following the 2 attached Scene images:
+- Shot 1 (00:00–00:05 · Strictly match Image 1 / Hasil Scene 6): Subject leans back peacefully on the royal-blue velvet sofa, takes a relaxed sip from the warm mug, and exhales comfortably.
+- Shot 2 (00:05–00:10 · Clean cut, strictly match Image 2 / Hasil Scene 7): Seated on the edge of the grey bed, subject rests one hand softly on the blanket and smiles warmly and welcomingly toward the camera with subtle natural breathing and blinking.
+
+Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v1_r3$,
   $vo1$[00:00–00:10 · Row 1 / Scene 1–2]
 Healing ke Bukit Pengilon itu sebulan sekali. Tapi kamar tempat kamu pulang dan melepas lelah, itu kamu temui setiap malam.
 
@@ -642,7 +656,7 @@ Tag temanmu yang lagi cari kost nyaman di Jogja, atau klik link bio buat janjian
 Jogja Lodge - a Place to call home
 
 #JogjaLodge #TinggalDiJogja #KostNyamanJogja #KostEksklusifJogja #KostRasaHotel #InfoKostJogja #KostSleman #ExploreJogja$cap1$,
-  E'Referensi Kelola Ide Konten: ID #22 ("Healing ke Jogja vs Pulang ke Kamar: Kenapa Ini Lebih Penting").\nAlur Akurasi 99%: Direct Photo Edit per Scene di Nano Banana 3 (pakai foto vertical-9x16/ 2250×4000 px) → Google Flow Frames to Video (Start Frame / Start+End Frame) dengan kamera tripod statis.\nOutfit Terkunci: Kardigan rajut krem + kaus putih polos + celana kain khaki + tas selempang kecil.'
+  E'Referensi Kelola Ide Konten: ID #22 ("Healing ke Jogja vs Pulang ke Kamar: Kenapa Ini Lebih Penting").\nAlur Akurasi 99%: Direct Photo Edit per Scene di Nano Banana 3 (pakai foto vertical-9x16/ 2250×4000 px) → Google Flow Ingredients to Video (1 prompt utuh per Row, attach gambar Hasil Scene berurutan) dengan kamera tripod statis.\nOutfit Terkunci: Mengikuti karakter aktif di Tab Studio Karakter.'
 ),
 (
   'jogja-lodge',
@@ -689,33 +703,46 @@ EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pi
 ATTACH_FILE: vip/vertical-9x16/vip-desk-mirror-9x16.jpg
 PROMPT:
 EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, walls, glossy white marble floor, frosted glass door, built-in walnut desk with spotlight, cabinets, and every object in its exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert the exact same man Raka (same face, short black hair, light-blue short-sleeve button-up shirt, dark grey chinos, wristwatch) standing comfortably on the open glossy marble floor near the built-in desk, gesturing welcomingly with one open hand while smiling warmly toward the camera, leaving clean upper wall space for post-production text overlay. Match exact room lighting and floor reflections/shadows. Vertical 9:16 photograph, no text, no watermark.$sb2$,
-  $v2_r1$Mode: Google Flow (Frames to Video — attach Nano Banana 3 Scene 1 keyframe as Start Frame for Clip 1A [5s], and Scene 2 keyframe as Start Frame for Clip 1B [5s]).
+  $v2_r1$Mode: Google Flow (Ingredients to Video — Ratio 9:16 Portrait).
+Attach in exact order (2 images from Nano Banana 3):
+- Image 1 = Hasil Scene 1 (Minimalist Desk)
+- Image 2 = Hasil Scene 2 (Apartment Elevator Lobby)
 
-- Clip 1A (00:00–00:05 · Start = Scene 1): Static camera; Raka taps a calculator lightly beside his laptop and raises an eyebrow thoughtfully toward the camera.
-- Clip 1B (00:05–00:10 · Start = Scene 2): Static camera; Raka glances down at his wristwatch and exhales mildly while waiting outside the crowded elevator lobby.
+Create ONE continuous 10-second realistic vertical 9:16 video sequence using ONLY the 2 attached Scene images:
+- Shot 1 (00:00–00:05 · Strictly match Image 1 / Hasil Scene 1): Static camera; subject taps a calculator lightly beside the open laptop and raises an eyebrow thoughtfully toward the camera.
+- Shot 2 (00:05–00:10 · Clean cut, strictly match Image 2 / Hasil Scene 2): Static camera; subject glances down at their wristwatch and exhales mildly while waiting outside the crowded apartment elevator lobby.
 
-Duration: 5 seconds each (total 10s). Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, exact wardrobe consistency, no morphing.$v2_r1$,
-  $v2_r2$Mode: Google Flow (Frames to Video — generate 3 short static clips from each exact room category keyframe: Clip 2A [3.5s, Start = Scene 3 Standard], Clip 2B [3.5s, Start = Scene 4 Deluxe], Clip 2C [3s, Start = Scene 5 VIP]).
+Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, exact character and wardrobe consistency, no morphing.$v2_r1$,
+  $v2_r2$Mode: Google Flow (Ingredients to Video — Ratio 9:16 Portrait).
+Attach in exact order (3 images from Nano Banana 3):
+- Image 1 = Hasil Scene 3 (Standard Room — standard-wide-bed-tv-fridge-9x16.jpg)
+- Image 2 = Hasil Scene 4 (Deluxe Room — deluxe-living-sofa-blue-partition-tv-9x16.jpg)
+- Image 3 = Hasil Scene 5 (VIP Private Kitchenette — vip-kitchenette-9x16.jpg)
 
 ABSOLUTE STATIC CAMERA & PIXEL-LOCKED ROOMS (ZERO LAYOUT SHIFT):
-Every clip uses a 100% locked-off static tripod camera identical to its attached Start Frame. Keep 100% of the room architecture, walls, marble floor, and every piece of furniture completely frozen and motionless.
-STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY Raka moves naturally inside each fixed room.
+Every shot uses a 100% locked-off static tripod camera identical to its attached Scene image. Keep 100% of each room's architecture, walls, marble floor, and every piece of furniture completely frozen and motionless — DO NOT blend features across Standard, Deluxe, and VIP rooms.
+STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY the human subject moves naturally inside each fixed room.
 
-- Clip 2A (00:10–00:13.5 · Start = Scene 3 Standard): Raka looks around the Standard Room approvingly with a subtle nod while standing calmly on the marble floor.
-- Clip 2B (00:13.5–00:17 · Start = Scene 4 Deluxe): Seated on the royal-blue velvet sofa, Raka types smoothly on his laptop and smiles comfortably.
-- Clip 2C (00:17–00:20 · Start = Scene 5 VIP): Standing inside the VIP private kitchenette, Raka gently pours hot coffee into a mug on the black granite counter with a pleased smile.
+Create ONE 10-second realistic vertical 9:16 room showcase following the 3 attached Scene images:
+- Shot 1 (00:00–00:03 · Strictly match Image 1 / Hasil Scene 3 Standard Room): Subject looks around the Standard Room approvingly with a subtle nod while standing calmly on the white marble floor.
+- Shot 2 (00:03–00:07 · Clean cut, strictly match Image 2 / Hasil Scene 4 Deluxe Room): Seated on the royal-blue velvet sofa, subject types smoothly on the laptop and smiles comfortably.
+- Shot 3 (00:07–00:10 · Clean cut, strictly match Image 3 / Hasil Scene 5 VIP Kitchenette): Standing inside the VIP private kitchenette, subject gently pours hot coffee into a mug on the black granite counter with a pleased smile.
 
-Duration: 10 seconds total across 3 room clips. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v2_r2$,
-  $v2_r3$Mode: Google Flow (Frames to Video — attach Nano Banana 3 Scene 6 keyframe as Start Frame for Clip 3A [5s], and Scene 7 keyframe as Start Frame for Clip 3B [5s]).
+Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v2_r2$,
+  $v2_r3$Mode: Google Flow (Ingredients to Video — Ratio 9:16 Portrait).
+Attach in exact order (2 images from Nano Banana 3):
+- Image 1 = Hasil Scene 6 (Deluxe Blue Sofa — deluxe-living-sofa-blue-partition-tv-9x16.jpg)
+- Image 2 = Hasil Scene 7 (VIP Desk & Marble Floor — vip-desk-mirror-9x16.jpg)
 
 ABSOLUTE STATIC CAMERA & PIXEL-LOCKED ROOM (ZERO LAYOUT SHIFT):
-100% locked-off static tripod camera identical to each attached Start Frame. Keep the entire room, walls, marble floor, royal-blue sofa, built-in desk, frosted door, and lighting completely frozen and motionless.
-STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY Raka moves naturally.
+100% locked-off static tripod camera identical to each attached Scene image. Keep the entire room, walls, marble floor, royal-blue sofa, built-in desk, frosted door, and lighting completely frozen and motionless.
+STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY the human subject moves naturally.
 
-- Clip 3A (00:20–00:25 · Start = Scene 6 Deluxe): Seated on the royal-blue sofa, Raka smoothly closes his small notebook and nods confidently toward the camera.
-- Clip 3B (00:25–00:30 · Start = Scene 7 VIP): Standing on the open marble floor in the VIP Room, Raka gestures welcomingly with an open palm and smiles warmly toward the camera.
+Create ONE 10-second realistic vertical 9:16 closing sequence following the 2 attached Scene images:
+- Shot 1 (00:00–00:05 · Strictly match Image 1 / Hasil Scene 6 Deluxe Room): Seated on the royal-blue velvet sofa, subject smoothly closes a small notebook and nods confidently toward the camera.
+- Shot 2 (00:05–00:10 · Clean cut, strictly match Image 2 / Hasil Scene 7 VIP Room): Standing on the open marble floor in the VIP Room, subject gestures welcomingly with an open palm and smiles warmly toward the camera.
 
-Duration: 5 seconds each (total 10s). Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v2_r3$,
+Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v2_r3$,
   $vo2$[00:00–00:10 · Row 1 / Scene 1–2]
 Sewa apartemen di Jogja memang kelihatan modern, tapi biaya IPL, perawatan, sampai antre lift tiap hari ternyata lumayan kerasa.
 
@@ -731,7 +758,7 @@ Simpan video ini buat bahan pertimbangan, lalu klik link WA di bio kalau mau tan
 Jogja Lodge - a Place to call home
 
 #JogjaLodge #ApartemenVsKost #KostEksklusifJogja #HunianJogja #KostFullFurnishedJogja #InfoKostJogja #KostSleman #PekerjaJogja$cap2$,
-  E'Referensi Kelola Ide Konten: ID #29 ("Carousel: Sewa Apartemen vs Kost Eksklusif Jogja — Mana Lebih Masuk Akal?").\nAlur Akurasi 99%: Direct Photo Edit per Scene di Nano Banana 3 (pakai foto vertical-9x16/ Standard, Deluxe, VIP) → Google Flow Frames to Video (1 Start Frame per kategori kamar, kamera tripod statis).\nOutfit Terkunci: Kemeja kasual biru muda polos + celana chino abu-abu tua + jam tangan.'
+  E'Referensi Kelola Ide Konten: ID #29 ("Carousel: Sewa Apartemen vs Kost Eksklusif Jogja — Mana Lebih Masuk Akal?").\nAlur Akurasi 99%: Direct Photo Edit per Scene di Nano Banana 3 (pakai foto vertical-9x16/ Standard, Deluxe, VIP) → Google Flow Ingredients to Video (1 prompt utuh per Row, attach gambar Hasil Scene berurutan) dengan kamera tripod statis.\nOutfit Terkunci: Mengikuti karakter aktif di Tab Studio Karakter.'
 );
 
 commit;
