@@ -85,21 +85,21 @@ const ROOM_BADGE_STYLE: Record<GeneratedRoomCategory, string> = {
 const WORKFLOW_STEPS = [
   {
     step: "1",
-    title: "Pilih Foto Asli Kamar (Standard / Deluxe / VIP)",
+    title: "Siapkan Foto Vertikal 9:16 (Standard / Deluxe / VIP)",
     description:
-      "Siapkan foto asli kamar vertikal 9:16 (atau 3:4) yang terang, rapi, dan tanpa teks sesuai kategori kamar pada kartu materi. Jika menampilkan lebih dari satu tipe, beri urutan lampiran (Gambar 1 = Standard, Gambar 2 = Deluxe, Gambar 3 = VIP).",
+      "Gunakan foto crop vertikal 9:16 (2250×4000 px) dari folder vertical-9x16/ agar rasio input sudah 100% vertikal — mencegah AI memampatkan atau mengarang ruangan lewat outpainting.",
   },
   {
     step: "2",
-    title: "Generate Storyboard Fotorealistik 3 Baris (Nano Banana 3)",
+    title: "Direct Photo Edit per Scene di Nano Banana 3",
     description:
-      "Klik Copy Storyboard lalu tempel ke Nano Banana 3 sambil melampirkan foto asli kamar. Nano Banana 3 merender panel fotorealistik berwarna langsung di atas foto kamar asli dengan tata letak 100% statis (1–3 scene per baris: Baris 1 00:00–00:10, Baris 2 00:10–00:20, Baris 3 00:20–00:30).",
+      "JANGAN membuat grid 7 panel sekaligus. Attach HANYA 1 foto vertikal 9:16 sesuai nama file di tiap kartu Scene, lalu klik Copy Scene dan tempel ke Nano Banana 3. Pixel ruangan terkunci 99% — hanya orang yang dimasukkan.",
   },
   {
     step: "3",
-    title: "Generate 3 Clip Video di Google Flow (Kamera Statis)",
+    title: "Generate Video di Google Flow (Frames to Video)",
     description:
-      "Potong panel fotorealistik berwarna dari Nano Banana 3, lalu masukkan ke Google Flow (Frames to Video / Ingredients to Video) bersama Foto Asli Kamar. Tempel Prompt Video Row 1–3 (masing-masing ≤ 10 detik) — kamera & layout kamar dikunci 100% statis, hanya posisi orang yang bergerak.",
+      "Masukkan Keyframe hasil edit Nano Banana 3 sebagai Start Frame (dan End Frame bila 2 scene memakai foto yang sama) di Google Flow → Frames to Video, lalu tempel Prompt Video Row 1–3 dengan kamera statis tripod.",
   },
   {
     step: "4",
@@ -111,9 +111,31 @@ const WORKFLOW_STEPS = [
     step: "5",
     title: "Gabung Video, Audio VO & Caption Publik",
     description:
-      "Satukan hasil 3 clip Google Flow di CapCut / Reels Editor, pasangkan rekaman Voice Over, tambahkan teks Hook & CTA yang tajam, lalu salin Caption Publik dari kartu untuk langsung dipublikasikan.",
+      "Satukan hasil clip Google Flow di CapCut / Reels Editor, pasangkan rekaman Voice Over, tambahkan teks Hook & CTA yang tajam, lalu salin Caption Publik dari kartu untuk langsung dipublikasikan.",
   },
 ] as const;
+
+interface ParsedScenePrompt {
+  header: string;
+  attachFile: string;
+  prompt: string;
+}
+
+function parseScenePrompts(raw: string): ParsedScenePrompt[] {
+  const regex =
+    /===\s*([^=\n]+?)\s*===\s*\n(?:ATTACH_FILE:\s*(.+?)\s*\n)?PROMPT:\s*\n([\s\S]*?)(?=\n===\s*[^=\n]+?\s*===|$)/g;
+  const scenes: ParsedScenePrompt[] = [];
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(raw)) !== null) {
+    const header = match[1]?.trim() ?? "";
+    const attachFile = match[2]?.trim() ?? "";
+    const prompt = match[3]?.trim() ?? "";
+    if (header && prompt) {
+      scenes.push({ header, attachFile, prompt });
+    }
+  }
+  return scenes;
+}
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
@@ -526,9 +548,9 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
             <div className="rounded-xl border border-amber-300/70 bg-amber-50/70 dark:bg-amber-950/25 dark:border-amber-800/60 px-3.5 py-2.5 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
               <ImageIcon className="h-4 w-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
               <div className="space-y-0.5">
-                <span className="font-bold">Tips Kunci Layout Statis di Google Flow (Zero Layout Shift): </span>
+                <span className="font-bold">Tips Akurasi 99% Pixel Asli (Direct Photo Edit · Zero Layout Shift): </span>
                 <span>
-                  Pakai <strong>Nano Banana 3</strong> untuk menghasilkan panel storyboard <strong>fotorealistik berwarna</strong> di atas foto asli kamar (Standard / Deluxe / VIP), lalu masukkan potongan panel + foto asli kamar ke <strong>Google Flow</strong>. Prompt sudah mengunci <strong>kamera tripod statis 100% persis foto</strong> (tanpa pan/tilt/zoom/putar sudut) agar tata letak ruangan <strong>tidak berubah sama sekali — hanya posisi orang yang bergerak</strong>.
+                  Gunakan foto dari folder <strong>vertical-9x16/</strong> (1 foto = 1 kali generate <strong>Direct Photo Edit</strong> di <strong>Nano Banana 3</strong>, tanpa grid &amp; tanpa teks) agar 99% pixel ruangan asli tidak bergeser sedikit pun — hanya orang yang masuk. Lalu masukkan Keyframe hasilnya langsung sebagai <strong>Start Frame</strong> di <strong>Google Flow (Frames to Video)</strong> dengan kamera tripod statis.
                 </span>
               </div>
             </div>
@@ -765,7 +787,7 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                         className="text-xs gap-1.5"
                       >
                         <FileImage className="h-3.5 w-3.5" />
-                        Prompt Storyboard
+                        Keyframe per Scene (Nano Banana 3)
                       </TabsTrigger>
                       <TabsTrigger value="video" className="text-xs gap-1.5">
                         <Video className="h-3.5 w-3.5" />
@@ -816,7 +838,7 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                       </div>
                     </TabsContent>
 
-                    {/* TAB 2: PROMPT STORYBOARD */}
+                    {/* TAB 2: PROMPT KEYFRAME PER SCENE (NANO BANANA 3 · DIRECT PHOTO EDIT) */}
                     <TabsContent
                       value="storyboard"
                       className="mt-0 space-y-3"
@@ -825,7 +847,7 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                         <div className="rounded-xl border border-primary/25 bg-primary/5 p-3.5 space-y-1">
                           <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
                             <ImageIcon className="h-3.5 w-3.5 text-primary" />
-                            Foto Referensi Kamar yang Wajib Dilampirkan
+                            Daftar Foto Vertikal 9:16 yang Wajib Dilampirkan (1 Foto per Scene)
                           </div>
                           <p className="text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
                             {item.roomReferenceGuide}
@@ -833,40 +855,112 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                         </div>
                       )}
 
-                      <pre className="rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground max-h-80 overflow-y-auto">
-                        {item.storyboardPrompt}
-                      </pre>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                        <span>
-                          Tempel ke Nano Banana 3 bersama foto asli kamar sesuai
-                          panduan di atas untuk storyboard fotorealistik berwarna
-                          (3 baris · 1–3 scene per baris).
-                        </span>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-7 text-xs gap-1"
-                          onClick={() =>
-                            triggerCopy(`sb-${item.id}`, item.storyboardPrompt)
-                          }
-                        >
-                          {promptCopied ? (
-                            <Check className="h-3.5 w-3.5" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
-                          {promptCopied ? "Tersalin" : "Salin Prompt Storyboard"}
-                        </Button>
-                      </div>
+                      {(() => {
+                        const parsedScenes = parseScenePrompts(
+                          item.storyboardPrompt
+                        );
+                        if (parsedScenes.length > 0) {
+                          return (
+                            <div className="space-y-3">
+                              {parsedScenes.map((scene, idx) => {
+                                const sceneCopyKey = `scene-${idx}-${item.id}`;
+                                const isSceneCopied =
+                                  copiedKey === sceneCopyKey;
+                                return (
+                                  <div
+                                    key={`${scene.header}-${idx}`}
+                                    className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2"
+                                  >
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                        <Badge
+                                          variant="secondary"
+                                          className="text-[10px] font-bold"
+                                        >
+                                          {scene.header}
+                                        </Badge>
+                                        {scene.attachFile && (
+                                          <span className="inline-flex items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-mono font-semibold text-foreground break-all">
+                                            <ImageIcon className="h-3 w-3 shrink-0 text-primary" />
+                                            Attach: {scene.attachFile}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <Button
+                                        size="sm"
+                                        variant={
+                                          isSceneCopied ? "default" : "outline"
+                                        }
+                                        className="h-7 text-xs gap-1 font-semibold shrink-0"
+                                        onClick={() =>
+                                          triggerCopy(
+                                            sceneCopyKey,
+                                            scene.prompt
+                                          )
+                                        }
+                                      >
+                                        {isSceneCopied ? (
+                                          <Check className="h-3.5 w-3.5" />
+                                        ) : (
+                                          <Copy className="h-3.5 w-3.5" />
+                                        )}
+                                        {isSceneCopied
+                                          ? "Tersalin"
+                                          : `Copy Scene ${idx + 1}`}
+                                      </Button>
+                                    </div>
+                                    <pre className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground bg-background/80 rounded-lg border border-border/60 p-3">
+                                      {scene.prompt}
+                                    </pre>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <>
+                            <pre className="rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground max-h-80 overflow-y-auto">
+                              {item.storyboardPrompt}
+                            </pre>
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                              <span>
+                                Tempel ke Nano Banana 3 bersama foto asli kamar sesuai
+                                panduan di atas.
+                              </span>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 text-xs gap-1"
+                                onClick={() =>
+                                  triggerCopy(
+                                    `sb-${item.id}`,
+                                    item.storyboardPrompt
+                                  )
+                                }
+                              >
+                                {promptCopied ? (
+                                  <Check className="h-3.5 w-3.5" />
+                                ) : (
+                                  <Copy className="h-3.5 w-3.5" />
+                                )}
+                                {promptCopied
+                                  ? "Tersalin"
+                                  : "Salin Prompt Utuh"}
+                              </Button>
+                            </div>
+                          </>
+                        );
+                      })()}
                     </TabsContent>
 
                     {/* TAB 3: PROMPT GOOGLE FLOW (3 ROW) */}
                     <TabsContent value="video" className="mt-0 space-y-3">
                       <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
-                        Buka <strong>Google Flow → Ingredients to Video</strong>,
-                        unggah <strong>foto asli kamar ({item.roomCategory})</strong>{" "}
-                        beserta potongan baris storyboard terkait, lalu tempel prompt
-                        masing-masing Row di bawah ini (maks 10 detik per Row).
+                        Buka <strong>Google Flow → Frames to Video</strong>,
+                        unggah <strong>Keyframe 9:16 hasil Direct Edit Nano Banana 3</strong>{" "}
+                        sebagai <strong>Start Frame</strong> (dan End Frame bila 2 scene memakai foto kamar yang sama), lalu tempel prompt Row di bawah ini (maks 10 detik per Row, kamera tripod statis).
                       </div>
 
                       {[

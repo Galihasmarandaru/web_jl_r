@@ -524,9 +524,17 @@ create policy "Tenant user can delete own cs_reply_scripts"
   );
 
 -- ==============================================================================
--- Seed 2 Paket Contoh Awal Siap Pakai (Idempotent) untuk 'jogja-lodge'
--- Mengacu pada Kelola Ide Konten (#22 & #29) & 10 Foto Asli room-references/
+-- Seed / Refresh 2 Paket Contoh Awal Siap Pakai (Idempotent Upsert by Title)
+-- Format: Direct Photo Edit per Scene (Nano Banana 3 · vertical-9x16/) ->
+--         Google Flow (Frames to Video · Static Tripod Camera)
 -- ==============================================================================
+
+delete from public.generated_contents
+where tenant_slug = 'jogja-lodge'
+  and title in (
+    'Healing ke Jogja vs Pulang ke Kamar: Kenapa Ini Lebih Penting',
+    'Sewa Apartemen vs Kost Eksklusif Jogja — Mana Lebih Masuk Akal?'
+  );
 
 insert into public.generated_contents (
   tenant_slug,
@@ -547,7 +555,8 @@ insert into public.generated_contents (
   caption,
   internal_notes
 )
-select
+values
+(
   'jogja-lodge',
   'Healing ke Jogja vs Pulang ke Kamar: Kenapa Ini Lebih Penting',
   'Deluxe',
@@ -556,96 +565,75 @@ select
   'Siap Rekam',
   'Bella',
   '2 + 3 + 2',
-  E'Attach di Nano Banana 3 & Google Flow (Frames/Ingredients to Video):\n• Gambar 1 (Wajib · Area Kasur & Lemari Deluxe): knowledge/jogja-lodge/room-references/deluxe/deluxe-wide-bed-wardrobe-desk-fridge.jpg\n• Gambar 2 (Wajib · Area Sofa Biru & Partisi TV Deluxe): knowledge/jogja-lodge/room-references/deluxe/deluxe-living-sofa-blue-partition-tv.jpg\n• Gambar 3 (Opsional · Close Area Kasur & Headboard Deluxe): knowledge/jogja-lodge/room-references/deluxe/deluxe-bed-headboard-curtain.jpg',
+  E'Gunakan 1 FOTO VERTIKAL 9:16 per kali generate di Nano Banana 3 (Direct Photo Edit — TANPA grid multi-panel):\n• Scene 3 & 4 → knowledge/jogja-lodge/room-references/deluxe/vertical-9x16/deluxe-wide-bed-wardrobe-desk-fridge-9x16.jpg\n• Scene 5 & 6 → knowledge/jogja-lodge/room-references/deluxe/vertical-9x16/deluxe-living-sofa-blue-partition-tv-9x16.jpg\n• Scene 7 → knowledge/jogja-lodge/room-references/deluxe/vertical-9x16/deluxe-bed-headboard-curtain-9x16.jpg\nTip Konsistensi Wajah: Setelah Scene 1 jadi, kamu bisa ikut attach foto Bella dari Scene 1 bersama 1 foto kamar 9:16 saat mengedit Scene 3–7.',
   '“Healing ke Bukit Pengilon itu sebulan sekali. Tempat pulang kamu itu tiap malam.” (Ref. Kelola Ide Konten #22)',
-  $sb1$Buat SATU gambar lembar storyboard video berukuran vertikal (rasio 9:16) dengan resolusi setinggi mungkin. SEMUA teks di dalam gambar harus berbahasa Indonesia dan ditulis persis seperti yang ada di dalam tanda kutip di bawah ini. Jangan menambah teks lain, jangan memakai bahasa Inggris, jangan menerjemahkan, dan periksa ejaan setiap kata.
+  $sb1$=== SCENE 1 | Row 1 (00:00-00:05) ===
+ATTACH_FILE: (Tanpa foto kamar — Outdoor Bukit Pengilon Jogja)
+PROMPT:
+Vertical 9:16 candid photorealistic photograph, bright natural late-afternoon sunlight at Bukit Pengilon green coastal hilltop in Yogyakarta overlooking the ocean. Bella, a 24-year-old Indonesian young woman with a friendly oval face, neat shoulder-length straight black hair, wearing a lightweight cream knit cardigan over a plain white t-shirt, neat khaki trousers, a small crossbody bag, and a slim wristwatch, stands looking gently over the scenic green hills and blue sea with a peaceful smile. Clean natural photography, 35mm lens, no text, no watermark.
 
-REFERENSI RUANG KAMAR DELUXE (KUNCI LAYOUT STATIS MUTLAK — ZERO LAYOUT SHIFT)
-- ATURAN MUTLAK: Posisi tata letak ruangan, perspektif kamera, framing, dinding, lantai marmer putih, dan seluruh furnitur WAJIB 100% IDENTIK & TIDAK BERUBAH SAMA SEKALI dari foto lampiran. DILARANG memutar sudut kamera, zoom/pan, membalik kiri-kanan, memindah, menambah, atau menghapus benda apa pun. HANYA POSISI, POSE, DAN GESTUR BELLA YANG BERUBAH di dalam ruangan statis tersebut.
-- Panel 3 & Panel 4 WAJIB mengunci 100% framing & layout persis "Gambar 1 (deluxe-wide-bed-wardrobe-desk-fridge.jpg)": lemari pintu geser abu-abu + cermin penuh + rak terbuka, meja kerja built-in ber-spotlight hangat, kabinet kulkas AQUA hitam & microwave Samsung, kasur di kiri bawah, serta partisi kisi kayu walnut + TV di kanan.
-- Panel 5 & Panel 6 WAJIB mengunci 100% framing & layout persis "Gambar 2 (deluxe-living-sofa-blue-partition-tv.jpg)": sofa 2-dudukan beludru biru navy di bawah AC putih, partisi kisi kayu walnut + TV di kanan, dan kabinet kayu walnut di kiri.
-- Panel 7 WAJIB mengunci 100% framing & layout persis "Gambar 3 (deluxe-bed-headboard-curtain.jpg)": kasur besar sprei abu-abu, headboard panel vertikal 2 warna (abu-abu list emas & kayu walnut), nakas berlaci kiri-kanan, dan gorden cokelat tua tinggi di kiri.
-Pertahankan 100% tampilan foto asli berwarna tajam (fotorealistik, warna dinding, lantai marmer, kayu walnut, sofa biru, pencahayaan asli); JANGAN diubah menjadi sketsa hitam-putih.
+=== SCENE 2 | Row 1 (00:05-00:10) ===
+ATTACH_FILE: (Opsional — Attach hasil Scene 1 sebagai referensi wajah Bella saja)
+PROMPT:
+Vertical 9:16 candid photorealistic medium shot in soft early-evening city light on a Yogyakarta sidewalk. The exact same 24-year-old Indonesian woman Bella (same face, neat shoulder-length straight black hair, lightweight cream knit cardigan over plain white t-shirt, khaki trousers, small crossbody bag, slim wristwatch) walks homeward looking slightly tired after a long day, holding her bag strap. Natural realistic street photography, no text, no watermark.
 
-TATA LETAK LEMBAR (3 BARIS FLEKSIBEL: 2 + 3 + 2 = 7 PANEL)
-1. Bagian paling atas: judul besar "Healing ke Jogja vs Pulang ke Kamar: Kenapa Ini Lebih Penting".
-2. Di bawah judul: bar informasi satu baris dengan 4 kolom bersisian:
- - "Tujuan": "Menunjukkan bahwa kenyamanan kamar Deluxe tempat pulang setiap malam di Jogja Lodge Kost jauh lebih penting daripada liburan sesekali"
- - "Durasi Video": "± 28 detik"
- - "Format": "Vertikal 9:16 (Reels / TikTok / Shorts)"
- - "Tone & Nuansa": "Hangat, Tenang, Reflektif, Lega"
-3. Di bawahnya: 3 baris panel bertumpuk rapi dengan bingkai garis tipis, berurutan dari kiri ke kanan, atas ke bawah:
- - Baris 1 (00:00–00:10): berisi 2 panel bersisian (Panel 1–2).
- - Baris 2 (00:10–00:20): berisi 3 panel bersisian (Panel 3–5).
- - Baris 3 (00:20–00:30): berisi 2 panel bersisian (Panel 6–7).
-Setiap panel terdiri dari: header di atas, gambar fotorealistik berwarna tajam di tengah, baris teknis kecil, dan caption di bawah gambar (maksimal 2 baris).
+=== SCENE 3 | Row 2 (00:10-00:13) ===
+ATTACH_FILE: deluxe/vertical-9x16/deluxe-wide-bed-wardrobe-desk-fridge-9x16.jpg
+PROMPT:
+EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, walls, lighting, bedding, mirror wardrobe, built-in desk, black fridge, microwave, and every single object in its exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert Bella (24-year-old Indonesian woman, shoulder-length straight black hair, cream knit cardigan over white t-shirt, khaki trousers, small crossbody bag) standing naturally in the open space beside the built-in desk, setting her small bag onto the desk with a relieved smile, matching the warm desk spotlight and realistic room shadows. Vertical 9:16 photograph, no text, no watermark.
 
-TOKOH UTAMA (wajah, rambut, dan pakaian sama persis di semua panel)
-Bella, perempuan Indonesia berusia 24 tahun, pekerja muda dengan wajah oval ramah, rambut hitam sebahu rapi, mengenakan kardigan rajut tipis warna krem di atas kaus polos putih, celana kain rapi warna khaki, tas selempang kecil, dan jam tangan tipis.
+=== SCENE 4 | Row 2 (00:13-00:16) ===
+ATTACH_FILE: deluxe/vertical-9x16/deluxe-wide-bed-wardrobe-desk-fridge-9x16.jpg
+PROMPT:
+EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, walls, lighting, bedding, mirror wardrobe, built-in desk, black fridge, microwave, and every single object in its exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert the exact same woman Bella (same face, shoulder-length black hair, cream cardigan over white t-shirt, khaki trousers) standing naturally right in front of the black mini-fridge, gently opening the fridge door to reach for a cold drink with a relaxed smile, matching real room lighting and cast shadows. Vertical 9:16 photograph, no text, no watermark.
 
-ISI 7 PANEL (3 BARIS)
-BARIS 1 (2 PANEL · 00:00–00:10)
-Panel 1. Header: "01 | Scene 1". Gambar: Bella berdiri menghadap panorama perbukitan hijau Bukit Pengilon dan laut Jogja sambil memegang tali tas selempang kecil, wajah menoleh sedikit dengan senyum tenang menikmati angin; teks atas "Healing ke Bukit Pengilon itu sebulan sekali.", latar padang rumput dan garis pantai. Baris teknis: "Shot: WS | Sudut: Sedikit Rendah". Caption: "Scene 1 – Liburan ke alam Jogja memang seru, tapi cuma sebulan sekali."
+=== SCENE 5 | Row 2 (00:16-00:20) ===
+ATTACH_FILE: deluxe/vertical-9x16/deluxe-living-sofa-blue-partition-tv-9x16.jpg
+PROMPT:
+EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, white walls, AC unit, glossy white marble floor, royal-blue velvet sofa, wooden slatted partition, TV, and every object in its exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert the exact same woman Bella (same face, shoulder-length black hair, cream cardigan over white t-shirt, khaki trousers) sitting down naturally on the left cushion of the royal-blue sofa holding a warm ceramic mug, matching the real room lighting and natural shadows on the velvet sofa cushions. Vertical 9:16 photograph, no text, no watermark.
 
-Panel 2. Header: "02 | Scene 2". Gambar: Bella berjalan agak lesu di trotoar sore menjelang pulang sambil memegangi tali tas selempang di bahunya, ekspresi lelah menatap ke depan; teks atas "Tapi tempat pulang kamu itu tiap malam.", latar jalanan kota Jogja. Baris teknis: "Shot: MCU | Sudut: Sejajar Mata". Caption: "Scene 2 – Padahal setelah seharian beraktivitas, kamu pulang ke kamar tiap malam."
+=== SCENE 6 | Row 3 (00:20-00:25) ===
+ATTACH_FILE: deluxe/vertical-9x16/deluxe-living-sofa-blue-partition-tv-9x16.jpg
+PROMPT:
+EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, white walls, AC unit, glossy white marble floor, royal-blue velvet sofa, wooden slatted partition, TV, and every object in its exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert the exact same woman Bella (same face, shoulder-length black hair, cream cardigan over white t-shirt, khaki trousers) leaning back comfortably and relaxed in the center of the royal-blue sofa with a calm contented smile, resting one hand on a warm mug, matching real room lighting and natural cushion shadows. Vertical 9:16 photograph, no text, no watermark.
 
-BARIS 2 (3 PANEL · 00:10–00:20 · KAMERA & LAYOUT STATIS PERSIS GAMBAR 1 & GAMBAR 2)
-Panel 3. Header: "03 | Scene 3". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 1 (deluxe-wide-bed-wardrobe-desk-fridge.jpg) tanpa satu pun furnitur bergeser; HANYA posisi Bella yang tampak baru melangkah masuk dari dekat pintu di bagian belakang kanan menuju meja kerja built-in sambil tersenyum lega. Baris teknis: "Shot: Statis Persis Foto (Gambar 1) | Sudut: Tetap Persis Foto". Caption: "Scene 3 – Begitu masuk Kamar Deluxe, suasana langsung tenang dan sejuk."
+=== SCENE 7 | Row 3 (00:25-00:30) ===
+ATTACH_FILE: deluxe/vertical-9x16/deluxe-bed-headboard-curtain-9x16.jpg
+PROMPT:
+EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, grey bedding, pillows, two-tone vertical headboard, nightstand, wall outlet, and lighting in their exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert the exact same woman Bella (same face, shoulder-length black hair, cream cardigan over white t-shirt, khaki trousers) seated comfortably on the edge of the bed looking warmly toward the camera with a genuine relaxed smile, keeping open wall/headboard space above her head clean for text overlay added later. Match exact room lighting and soft shadows on the bedding. Vertical 9:16 photograph, no text, no watermark.$sb1$,
+  $v1_r1$Mode: Google Flow (Frames to Video — attach Nano Banana 3 Scene 1 keyframe as Start Frame for Clip 1A [5s], and Scene 2 keyframe as Start Frame for Clip 1B [5s]).
 
-Panel 4. Header: "04 | Scene 4". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 1 (identik dengan Panel 3, tidak ada perubahan posisi meja/lemari/TV/kasur); HANYA posisi Bella yang kini berdiri di depan meja kerja built-in dan kabinet kulkas-microwave, meletakkan tas selempang kecilnya di meja sambil meraih botol minum dingin dari kulkas hitam. Baris teknis: "Shot: Statis Persis Foto (Gambar 1) | Sudut: Tetap Persis Foto". Caption: "Scene 4 – Kamar luas, bersih, ber-AC, lengkap kulkas & microwave sendiri."
+- Clip 1A (00:00–00:05 · Start Frame = Scene 1): Static tripod camera on Bukit Pengilon hilltop; breeze moves Bella's hair and grass gently as she turns her head slightly with a peaceful smile overlooking the sea.
+- Clip 1B (00:05–00:10 · Start Frame = Scene 2): Steady eye-level shot; Bella walks slowly forward along the city sidewalk looking mildly tired after work, holding her crossbody bag strap.
 
-Panel 5. Header: "05 | Scene 5". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 2 (deluxe-living-sofa-blue-partition-tv.jpg) tanpa sofa, AC, atau partisi kisi TV bergeser; HANYA posisi Bella yang berjalan menghampiri dan mulai duduk di sofa 2-dudukan beludru biru navy sambil memegang cangkir minum hangat. Baris teknis: "Shot: Statis Persis Foto (Gambar 2) | Sudut: Tetap Persis Foto". Caption: "Scene 5 – Pulang capek langsung bisa duduk tenang di area sofa empuk."
+Duration: 5 seconds each (total 10s). Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, exact wardrobe consistency, no morphing.$v1_r1$,
+  $v1_r2$Mode: Google Flow (Frames to Video — attach Nano Banana 3 Scene 3 keyframe as Start Frame & Scene 4 keyframe as End Frame for Clip 2A [6s], then Scene 5 keyframe as Start Frame for Clip 2B [4s]).
 
-BARIS 3 (2 PANEL · 00:20–00:30 · KAMERA & LAYOUT STATIS PERSIS GAMBAR 2 & GAMBAR 3)
-Panel 6. Header: "06 | Scene 6". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 2 (identik dengan Panel 5, tidak ada benda bergeser); HANYA pose Bella yang kini bersandar rileks di sofa beludru biru navy menikmati suasana tenang menatap TV di partisi kisi kayu walnut dengan senyum lega. Baris teknis: "Shot: Statis Persis Foto (Gambar 2) | Sudut: Tetap Persis Foto". Caption: "Scene 6 – Bersantai di kamar nyaman bikin tiap pulang berasa staycation."
+ABSOLUTE STATIC CAMERA & PIXEL-LOCKED ROOM (ZERO LAYOUT SHIFT):
+100% locked-off static tripod camera identical to the attached Start/End Frames. Keep the entire room, walls, glossy marble floor, bedding, wardrobe, built-in desk, black fridge, microwave, royal-blue sofa, AC, and wooden TV partition completely frozen and motionless.
+STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY Bella moves naturally inside the fixed room.
 
-Panel 7. Header: "07 | Scene 7". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 3 (deluxe-bed-headboard-curtain.jpg) tanpa kasur, headboard 2 warna, nakas, atau gorden bergeser; HANYA posisi Bella yang duduk santai di tepi kasur sprei abu-abu sambil tersenyum ramah ke kamera; grafik ringkas di atas bertuliskan judul "Pilih Kost yang Bikin Betah Pulang!", daftar centang "Kamar Standard, Deluxe & VIP", "AC, Air Hangat, TV, Kulkas & Microwave", "Aman CCTV & 5 Menit Pakuwon Mall", tombol "Janjian Survei Minggu Ini!", serta "WA 0821-3667-7730" dan "@jogjalodge". Baris teknis: "Shot: Statis Persis Foto (Gambar 3) | Sudut: Tetap Persis Foto". Caption: "Scene 7 – Tag temanmu yang cari kost nyaman, atau klik bio buat survei!"
+- Clip 2A (00:10–00:16 · Start = Scene 3, End = Scene 4): Bella gently places her crossbody bag on the built-in desk, exhales with relief, then steps calmly over to the black mini-fridge and opens it to take out a chilled drink.
+- Clip 2B (00:16–00:20 · Start = Scene 5): Bella settles comfortably onto the royal-blue velvet sofa holding her warm mug, relaxing her shoulders with a gentle smile.
 
-GAYA VISUAL (NANO BANANA 3 — FOTOREALISTIK BERWARNA)
-Seluruh panel di dalam lembar storyboard berupa foto realistis berwarna tajam (clean natural photography, pencahayaan terang alami persis foto kamar lampiran — BUKAN sketsa pensil hitam-putih) dengan bingkai lembar putih bersih dan teks hitam tegas agar potongan panel dapat langsung dipakai di Google Flow. Tokoh utama konsisten dan seluruh posisi layout ruangan pada panel kamar WAJIB 100% statis persis foto referensi (hanya posisi orang yang berubah).$sb1$,
-  $v1_r1$Character & Wardrobe Lock (identical across Row 1, Row 2, Row 3): Bella, a 24-year-old Indonesian young woman with a friendly oval face, neat shoulder-length straight black hair, wearing a lightweight cream knit cardigan over a plain white t-shirt, neat khaki trousers, a small crossbody bag, and a slim wristwatch.
+Duration: 10 seconds total. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v1_r2$,
+  $v1_r3$Mode: Google Flow (Frames to Video — attach Nano Banana 3 Scene 6 keyframe as Start Frame for Clip 3A [5s], and Scene 7 keyframe as Start Frame for Clip 3B [5s]).
 
-Mode: Google Flow (Ingredients to Video — attach Row 1 storyboard slice).
-Convert Row 1 into a realistic, clean vertical 9:16 live-action video sequence (total 9–10 seconds):
-- Shot 1 (00:00–00:05): Static wide shot of Bella standing on the breezy green coastal hilltop of Bukit Pengilon Yogyakarta overlooking the blue ocean, holding her crossbody bag strap and turning her head gently with a peaceful smile in crisp natural daylight.
-- Shot 2 (00:05–00:10): Smooth cut to medium close-up shot of Bella walking along a Yogyakarta city sidewalk after work, shoulders slightly tired, holding her bag strap while looking forward in soft late-afternoon light.
+ABSOLUTE STATIC CAMERA & PIXEL-LOCKED ROOM (ZERO LAYOUT SHIFT):
+100% locked-off static tripod camera identical to the attached Start Frames. Keep the entire room, walls, marble floor, royal-blue sofa, wooden partition, grey bed, two-tone headboard, and lighting completely frozen and motionless.
+STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY Bella moves naturally with subtle realistic motion.
 
-Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, realistic skin texture, exact wardrobe consistency, no morphing.$v1_r1$,
-  $v1_r2$Character & Wardrobe Lock (identical across Row 1, Row 2, Row 3): Bella, a 24-year-old Indonesian young woman with a friendly oval face, neat shoulder-length straight black hair, wearing a lightweight cream knit cardigan over a plain white t-shirt, neat khaki trousers, a small crossbody bag, and a slim wristwatch.
+- Clip 3A (00:20–00:25 · Start = Scene 6): Bella leans back peacefully on the royal-blue sofa, takes a small relaxed sip from her warm mug, and exhales comfortably while looking ahead.
+- Clip 3B (00:25–00:30 · Start = Scene 7): Seated on the edge of the grey bed, Bella rests her hand softly on the blanket and smiles warmly and welcomingly toward the camera with subtle natural breathing and blinking.
 
-ABSOLUTE STATIC ROOM & CAMERA LOCK (CRITICAL — ZERO LAYOUT SHIFT):
-Locked-off static tripod camera matching the EXACT framing, perspective, focal length, and composition of the attached real room photo (`deluxe-wide-bed-wardrobe-desk-fridge.jpg`). The entire room layout, cream-white walls, glossy white marble floor, grey-sheeted bed in the foreground left, tall grey sliding-door mirror wardrobe with open shelves, built-in desk with warm under-cabinet spotlight, dark walnut cabinet housing the black AQUA mini-fridge and Samsung microwave, and dark walnut vertical slatted wooden TV partition with floating grey shelf MUST remain 100% pixel-faithful, stationary, and completely unchanged throughout the entire 10-second clip.
-STRICTLY FORBIDDEN: no camera pan, no camera tilt, no zoom, no dolly, no glide, no tracking, no orbit, no angle shift, no reframing, no mirroring/flipping, no moving/resizing/adding/removing furniture, no morphing room geometry.
-ONLY Bella moves naturally inside the fixed room space.
-
-Mode: Google Flow (Ingredients to Video — attach `deluxe-wide-bed-wardrobe-desk-fridge.jpg` + Row 2 storyboard slice).
-Action inside the 100% STATIC room frame (total 10 seconds):
-- 00:00–00:04: Keeping the camera completely frozen on the exact `deluxe-wide-bed-wardrobe-desk-fridge.jpg` framing, Bella walks in calmly from the rear doorway area into the room looking relieved.
-- 00:04–00:07: Bella steps to the built-in desk under the warm spotlight, places her small crossbody bag gently on the desk surface, and exhales comfortably.
-- 00:07–00:10: Bella turns slightly to the adjacent black AQUA mini-fridge, opens it smoothly to take out a chilled drink bottle, and closes the fridge door with a relaxed smile while the entire room stays 100% motionless.
-
-Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human subject motion, bright clean realistic lighting, no morphing.$v1_r2$,
-  $v1_r3$Character & Wardrobe Lock (identical across Row 1, Row 2, Row 3): Bella, a 24-year-old Indonesian young woman with a friendly oval face, neat shoulder-length straight black hair, wearing a lightweight cream knit cardigan over a plain white t-shirt, neat khaki trousers, and a slim wristwatch.
-
-ABSOLUTE STATIC ROOM & CAMERA LOCK (CRITICAL — ZERO LAYOUT SHIFT):
-Every shot uses a 100% locked-off static tripod camera matching the EXACT framing, perspective, focal length, and composition of its attached real Deluxe Room photo. ZERO room layout changes; ONLY Bella moves inside the frozen room framing.
-- Shot 1 (00:00–00:05) MUST lock 100% onto `deluxe-living-sofa-blue-partition-tv.jpg`: royal-blue velvet 2-seater sofa under the white wall-mounted AC, glossy white marble floor, dark walnut cabinet on left, and dark walnut vertical slatted wooden TV partition on right remain 100% motionless and unchanged.
-- Shot 2 (00:05–00:10) MUST lock 100% onto `deluxe-bed-headboard-curtain.jpg`: grey-sheeted large bed, tall two-tone vertical panel headboard (light-grey with gold trim + dark walnut sides), dual nightstands with power outlets, and tall dark-brown curtain on left remain 100% motionless and unchanged.
-STRICTLY FORBIDDEN: no camera pan, no camera tilt, no zoom, no dolly, no glide, no orbit, no angle shift, no reframing, no mirroring/flipping, no moving/resizing/adding/removing furniture, no morphing room geometry.
-
-Mode: Google Flow (Ingredients to Video — attach `deluxe-living-sofa-blue-partition-tv.jpg` + `deluxe-bed-headboard-curtain.jpg` + Row 3 storyboard slice).
-Action of ONLY the human subject inside the 2 fixed static frames (total 9–10 seconds):
-- Shot 1 (00:00–00:05 · Fixed `deluxe-living-sofa-blue-partition-tv.jpg` frame): Bella walks calmly into frame, sits down and leans back comfortably onto the exact royal-blue velvet sofa holding a warm ceramic mug with a peaceful relieved smile.
-- Shot 2 (00:05–00:10 · Fixed `deluxe-bed-headboard-curtain.jpg` frame): Bella sits comfortably on the edge of the exact grey-sheeted bed, rests her hand gently on the blanket, and looks warmly toward the camera with a genuine relaxed smile (keeping clean space at the top for post-production text overlay).
-
-Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human subject motion, bright natural welcoming lighting, no morphing.$v1_r3$,
-  $vo1$[00:00–00:10 · Row 1 / Panel 1–2]
+Duration: 5 seconds each (total 10s). Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v1_r3$,
+  $vo1$[00:00–00:10 · Row 1 / Scene 1–2]
 Healing ke Bukit Pengilon itu sebulan sekali. Tapi kamar tempat kamu pulang dan melepas lelah, itu kamu temui setiap malam.
 
-[00:10–00:20 · Row 2 / Panel 3–5]
+[00:10–00:20 · Row 2 / Scene 3–5]
 Di Kamar Deluxe Jogja Lodge, begitu masuk langsung tenang. Kamar luas ber-AC, ada meja kerja, kulkas, microwave, sampai sofa empuk buat santai.
 
-[00:20–00:30 · Row 3 / Panel 6–7]
+[00:20–00:30 · Row 3 / Scene 6–7]
 Biar tiap malam pulang rasanya kayak staycation. Tag temanmu yang lagi cari kost, atau klik link bio buat janjian survei minggu ini!$vo1$,
   $cap1$Liburan atau healing ke alam Jogja mungkin cuma sebulan sekali, tapi kamar tempat kamu pulang dan istirahat itu kamu temui setiap malam. Jadi wajar banget kalau pilih tempat tinggal yang bikin tiap pulang berasa tenang.
 
@@ -654,33 +642,9 @@ Tag temanmu yang lagi cari kost nyaman di Jogja, atau klik link bio buat janjian
 Jogja Lodge - a Place to call home
 
 #JogjaLodge #TinggalDiJogja #KostNyamanJogja #KostEksklusifJogja #KostRasaHotel #InfoKostJogja #KostSleman #ExploreJogja$cap1$,
-  E'Referensi Kelola Ide Konten: ID #22 ("Healing ke Jogja vs Pulang ke Kamar: Kenapa Ini Lebih Penting").\nSusunan Baris: 2 + 3 + 2 (total 7 panel, sinkron 3 clip Google Flow × ≤10 dtk).\nFoto Asli Terpakai: deluxe-wide-bed-wardrobe-desk-fridge.jpg, deluxe-living-sofa-blue-partition-tv.jpg, deluxe-bed-headboard-curtain.jpg.\nOutfit Terkunci: Kardigan rajut krem + kaus putih polos + celana kain khaki + tas selempang kecil.'
-where not exists (
-  select 1 from public.generated_contents
-  where tenant_slug = 'jogja-lodge'
-    and title = 'Healing ke Jogja vs Pulang ke Kamar: Kenapa Ini Lebih Penting'
-);
-
-insert into public.generated_contents (
-  tenant_slug,
-  title,
-  room_category,
-  platform,
-  estimated_duration,
-  production_status,
-  narrator,
-  row_layout,
-  room_reference_guide,
-  hook_summary,
-  storyboard_prompt,
-  row1_video_prompt,
-  row2_video_prompt,
-  row3_video_prompt,
-  voiceover_script,
-  caption,
-  internal_notes
-)
-select
+  E'Referensi Kelola Ide Konten: ID #22 ("Healing ke Jogja vs Pulang ke Kamar: Kenapa Ini Lebih Penting").\nAlur Akurasi 99%: Direct Photo Edit per Scene di Nano Banana 3 (pakai foto vertical-9x16/ 2250×4000 px) → Google Flow Frames to Video (Start Frame / Start+End Frame) dengan kamera tripod statis.\nOutfit Terkunci: Kardigan rajut krem + kaus putih polos + celana kain khaki + tas selempang kecil.'
+),
+(
   'jogja-lodge',
   'Sewa Apartemen vs Kost Eksklusif Jogja — Mana Lebih Masuk Akal?',
   'Campuran',
@@ -689,98 +653,76 @@ select
   'Siap Rekam',
   'Raka',
   '2 + 3 + 2',
-  E'Attach di Nano Banana 3 & Google Flow (Frames/Ingredients to Video):\n• Gambar 1 (Kamar Standard · Row 2 Shot 1): knowledge/jogja-lodge/room-references/standard/standard-wide-bed-tv-fridge.jpg\n• Gambar 2 (Kamar Deluxe · Row 2 Shot 2 & Row 3): knowledge/jogja-lodge/room-references/deluxe/deluxe-living-sofa-blue-partition-tv.jpg\n• Gambar 3 (Kamar VIP Dapur Pribadi · Row 2 Shot 3): knowledge/jogja-lodge/room-references/vip/vip-kitchenette-fridge-desk-entrance.jpg\n• Gambar 4 (Opsional · Area Tidur VIP untuk penutup): knowledge/jogja-lodge/room-references/vip/vip-bed-headboard-charcoal-led.jpg',
+  E'Gunakan 1 FOTO VERTIKAL 9:16 per kali generate di Nano Banana 3 (Direct Photo Edit — TANPA grid multi-panel):\n• Scene 3 (Standard) → knowledge/jogja-lodge/room-references/standard/vertical-9x16/standard-wide-bed-tv-fridge-9x16.jpg\n• Scene 4 & 6 (Deluxe) → knowledge/jogja-lodge/room-references/deluxe/vertical-9x16/deluxe-living-sofa-blue-partition-tv-9x16.jpg\n• Scene 5 (VIP Dapur) → knowledge/jogja-lodge/room-references/vip/vertical-9x16/vip-kitchenette-9x16.jpg\n• Scene 7 (VIP Penutup) → knowledge/jogja-lodge/room-references/vip/vertical-9x16/vip-desk-mirror-9x16.jpg',
   '“Sama-sama nyaman & modern, tapi biaya IPL, listrik, dan ribetnya beda jauh →” (Ref. Kelola Ide Konten #29)',
-  $sb2$Buat SATU gambar lembar storyboard video berukuran vertikal (rasio 9:16) dengan resolusi setinggi mungkin. SEMUA teks di dalam gambar harus berbahasa Indonesia dan ditulis persis seperti yang ada di dalam tanda kutip di bawah ini. Jangan menambah teks lain, jangan memakai bahasa Inggris, jangan menerjemahkan, dan periksa ejaan setiap kata.
+  $sb2$=== SCENE 1 | Row 1 (00:00-00:05) ===
+ATTACH_FILE: (Tanpa foto kamar — Meja Kerja Minimalis)
+PROMPT:
+Vertical 9:16 clean photorealistic medium shot in bright natural daylight. Raka, a 25-year-old Indonesian young professional man with a clean friendly face, neat short black hair, wearing a crisp plain light-blue short-sleeve casual button-up shirt, dark grey chino trousers, and a wristwatch, sits at a tidy minimalist desk holding a calculator beside an open laptop and printed rental sheets, looking thoughtfully toward the camera. Clean natural photography, no text, no watermark.
 
-REFERENSI 3 KATEGORI KAMAR ASLI (KUNCI LAYOUT STATIS MUTLAK — ZERO LAYOUT SHIFT)
-- ATURAN MUTLAK: Posisi tata letak ruangan, perspektif kamera, framing, dinding, lantai marmer putih, dan seluruh furnitur WAJIB 100% IDENTIK & TIDAK BERUBAH SAMA SEKALI dari foto lampiran. DILARANG memutar sudut kamera, zoom/pan, membalik kiri-kanan, memindah, menambah, atau menghapus benda apa pun. HANYA POSISI, POSE, DAN GESTUR RAKA YANG BERUBAH di dalam ruangan statis tersebut.
-- Panel 3 WAJIB mengunci 100% framing & layout persis "Gambar 1 (standard-wide-bed-tv-fridge.jpg)": Kamar Standard studio kompak bernuansa kayu oak muda, kasur sprei abu-abu di kiri, gorden cokelat tua di belakang, meja kerja + kursi kayu, TV dinding + kabinet kulkas AQUA hitam & microwave Samsung di kanan, lantai marmer putih.
-- Panel 4 & Panel 6 WAJIB mengunci 100% framing & layout persis "Gambar 2 (deluxe-living-sofa-blue-partition-tv.jpg)": Kamar Deluxe bernuansa kayu walnut dengan sofa 2-dudukan beludru biru navy di bawah AC dan partisi kisi-kisi kayu walnut + TV layar datar.
-- Panel 5 & Panel 7 WAJIB mengunci 100% framing & layout persis "Gambar 3 (vip-kitchenette-fridge-desk-entrance.jpg)": Kamar VIP dengan dapur pribadi lengkap di kiri (kitchen set kayu walnut + pintu abu-abu, meja granit hitam, wastafel stainless, kulkas & microwave), partisi cermin bevel kotak-kotak ber-LED strip vertikal di tengah, dan meja kerja built-in ber-spotlight di kanan.
-Pertahankan 100% tampilan foto asli berwarna tajam (fotorealistik, warna dinding, lantai marmer, kayu walnut, sofa biru, pencahayaan asli); JANGAN diubah menjadi sketsa hitam-putih.
+=== SCENE 2 | Row 1 (00:05-00:10) ===
+ATTACH_FILE: (Opsional — Attach hasil Scene 1 sebagai referensi wajah Raka saja)
+PROMPT:
+Vertical 9:16 candid photorealistic medium-wide shot inside a crowded modern apartment elevator lobby. The exact same 25-year-old Indonesian man Raka (same face, neat short black hair, light-blue short-sleeve button-up shirt, dark grey chinos, wristwatch, compact dark backpack) stands waiting patiently while checking his wristwatch with a mildly tired expression. Clean realistic indoor photography, no text, no watermark.
 
-TATA LETAK LEMBAR (3 BARIS FLEKSIBEL: 2 + 3 + 2 = 7 PANEL)
-1. Bagian paling atas: judul besar "Sewa Apartemen vs Kost Eksklusif Jogja: Mana Lebih Masuk Akal?".
-2. Di bawah judul: bar informasi satu baris dengan 4 kolom bersisian:
- - "Tujuan": "Membandingkan biaya IPL & perawatan apartemen melawan 3 pilihan kamar siap huni Standard, Deluxe, dan VIP di Jogja Lodge Kost"
- - "Durasi Video": "± 30 detik"
- - "Format": "Vertikal 9:16 (Reels / TikTok / Shorts)"
- - "Tone & Nuansa": "Tegas, Realistis, Informatif, Lega"
-3. Di bawahnya: 3 baris panel bertumpuk rapi dengan bingkai garis tipis, berurutan dari kiri ke kanan, atas ke bawah:
- - Baris 1 (00:00–00:10): berisi 2 panel bersisian (Panel 1–2).
- - Baris 2 (00:10–00:20): berisi 3 panel bersisian (Panel 3–5 — 3 kategori: Standard, Deluxe, VIP).
- - Baris 3 (00:20–00:30): berisi 2 panel bersisian (Panel 6–7).
-Setiap panel terdiri dari: header di atas, gambar fotorealistik berwarna tajam di tengah, baris teknis kecil, dan caption di bawah gambar (maksimal 2 baris).
+=== SCENE 3 | Row 2 (00:10-00:13) ===
+ATTACH_FILE: standard/vertical-9x16/standard-wide-bed-tv-fridge-9x16.jpg
+PROMPT:
+EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, walls, glossy white marble floor, curtain, bedding, light-oak wood TV panel, black fridge, microwave, and every object in its exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert Raka (25-year-old Indonesian man, neat short black hair, plain light-blue short-sleeve button-up shirt, dark grey chinos, wristwatch) standing naturally on the open white marble floor space between the bed and fridge cabinet, nodding with an approving relaxed smile, matching real room lighting and floor contact shadows. Vertical 9:16 photograph, no text, no watermark.
 
-TOKOH UTAMA (wajah, rambut, dan pakaian sama persis di semua panel)
-Raka, pria Indonesia berusia 25 tahun, pekerja muda dengan wajah ramah bersih, rambut hitam pendek tersisir rapi, mengenakan kemeja kasual lengan pendek biru muda polos, celana chino abu-abu tua, jam tangan, dan tas ransel ringkas.
+=== SCENE 4 | Row 2 (00:13-00:17) ===
+ATTACH_FILE: deluxe/vertical-9x16/deluxe-living-sofa-blue-partition-tv-9x16.jpg
+PROMPT:
+EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, walls, AC unit, glossy white marble floor, royal-blue velvet sofa, wooden slatted TV partition, and every object in its exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert the exact same man Raka (same face, short black hair, light-blue short-sleeve button-up shirt, dark grey chinos, wristwatch) sitting comfortably on the royal-blue velvet sofa with an open laptop on his lap, looking relaxed and focused, matching exact room lighting and soft cushion shadows. Vertical 9:16 photograph, no text, no watermark.
 
-ISI 7 PANEL (3 BARIS)
-BARIS 1 (2 PANEL · 00:00–00:10)
-Panel 1. Header: "01 | Scene 1". Gambar: Raka duduk di meja kerja memegang kalkulator dan menatap kamera dengan ekspresi berpikir serius; di layar laptop depan tampak rincian biaya apartemen vs kost, teks atas "Apartemen vs kost eksklusif: cek biaya IPL-nya!", latar ruang kerja rapi. Baris teknis: "Shot: MCU | Sudut: Sejajar Mata". Caption: "Scene 1 – Sama-sama modern, tapi biaya IPL & perawatan apartemen lumayan."
+=== SCENE 5 | Row 2 (00:17-00:20) ===
+ATTACH_FILE: vip/vertical-9x16/vip-kitchenette-9x16.jpg
+PROMPT:
+EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, walls, marble floor, foreground grey sofa edge, walnut and grey kitchen cabinets, black fridge, microwave, black granite counter, stainless sink, and every object in its exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert the exact same man Raka (same face, short black hair, light-blue short-sleeve button-up shirt, dark grey chinos, wristwatch) standing naturally inside the kitchenette space behind the black granite counter, preparing a warm cup of coffee with a satisfied smile, matching real room lighting and soft shadows. Vertical 9:16 photograph, no text, no watermark.
 
-Panel 2. Header: "02 | Scene 2". Gambar: Layar terbelah dua; sisi kiri Raka berdiri menyandang tas ransel menunggu di depan pintu lift ramai sambil melirik jam tangan dengan wajah lelah, sisi kanan Raka berjalan santai menyusuri koridor Jogja Lodge Kost yang terang, bersih, dan ber-CCTV. Baris teknis: "Shot: WS | Sudut: Sejajar Mata". Caption: "Scene 2 – Tanpa antre lift lama, akses keluar masuk kamar jauh lebih praktis."
+=== SCENE 6 | Row 3 (00:20-00:25) ===
+ATTACH_FILE: deluxe/vertical-9x16/deluxe-living-sofa-blue-partition-tv-9x16.jpg
+PROMPT:
+EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, walls, AC unit, glossy white marble floor, royal-blue velvet sofa, wooden slatted TV partition, and every object in its exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert the exact same man Raka (same face, short black hair, light-blue short-sleeve button-up shirt, dark grey chinos, wristwatch) seated comfortably on the royal-blue velvet sofa closing a small notebook in his hands and smiling confidently toward the camera, matching exact room lighting and natural sofa shadows. Vertical 9:16 photograph, no text, no watermark.
 
-BARIS 2 (3 PANEL · 00:10–00:20 · KAMERA & LAYOUT STATIS PERSIS GAMBAR 1, 2, 3)
-Panel 3. Header: "03 | Scene 3". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 1 (standard-wide-bed-tv-fridge.jpg) tanpa satu pun furnitur bergeser; HANYA posisi Raka yang berdiri santai di lantai marmer putih antara kasur oak muda dan kabinet TV-kulkas sambil mengangguk puas; label atas "Kamar Standard: Kompak & Lengkap". Baris teknis: "Shot: Statis Persis Foto (Gambar 1) | Sudut: Tetap Persis Foto". Caption: "Scene 3 – Kamar Standard sudah lengkap TV, kulkas, dan microwave sendiri."
+=== SCENE 7 | Row 3 (00:25-00:30) ===
+ATTACH_FILE: vip/vertical-9x16/vip-desk-mirror-9x16.jpg
+PROMPT:
+EDIT THIS EXACT ATTACHED 9:16 PHOTO ONLY. Preserve 100% of the original image pixels, framing, camera angle, perspective, walls, glossy white marble floor, frosted glass door, built-in walnut desk with spotlight, cabinets, and every object in its exact original position — do NOT regenerate, crop, zoom, rotate, mirror, add, remove, or alter anything in the room. ONLY composite/insert the exact same man Raka (same face, short black hair, light-blue short-sleeve button-up shirt, dark grey chinos, wristwatch) standing comfortably on the open glossy marble floor near the built-in desk, gesturing welcomingly with one open hand while smiling warmly toward the camera, leaving clean upper wall space for post-production text overlay. Match exact room lighting and floor reflections/shadows. Vertical 9:16 photograph, no text, no watermark.$sb2$,
+  $v2_r1$Mode: Google Flow (Frames to Video — attach Nano Banana 3 Scene 1 keyframe as Start Frame for Clip 1A [5s], and Scene 2 keyframe as Start Frame for Clip 1B [5s]).
 
-Panel 4. Header: "04 | Scene 4". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 2 (deluxe-living-sofa-blue-partition-tv.jpg) tanpa sofa biru, AC, atau partisi kisi TV bergeser; HANYA posisi Raka yang duduk nyaman di sofa 2-dudukan beludru biru navy sambil memangku laptop menghadap partisi kisi TV; label atas "Kamar Deluxe: Ada Sofa & Lebih Luas". Baris teknis: "Shot: Statis Persis Foto (Gambar 2) | Sudut: Tetap Persis Foto". Caption: "Scene 4 – Kamar Deluxe lebih lega dengan area sofa santai dan partisi TV."
+- Clip 1A (00:00–00:05 · Start = Scene 1): Static camera; Raka taps a calculator lightly beside his laptop and raises an eyebrow thoughtfully toward the camera.
+- Clip 1B (00:05–00:10 · Start = Scene 2): Static camera; Raka glances down at his wristwatch and exhales mildly while waiting outside the crowded elevator lobby.
 
-Panel 5. Header: "05 | Scene 5". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 3 (vip-kitchenette-fridge-desk-entrance.jpg) tanpa kitchen set, cermin LED, atau meja kerja bergeser; HANYA posisi Raka yang berdiri di depan meja granit hitam dapur pribadi sisi kiri sambil menyeduh kopi hangat; label atas "Kamar VIP: Dapur Pribadi". Baris teknis: "Shot: Statis Persis Foto (Gambar 3) | Sudut: Tetap Persis Foto". Caption: "Scene 5 – Mau rasa studio apartemen? Kamar VIP lengkap dapur pribadi."
+Duration: 5 seconds each (total 10s). Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, exact wardrobe consistency, no morphing.$v2_r1$,
+  $v2_r2$Mode: Google Flow (Frames to Video — generate 3 short static clips from each exact room category keyframe: Clip 2A [3.5s, Start = Scene 3 Standard], Clip 2B [3.5s, Start = Scene 4 Deluxe], Clip 2C [3s, Start = Scene 5 VIP]).
 
-BARIS 3 (2 PANEL · 00:20–00:30 · KAMERA & LAYOUT STATIS PERSIS GAMBAR 2 & GAMBAR 3)
-Panel 6. Header: "06 | Scene 6". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 2 (identik dengan Panel 4, tidak ada benda bergeser); HANYA pose Raka yang kini duduk tegak santai di sofa biru navy menutup buku catatan kecil dengan senyum mantap ke kamera; kotak perbandingan ringkas di atas bertuliskan "Apartemen: IPL & Kontrak Ribet" dan "Jogja Lodge: Praktis & Jelas". Baris teknis: "Shot: Statis Persis Foto (Gambar 2) | Sudut: Tetap Persis Foto". Caption: "Scene 6 – Nyaman setara apartemen, tapi lebih praktis dan ramah di hitungan."
+ABSOLUTE STATIC CAMERA & PIXEL-LOCKED ROOMS (ZERO LAYOUT SHIFT):
+Every clip uses a 100% locked-off static tripod camera identical to its attached Start Frame. Keep 100% of the room architecture, walls, marble floor, and every piece of furniture completely frozen and motionless.
+STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY Raka moves naturally inside each fixed room.
 
-Panel 7. Header: "07 | Scene 7". Gambar: Latar ruangan & sudut kamera 100% statis persis Gambar 3 (identik dengan Panel 5, tidak ada benda bergeser); HANYA posisi Raka yang kini berdiri di area lantai marmer tengah dekat cermin LED dan meja kerja sambil tersenyum ramah mengarahkan tangan terbuka ke penonton; grafik atas bertuliskan judul "Pilih Kategori Kamarmu!", daftar centang "Kamar Standard, Deluxe & VIP", "Tanpa Ribet Biaya IPL", "TV, AC, Kulkas, Microwave & Air Hangat", "5 Menit ke Pakuwon Mall", tombol "Tanya Unit Tersedia!", serta "WA 0821-3667-7730" dan "@jogjalodge". Baris teknis: "Shot: Statis Persis Foto (Gambar 3) | Sudut: Tetap Persis Foto". Caption: "Scene 7 – Simpan tabel ini, lalu klik link WA di bio buat cek slot!"
+- Clip 2A (00:10–00:13.5 · Start = Scene 3 Standard): Raka looks around the Standard Room approvingly with a subtle nod while standing calmly on the marble floor.
+- Clip 2B (00:13.5–00:17 · Start = Scene 4 Deluxe): Seated on the royal-blue velvet sofa, Raka types smoothly on his laptop and smiles comfortably.
+- Clip 2C (00:17–00:20 · Start = Scene 5 VIP): Standing inside the VIP private kitchenette, Raka gently pours hot coffee into a mug on the black granite counter with a pleased smile.
 
-GAYA VISUAL (NANO BANANA 3 — FOTOREALISTIK BERWARNA)
-Seluruh panel di dalam lembar storyboard berupa foto realistis berwarna tajam (clean natural photography, pencahayaan terang alami persis foto kamar lampiran — BUKAN sketsa pensil hitam-putih) dengan bingkai lembar putih bersih dan teks hitam tegas agar potongan panel dapat langsung dipakai di Google Flow. Tokoh utama konsisten dan seluruh posisi layout ruangan pada panel kamar WAJIB 100% statis persis foto referensi (hanya posisi orang yang berubah).$sb2$,
-  $v2_r1$Character & Wardrobe Lock (identical across Row 1, Row 2, Row 3): Raka, a 25-year-old Indonesian young professional man with a clean friendly face, neat short black hair, wearing a crisp plain light-blue short-sleeve casual button-up shirt, dark grey chino trousers, a wristwatch, and a compact dark backpack.
+Duration: 10 seconds total across 3 room clips. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v2_r2$,
+  $v2_r3$Mode: Google Flow (Frames to Video — attach Nano Banana 3 Scene 6 keyframe as Start Frame for Clip 3A [5s], and Scene 7 keyframe as Start Frame for Clip 3B [5s]).
 
-Mode: Google Flow (Ingredients to Video — attach Row 1 storyboard slice).
-Convert Row 1 into a crisp, bright, realistic vertical 9:16 live-action video sequence (total 10 seconds):
-- Shot 1 (00:00–00:05): Static medium close-up shot of Raka seated at a bright minimalist desk holding a calculator and looking thoughtfully toward the camera beside an open laptop and printed rental cost sheets in clean daylight.
-- Shot 2 (00:05–00:10): Smooth cut from Raka checking his wristwatch tiredly outside a crowded apartment elevator lobby into a steady wide shot of Raka walking calmly down a bright, spotless modern corridor with ceiling CCTV.
+ABSOLUTE STATIC CAMERA & PIXEL-LOCKED ROOM (ZERO LAYOUT SHIFT):
+100% locked-off static tripod camera identical to each attached Start Frame. Keep the entire room, walls, marble floor, royal-blue sofa, built-in desk, frosted door, and lighting completely frozen and motionless.
+STRICTLY FORBIDDEN: no camera pan, no tilt, no zoom, no dolly, no glide, no orbit, no reframing, no morphing room objects. ONLY Raka moves naturally.
 
-Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, bright clean realistic lighting, exact wardrobe consistency, no morphing.$v2_r1$,
-  $v2_r2$Character & Wardrobe Lock (identical across Row 1, Row 2, Row 3): Raka, a 25-year-old Indonesian young professional man with a clean friendly face, neat short black hair, wearing a crisp plain light-blue short-sleeve casual button-up shirt, dark grey chino trousers, and a wristwatch.
+- Clip 3A (00:20–00:25 · Start = Scene 6 Deluxe): Seated on the royal-blue sofa, Raka smoothly closes his small notebook and nods confidently toward the camera.
+- Clip 3B (00:25–00:30 · Start = Scene 7 VIP): Standing on the open marble floor in the VIP Room, Raka gestures welcomingly with an open palm and smiles warmly toward the camera.
 
-ABSOLUTE STATIC ROOM & CAMERA LOCK (CRITICAL — ZERO LAYOUT SHIFT):
-Each shot uses a 100% locked-off static tripod camera matching the EXACT framing, perspective, focal length, and composition of its attached real Jogja Lodge Kost room photo. The room background, walls, marble floor, and every single piece of furniture MUST remain 100% pixel-faithful, stationary, and unchanged — ONLY Raka moves naturally inside each fixed room frame.
-- Shot 1 (00:00–00:03) MUST lock 100% onto `standard-wide-bed-tv-fridge.jpg` (STANDARD ROOM): light-oak bed & TV panel, grey bedding, tall dark-brown curtain, glossy white marble floor, black AQUA fridge & Samsung microwave in light-oak cabinet, NO sofa — 100% stationary.
-- Shot 2 (00:03–00:07) MUST lock 100% onto `deluxe-living-sofa-blue-partition-tv.jpg` (DELUXE ROOM): royal-blue velvet 2-seater sofa under white AC, dark walnut vertical slatted wooden TV partition with floating grey shelf, glossy white marble floor — 100% stationary.
-- Shot 3 (00:07–00:10) MUST lock 100% onto `vip-kitchenette-fridge-desk-entrance.jpg` (VIP ROOM): private kitchenette with walnut cabinets & light-grey upper doors, black granite counter, stainless sink, black fridge & microwave, adjacent beveled mirror-grid partition with warm vertical LED strip, and right-side built-in desk — 100% stationary.
-STRICTLY FORBIDDEN: no camera pan, no camera tilt, no zoom, no dolly, no glide, no tracking, no orbit, no angle shift, no reframing, no mirroring/flipping, no moving/resizing/adding/removing furniture, no blending features across room categories, no morphing room geometry.
-
-Mode: Google Flow (Ingredients to Video — attach `standard-wide-bed-tv-fridge.jpg`, `deluxe-living-sofa-blue-partition-tv.jpg`, & `vip-kitchenette-fridge-desk-entrance.jpg` + Row 2 storyboard slice).
-Action of ONLY Raka inside the 3 fixed static room frames (total 10 seconds):
-- Shot 1 (00:00–00:03 · Fixed `standard-wide-bed-tv-fridge.jpg` frame): Raka steps into the center floor space beside the light-oak bed and fridge/TV cabinet, looking around approvingly with a subtle nod while the room stays 100% frozen.
-- Shot 2 (00:03–00:07 · Fixed `deluxe-living-sofa-blue-partition-tv.jpg` frame): Raka sits comfortably on the royal-blue velvet sofa, opens his laptop on his lap, and begins typing calmly while the room stays 100% frozen.
-- Shot 3 (00:07–00:10 · Fixed `vip-kitchenette-fridge-desk-entrance.jpg` frame): Raka stands at the left private kitchenette counter, pours hot coffee into a ceramic mug on the black granite countertop, and smiles contentedly while the room stays 100% frozen.
-
-Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human subject motion, bright clean lighting, no morphing.$v2_r2$,
-  $v2_r3$Character & Wardrobe Lock (identical across Row 1, Row 2, Row 3): Raka, a 25-year-old Indonesian young professional man with a clean friendly face, neat short black hair, wearing a crisp plain light-blue short-sleeve casual button-up shirt, dark grey chino trousers, and a wristwatch.
-
-ABSOLUTE STATIC ROOM & CAMERA LOCK (CRITICAL — ZERO LAYOUT SHIFT):
-Every shot uses a 100% locked-off static tripod camera matching the EXACT framing, perspective, focal length, and composition of its attached real room photo. ZERO room layout changes; ONLY Raka moves inside the frozen room framing.
-- Shot 1 (00:00–00:05) MUST lock 100% onto `deluxe-living-sofa-blue-partition-tv.jpg` (DELUXE ROOM royal-blue velvet sofa & walnut slatted TV partition — 100% stationary).
-- Shot 2 (00:05–00:10) MUST lock 100% onto `vip-kitchenette-fridge-desk-entrance.jpg` (VIP ROOM marble floor, built-in desk with spotlight, LED mirror-grid partition, & private kitchenette — 100% stationary).
-STRICTLY FORBIDDEN: no camera pan, no camera tilt, no zoom, no dolly, no glide, no orbit, no angle shift, no reframing, no mirroring/flipping, no moving/resizing/adding/removing furniture, no morphing room geometry.
-
-Mode: Google Flow (Ingredients to Video — attach `deluxe-living-sofa-blue-partition-tv.jpg` + `vip-kitchenette-fridge-desk-entrance.jpg` + Row 3 storyboard slice).
-Action of ONLY Raka inside the 2 fixed static frames (total 10 seconds):
-- Shot 1 (00:00–00:05 · Fixed `deluxe-living-sofa-blue-partition-tv.jpg` frame): Raka sits relaxed on the exact royal-blue velvet sofa, closes a small notebook in his hands, and smiles confidently toward the camera while the room stays 100% motionless.
-- Shot 2 (00:05–00:10 · Fixed `vip-kitchenette-fridge-desk-entrance.jpg` frame): Raka stands warmly on the open marble floor between the LED mirror partition and built-in desk, gesturing welcomingly toward the viewer with clean headroom at the top for post-production CTA text overlay while the room stays 100% motionless.
-
-Duration: 10 seconds max. Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human subject motion, bright clean lighting, no morphing.$v2_r3$,
-  $vo2$[00:00–00:10 · Row 1 / Panel 1–2]
+Duration: 5 seconds each (total 10s). Silent visual only, no talking, no lip-sync, no on-screen text or subtitles, ZERO camera movement, ZERO room layout change, ONLY human motion.$v2_r3$,
+  $vo2$[00:00–00:10 · Row 1 / Scene 1–2]
 Sewa apartemen di Jogja memang kelihatan modern, tapi biaya IPL, perawatan, sampai antre lift tiap hari ternyata lumayan kerasa.
 
-[00:10–00:20 · Row 2 / Panel 3–5]
+[00:10–00:20 · Row 2 / Scene 3–5]
 Di Jogja Lodge Kost semua kamar sudah lengkap TV, kulkas, dan microwave — dari Standard yang ringkas, Deluxe ber-sofa, sampai VIP lengkap dapur pribadi.
 
-[00:20–00:30 · Row 3 / Panel 6–7]
+[00:20–00:30 · Row 3 / Scene 6–7]
 Nyaman setara apartemen, tapi lebih praktis tanpa ribet biaya tambahan. Simpan dulu, lalu klik link WA di bio buat cek slot bulan ini!$vo2$,
   $cap2$Lagi galau antara sewa apartemen atau pilih kost eksklusif di Jogja? Sama-sama nyaman dan modern, tapi soal biaya tambahan seperti IPL, maintenance, dan fleksibilitas sewa ternyata bedanya lumayan terasa. Di Jogja Lodge Kost tersedia pilihan kamar Standard, Deluxe, hingga VIP lengkap dapur pribadi.
 
@@ -789,11 +731,7 @@ Simpan video ini buat bahan pertimbangan, lalu klik link WA di bio kalau mau tan
 Jogja Lodge - a Place to call home
 
 #JogjaLodge #ApartemenVsKost #KostEksklusifJogja #HunianJogja #KostFullFurnishedJogja #InfoKostJogja #KostSleman #PekerjaJogja$cap2$,
-  E'Referensi Kelola Ide Konten: ID #29 ("Carousel: Sewa Apartemen vs Kost Eksklusif Jogja — Mana Lebih Masuk Akal?").\nSusunan Baris: 2 + 3 + 2 (Row 2 memamerkan 3 kategori kamar asli: Standard → Deluxe → VIP).\nFoto Asli Terpakai: standard-wide-bed-tv-fridge.jpg, deluxe-living-sofa-blue-partition-tv.jpg, vip-kitchenette-fridge-desk-entrance.jpg.\nTip Google Flow: Jika ingin akurasi ruang 100% di Row 2, pecah menjadi 3 clip pendek (3 detik × 3) memakai 1 foto asli per kategori kamar.'
-where not exists (
-  select 1 from public.generated_contents
-  where tenant_slug = 'jogja-lodge'
-    and title = 'Sewa Apartemen vs Kost Eksklusif Jogja — Mana Lebih Masuk Akal?'
+  E'Referensi Kelola Ide Konten: ID #29 ("Carousel: Sewa Apartemen vs Kost Eksklusif Jogja — Mana Lebih Masuk Akal?").\nAlur Akurasi 99%: Direct Photo Edit per Scene di Nano Banana 3 (pakai foto vertical-9x16/ Standard, Deluxe, VIP) → Google Flow Frames to Video (1 Start Frame per kategori kamar, kamera tripod statis).\nOutfit Terkunci: Kemeja kasual biru muda polos + celana chino abu-abu tua + jam tangan.'
 );
 
 commit;
