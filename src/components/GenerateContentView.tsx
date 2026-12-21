@@ -94,27 +94,27 @@ const ROOM_BADGE_STYLE: Record<GeneratedRoomCategory, string> = {
 const WORKFLOW_STEPS = [
   {
     step: "1",
-    title: "Generate 2 Sheet Karakter (Studio Karakter)",
+    title: "Generate 2 Sheet Karakter (16:9 · 2K/4K)",
     description:
-      "Buka Tab 1: Studio Karakter → pilih Gender, Bentuk Tubuh, Rambut & Dresscode → generate Sheet 8-Sudut Wajah (Prompt 1) dan Sheet Full-Body Tubuh & Dresscode (Prompt 2) di Nano Banana 3, lalu klik Kunci Karakter.",
+      "Buka Tab 1: Studio Karakter → pilih Gender, Bentuk Tubuh, Rambut & Dresscode → generate Sheet 8-Sudut Wajah & Sheet Full-Body di Nano Banana 3 dengan Ratio 16:9 (2K/4K), lalu klik Kunci Karakter.",
   },
   {
     step: "2",
-    title: "Siapkan Foto Vertikal 9:16 (Standard / Deluxe / VIP)",
+    title: "Siapkan Foto Kamar 9:16 (2250×4000)",
     description:
       "Gunakan foto crop vertikal 9:16 (2250×4000 px) dari folder vertical-9x16/ agar rasio input sudah 100% vertikal — mencegah AI memampatkan atau mengarang ruangan lewat outpainting.",
   },
   {
     step: "3",
-    title: "Direct Photo Edit per Scene di Nano Banana 3",
+    title: "Direct Photo Edit per Scene (9:16 · 2K)",
     description:
-      "Attach 1 foto kamar vertical-9x16/ + Sheet 8-Sudut Wajah + Sheet Tubuh & Dresscode, lalu klik Copy Scene (Character Lock sudah otomatis tertanam!). Pixel ruangan terkunci 99% dan karakter 100% konsisten.",
+      "Set Ratio 9:16 (2K) di Nano Banana 3 → attach 1 foto kamar vertical-9x16/ + Sheet 8-Sudut Wajah + Sheet Tubuh & Dresscode → klik Copy Scene. Pixel ruangan terkunci 99% dan karakter 100% konsisten.",
   },
   {
     step: "4",
-    title: "Generate Video di Google Flow (Frames to Video)",
+    title: "Generate Video Google Flow (9:16 · 1080p)",
     description:
-      "Masukkan Keyframe hasil edit Nano Banana 3 sebagai Start Frame (dan End Frame bila 2 scene memakai foto kamar yang sama) di Google Flow → Frames to Video, lalu tempel Prompt Video Row 1–3 (kamera statis tripod).",
+      "Set Ratio 9:16 (1080×1920) di Google Flow → Frames to Video → masukkan Keyframe hasil Nano Banana 3 sebagai Start Frame (dan End Frame bila perlu), lalu tempel Prompt Video Row 1–3 (kamera statis tripod).",
   },
   {
     step: "5",
@@ -1180,6 +1180,9 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                                         >
                                           {scene.header}
                                         </Badge>
+                                        <Badge className="bg-sky-700 text-white border-sky-700 text-[10px] font-bold">
+                                          Ratio 9:16 · 2K
+                                        </Badge>
                                         {scene.attachFile && (
                                           <span className="inline-flex items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-mono font-semibold text-foreground break-all">
                                             <ImageIcon className="h-3 w-3 shrink-0 text-primary" />
@@ -1270,10 +1273,15 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
 
                     {/* TAB 3: PROMPT GOOGLE FLOW (3 ROW) */}
                     <TabsContent value="video" className="mt-0 space-y-3">
-                      <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
-                        Buka <strong>Google Flow → Frames to Video</strong>,
-                        unggah <strong>Keyframe 9:16 hasil Direct Edit Nano Banana 3</strong>{" "}
-                        sebagai <strong>Start Frame</strong> (dan End Frame bila 2 scene memakai foto kamar yang sama), lalu tempel prompt Row di bawah ini (maks 10 detik per Row, kamera tripod statis).
+                      <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          Buka <strong>Google Flow → Frames to Video</strong> (<strong>Ratio 9:16 Portrait · 1080×1920</strong>),
+                          unggah <strong>Keyframe 9:16 hasil Direct Edit Nano Banana 3</strong>{" "}
+                          sebagai <strong>Start Frame</strong> (dan End Frame bila 2 scene memakai foto kamar yang sama), lalu tempel prompt Row di bawah ini (maks 10 detik per Row, kamera tripod statis).
+                        </span>
+                        <Badge className="bg-sky-700 text-white border-sky-700 text-[10px] font-bold shrink-0">
+                          Ratio 9:16 · 1080×1920
+                        </Badge>
                       </div>
 
                       {[

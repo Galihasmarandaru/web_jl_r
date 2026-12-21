@@ -883,6 +883,9 @@ export function CharacterPromptStudio({
                   <Badge variant="outline" className="text-[10px] font-semibold">
                     8 Sudut Mata Angin (360° · Grid 4×2)
                   </Badge>
+                  <Badge className="bg-sky-700 text-white border-sky-700 text-[10px] font-bold">
+                    Ratio 16:9 · Min 2K / 4K
+                  </Badge>
                 </div>
                 <CardTitle className="text-sm font-extrabold">
                   Generate 8 Wajah + Kondisi Rambut dalam 1 Gambar (Nano Banana 3)
@@ -908,7 +911,7 @@ export function CharacterPromptStudio({
             </CardHeader>
             <CardContent className="p-4 space-y-2">
               <p className="text-[11px] text-muted-foreground">
-                Langkah A: Tempel ke <strong>Nano Banana 3</strong> (tanpa attach gambar) → simpan hasilnya sebagai <strong>Sheet 8-Sudut Wajah</strong>. Mencakup 0°, 45°, 90°, 135°, 180°, 225°, 270°, dan 315°.
+                Langkah A: Buka <strong>Nano Banana 3</strong>, pilih <strong>Aspect Ratio 16:9 (Landscape) · Resolusi 2K/4K</strong> (tanpa attach gambar) → tempel Prompt 1 → simpan hasilnya sebagai <strong>Sheet 8-Sudut Wajah</strong>. Mencakup 0°, 45°, 90°, 135°, 180°, 225°, 270°, dan 315°.
               </p>
               <pre className="rounded-xl border border-border bg-muted/40 p-3.5 text-[11px] leading-relaxed whitespace-pre-wrap font-mono text-foreground max-h-64 overflow-y-auto">
                 {generated.head8AnglePrompt}
@@ -924,6 +927,9 @@ export function CharacterPromptStudio({
                   <Badge className="text-[10px] font-bold">PROMPT 2 · TUBUH &amp; DRESSCODE</Badge>
                   <Badge variant="outline" className="text-[10px] font-semibold">
                     Full-Body 3-View (Depan · Samping · Belakang)
+                  </Badge>
+                  <Badge className="bg-sky-700 text-white border-sky-700 text-[10px] font-bold">
+                    Ratio 16:9 · Min 2K / 4K
                   </Badge>
                 </div>
                 <CardTitle className="text-sm font-extrabold">
@@ -950,7 +956,7 @@ export function CharacterPromptStudio({
             </CardHeader>
             <CardContent className="p-4 space-y-2">
               <p className="text-[11px] text-muted-foreground">
-                Langkah B: <strong>Attach gambar 8-Sudut Wajah (hasil Prompt 1)</strong> ke Nano Banana 3, lalu tempel Prompt 2 ini → simpan hasilnya sebagai <strong>Sheet Tubuh &amp; Dresscode</strong>.
+                Langkah B: Di <strong>Nano Banana 3</strong>, pilih <strong>Aspect Ratio 16:9 (Landscape) · Resolusi 2K/4K</strong>, <strong>attach gambar 8-Sudut Wajah (hasil Prompt 1)</strong>, lalu tempel Prompt 2 → simpan hasilnya sebagai <strong>Sheet Tubuh &amp; Dresscode</strong>.
               </p>
               <pre className="rounded-xl border border-border bg-muted/40 p-3.5 text-[11px] leading-relaxed whitespace-pre-wrap font-mono text-foreground max-h-64 overflow-y-auto">
                 {generated.bodyDresscodePrompt}
