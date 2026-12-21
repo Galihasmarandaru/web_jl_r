@@ -23,6 +23,29 @@ export type PortalFeatureKey =
   | "proposal-generator"
   | "diagram";
 
+export type CharacterGender = "Wanita" | "Pria";
+
+export interface CharacterProfileItem {
+  id: string;
+  tenantSlug?: TenantSlug;
+  name: string;
+  gender: CharacterGender;
+  ageLabel: string;
+  heightLabel: string;
+  faceDescription: string;
+  hairDescription: string;
+  bodyPreset: string;
+  bodyDescription: string;
+  dresscodePreset: string;
+  dresscodeDescription: string;
+  head8AnglePrompt: string;
+  bodyDresscodePrompt: string;
+  characterLockSnippet: string;
+  isLockedDefault: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export type GeneratedRoomCategory =
   | "Standard"
   | "Deluxe"

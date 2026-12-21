@@ -10,14 +10,18 @@ import {
   FileImage,
   Home,
   Image as ImageIcon,
+  Lock,
   Mic,
   Pencil,
   Plus,
   Search,
   Sparkles,
   Trash2,
+  Unlock,
+  UserCheck,
   Video,
 } from "lucide-react";
+import { CharacterPromptStudio } from "@/components/CharacterPromptStudio";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,13 +45,18 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTenantCollection } from "@/hooks/useTenantCollection";
 import {
+  deleteCharacterProfileFromSupabase,
   deleteGeneratedContentFromSupabase,
+  fetchCharacterProfilesFromSupabase,
   fetchGeneratedContentsFromSupabase,
   isSupabaseConfigured,
+  setLockedCharacterProfileInSupabase,
+  upsertCharacterProfileToSupabase,
   upsertGeneratedContentToSupabase,
 } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import type {
+  CharacterProfileItem,
   GeneratedContentItem,
   GeneratedProductionStatus,
   GeneratedRoomCategory,
@@ -85,35 +94,67 @@ const ROOM_BADGE_STYLE: Record<GeneratedRoomCategory, string> = {
 const WORKFLOW_STEPS = [
   {
     step: "1",
+    title: "Generate 2 Sheet Karakter (Studio Karakter)",
+    description:
+      "Buka Tab 1: Studio Karakter → pilih Gender, Bentuk Tubuh, Rambut & Dresscode → generate Sheet 8-Sudut Wajah (Prompt 1) dan Sheet Full-Body Tubuh & Dresscode (Prompt 2) di Nano Banana 3, lalu klik Kunci Karakter.",
+  },
+  {
+    step: "2",
     title: "Siapkan Foto Vertikal 9:16 (Standard / Deluxe / VIP)",
     description:
       "Gunakan foto crop vertikal 9:16 (2250×4000 px) dari folder vertical-9x16/ agar rasio input sudah 100% vertikal — mencegah AI memampatkan atau mengarang ruangan lewat outpainting.",
   },
   {
-    step: "2",
+    step: "3",
     title: "Direct Photo Edit per Scene di Nano Banana 3",
     description:
-      "JANGAN membuat grid 7 panel sekaligus. Attach HANYA 1 foto vertikal 9:16 sesuai nama file di tiap kartu Scene, lalu klik Copy Scene dan tempel ke Nano Banana 3. Pixel ruangan terkunci 99% — hanya orang yang dimasukkan.",
-  },
-  {
-    step: "3",
-    title: "Generate Video di Google Flow (Frames to Video)",
-    description:
-      "Masukkan Keyframe hasil edit Nano Banana 3 sebagai Start Frame (dan End Frame bila 2 scene memakai foto yang sama) di Google Flow → Frames to Video, lalu tempel Prompt Video Row 1–3 dengan kamera statis tripod.",
+      "Attach 1 foto kamar vertical-9x16/ + Sheet 8-Sudut Wajah + Sheet Tubuh & Dresscode, lalu klik Copy Scene (Character Lock sudah otomatis tertanam!). Pixel ruangan terkunci 99% dan karakter 100% konsisten.",
   },
   {
     step: "4",
+    title: "Generate Video di Google Flow (Frames to Video)",
+    description:
+      "Masukkan Keyframe hasil edit Nano Banana 3 sebagai Start Frame (dan End Frame bila 2 scene memakai foto kamar yang sama) di Google Flow → Frames to Video, lalu tempel Prompt Video Row 1–3 (kamera statis tripod).",
+  },
+  {
+    step: "5",
     title: "Rekam Voice Over Sendiri (Mode Baca VO)",
     description:
       "Klik tombol Mode Baca VO untuk membuka tampilan teks besar seperti teleprompter. Bacakan naskah dengan tempo natural mengikuti 3 segmen 10 detik (total ≤ 30 detik) langsung di HP atau aplikasi editing.",
   },
   {
-    step: "5",
+    step: "6",
     title: "Gabung Video, Audio VO & Caption Publik",
     description:
       "Satukan hasil clip Google Flow di CapCut / Reels Editor, pasangkan rekaman Voice Over, tambahkan teks Hook & CTA yang tajam, lalu salin Caption Publik dari kartu untuk langsung dipublikasikan.",
   },
 ] as const;
+
+function applyCharacterLockToScenePrompt(
+  rawPrompt: string,
+  character: CharacterProfileItem | null
+): string {
+  if (!character) return rawPrompt;
+  const lockHeader = `LOCKED CHARACTER IDENTITY & DRESSCODE (STRICTLY MATCH ATTACHED 8-ANGLE FACE SHEET & FULL-BODY DRESSCODE SHEET):
+Use ONLY this exact locked character as the human subject in this scene (override any other character name, gender, hair, body build, or outfit written below):
+${character.characterLockSnippet}
+Keep the exact face from all 8 angles, hairstyle, body proportions (${character.bodyPreset}, ${character.heightLabel}), and complete dresscode (${character.dresscodePreset}) 100% identical to both attached character reference sheets.
+
+`;
+  return `${lockHeader}${rawPrompt}`;
+}
+
+function applyCharacterLockToVideoPrompt(
+  rawPrompt: string,
+  character: CharacterProfileItem | null
+): string {
+  if (!character || !rawPrompt.trim()) return rawPrompt;
+  const lockHeader = `LOCKED CHARACTER & DRESSCODE (MATCH START FRAME + 8-ANGLE FACE & FULL-BODY SHEETS):
+Subject MUST remain 100% consistent with: ${character.characterLockSnippet} (preserve exact face, hair from every angle, body build ${character.bodyPreset}, and outfit ${character.dresscodePreset} with zero morphing).
+
+`;
+  return `${lockHeader}${rawPrompt}`;
+}
 
 interface ParsedScenePrompt {
   header: string;
@@ -222,6 +263,117 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
       "portal_generated_contents",
       fetchGeneratedContentsFromSupabase
     );
+
+  const {
+    items: characters,
+    updateItems: updateCharacters,
+    syncError: charSyncError,
+    setSyncError: setCharSyncError,
+  } = useTenantCollection<CharacterProfileItem>(
+    tenant.slug,
+    "portal_character_profiles",
+    fetchCharacterProfilesFromSupabase
+  );
+
+  const [mainSection, setMainSection] = React.useState<"character" | "content">(
+    "content"
+  );
+  const [selectedCharacterId, setSelectedCharacterId] = React.useState<
+    string | null
+  >(null);
+  const [characterLockEnabled, setCharacterLockEnabled] = React.useState(true);
+
+  React.useEffect(() => {
+    if (characters.length === 0) {
+      setSelectedCharacterId(null);
+      return;
+    }
+    setSelectedCharacterId((prev) => {
+      if (prev && characters.some((c) => c.id === prev)) return prev;
+      const defaultLocked = characters.find((c) => c.isLockedDefault);
+      return defaultLocked?.id ?? characters[0].id;
+    });
+  }, [characters]);
+
+  const activeCharacter = React.useMemo(
+    () =>
+      characterLockEnabled
+        ? characters.find((c) => c.id === selectedCharacterId) ?? null
+        : null,
+    [characters, selectedCharacterId, characterLockEnabled]
+  );
+
+  const handleSaveCharacterProfile = async (
+    payload: Omit<
+      CharacterProfileItem,
+      "id" | "tenantSlug" | "createdAt" | "updatedAt"
+    > & { id?: string }
+  ): Promise<CharacterProfileItem | null> => {
+    setCharSyncError(null);
+    let saved: CharacterProfileItem | null = null;
+    if (isSupabaseConfigured()) {
+      saved = await upsertCharacterProfileToSupabase(tenant.slug, payload);
+      if (!saved) {
+        setCharSyncError(
+          "Gagal menyimpan profil karakter ke Supabase. Tersimpan sementara di browser ini."
+        );
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const finalChar: CharacterProfileItem = saved ?? {
+      ...payload,
+      id:
+        payload.id ??
+        (typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `local-char-${Date.now()}`),
+      tenantSlug: tenant.slug,
+      updatedAt: nowIso,
+      createdAt: payload.id ? undefined : nowIso,
+    };
+
+    updateCharacters((prev) => {
+      const normalized = finalChar.isLockedDefault
+        ? prev.map((c) => ({ ...c, isLockedDefault: false }))
+        : prev;
+      const exists = normalized.some((c) => c.id === finalChar.id);
+      if (exists) {
+        return normalized.map((c) => (c.id === finalChar.id ? finalChar : c));
+      }
+      return [finalChar, ...normalized];
+    });
+
+    if (finalChar.isLockedDefault) {
+      setSelectedCharacterId(finalChar.id);
+      setCharacterLockEnabled(true);
+    }
+
+    return finalChar;
+  };
+
+  const handleLockDefaultCharacter = async (id: string) => {
+    setSelectedCharacterId(id);
+    setCharacterLockEnabled(true);
+    updateCharacters((prev) =>
+      prev.map((c) => ({ ...c, isLockedDefault: c.id === id }))
+    );
+    if (isSupabaseConfigured()) {
+      const ok = await setLockedCharacterProfileInSupabase(tenant.slug, id);
+      if (!ok) {
+        setCharSyncError(
+          "Kunci karakter aktif di sesi ini, namun gagal sinkron default ke database."
+        );
+      }
+    }
+  };
+
+  const handleDeleteCharacterProfile = async (id: string) => {
+    if (isSupabaseConfigured()) {
+      await deleteCharacterProfileFromSupabase(tenant.slug, id);
+    }
+    updateCharacters((prev) => prev.filter((c) => c.id !== id));
+  };
 
   const [showGuide, setShowGuide] = React.useState(true);
   const [selectedStatus, setSelectedStatus] = React.useState<
@@ -457,54 +609,198 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
 
   return (
     <div className="space-y-5">
-      {/* HEADER CARD */}
+      {/* HEADER CARD + NAVIGASI 2 TAB UTAMA */}
       <Card className="border-border bg-card">
-        <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-foreground flex items-center gap-2">
-                <Clapperboard className="h-5 w-5 text-primary shrink-0" />
-                Generate Konten — Storyboard, Google Flow &amp; Voice Over
-              </h2>
-              <Badge variant="secondary" className="text-[11px] font-bold">
-                {items.length} Paket
-              </Badge>
+        <CardContent className="p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-foreground flex items-center gap-2">
+                  <Clapperboard className="h-5 w-5 text-primary shrink-0" />
+                  Generate Konten — Studio Karakter, Keyframe &amp; Google Flow
+                </h2>
+                <Badge variant="secondary" className="text-[11px] font-bold">
+                  {items.length} Paket
+                </Badge>
+                {activeCharacter && (
+                  <Badge className="bg-emerald-700 text-white border-emerald-700 text-[10px] font-bold gap-1">
+                    <Lock className="h-2.5 w-2.5" />
+                    Karakter: {activeCharacter.name}
+                  </Badge>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
+                Alur terpadu produksi konten: kunci karakter <strong>8-Sudut Wajah &amp; Dresscode</strong> di Tab 1, lalu seluruh prompt Keyframe Nano Banana 3 &amp; Google Flow di Tab 2 otomatis mengikuti karakter yang terkunci.
+              </p>
             </div>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
-              Panduan produksi tahap demi tahap &amp; stok paket konten siap eksekusi
-              (Storyboard 3 baris fleksibel 1–3 scene/baris, 3 Prompt Video Google
-              Flow berbasis foto asli kategori Standard, Deluxe, &amp; VIP,
-              Copywriting Voice Over siap rekam, dan Caption publik).
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowGuide((prev) => !prev)}
-              className="gap-1.5 font-semibold"
-            >
-              <BookOpen className="h-4 w-4" />
-              {showGuide ? "Sembunyikan Panduan" : "Panduan Google Flow"}
-              {showGuide ? (
-                <ChevronUp className="h-3.5 w-3.5" />
-              ) : (
-                <ChevronDown className="h-3.5 w-3.5" />
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {mainSection === "content" && (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowGuide((prev) => !prev)}
+                    className="gap-1.5 font-semibold"
+                  >
+                    <BookOpen className="h-4 w-4" />
+                    {showGuide ? "Sembunyikan Panduan" : "Panduan 6 Tahap"}
+                    {showGuide ? (
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    )}
+                  </Button>
+                  <Button
+                    onClick={openCreateModal}
+                    size="sm"
+                    className="gap-1.5 font-semibold"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Tambah Paket
+                  </Button>
+                </>
               )}
-            </Button>
+            </div>
+          </div>
+
+          {/* 2 TAB UTAMA */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-border/60">
             <Button
-              onClick={openCreateModal}
-              size="sm"
-              className="gap-1.5 font-semibold"
+              type="button"
+              variant={mainSection === "character" ? "default" : "outline"}
+              onClick={() => setMainSection("character")}
+              className="h-10 text-xs sm:text-sm font-bold justify-start gap-2 px-4"
             >
-              <Plus className="h-4 w-4" />
-              Tambah Paket
+              <UserCheck className="h-4 w-4 shrink-0" />
+              <span>1. Studio Karakter (8-Sudut Wajah &amp; Dresscode)</span>
+              <Badge
+                variant="secondary"
+                className="ml-auto text-[10px] font-bold"
+              >
+                {characters.length}
+              </Badge>
+            </Button>
+
+            <Button
+              type="button"
+              variant={mainSection === "content" ? "default" : "outline"}
+              onClick={() => setMainSection("content")}
+              className="h-10 text-xs sm:text-sm font-bold justify-start gap-2 px-4"
+            >
+              <Clapperboard className="h-4 w-4 shrink-0" />
+              <span>2. Paket Generate Konten (Terhubung Character Lock)</span>
+              <Badge
+                variant="secondary"
+                className="ml-auto text-[10px] font-bold"
+              >
+                {items.length}
+              </Badge>
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      {/* PANDUAN TAHAP DEMI TAHAP (STORYBOARD -> GOOGLE FLOW -> VOICE OVER) */}
+      {/* SECTION 1: STUDIO KARAKTER */}
+      {mainSection === "character" ? (
+        <CharacterPromptStudio
+          characters={characters}
+          activeCharacterId={selectedCharacterId}
+          syncError={charSyncError}
+          onSelectActiveCharacter={(id) => {
+            setSelectedCharacterId(id);
+            setCharacterLockEnabled(true);
+          }}
+          onSaveCharacter={handleSaveCharacterProfile}
+          onLockDefaultCharacter={handleLockDefaultCharacter}
+          onDeleteCharacter={handleDeleteCharacterProfile}
+          onGoToGenerateTab={() => setMainSection("content")}
+        />
+      ) : (
+        <>
+          {/* BAR CHARACTER LOCK AKTIF (SINKRON KE SEMUA PROMPT) */}
+          <Card className="border-emerald-300/80 bg-emerald-50/40 dark:bg-emerald-950/20 dark:border-emerald-800/60">
+            <CardContent className="p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs sm:text-sm font-extrabold text-foreground flex items-center gap-1.5">
+                    {characterLockEnabled && activeCharacter ? (
+                      <Lock className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                    ) : (
+                      <Unlock className="h-4 w-4 text-muted-foreground" />
+                    )}
+                    Character Lock Otomatis
+                  </span>
+                  {activeCharacter && (
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-bold bg-background"
+                    >
+                      {activeCharacter.gender} · {activeCharacter.bodyPreset} ·{" "}
+                      {activeCharacter.dresscodePreset}
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-[11px] sm:text-xs text-muted-foreground">
+                  {activeCharacter
+                    ? `Wajah 8-sudut, tubuh (${activeCharacter.bodyPreset}), & dresscode "${activeCharacter.dresscodePreset}" milik "${activeCharacter.name}" otomatis disuntikkan ke seluruh prompt Keyframe Nano Banana 3 & Video Google Flow di bawah ini.`
+                    : characters.length === 0
+                    ? "Belum ada karakter terkunci. Buka Tab 1: Studio Karakter untuk membuat 8-Sudut Wajah + Tubuh & Dresscode."
+                    : "Character Lock sedang dinonaktifkan — prompt tampil sesuai teks asli paket."}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {characters.length > 0 && (
+                  <Select
+                    value={selectedCharacterId ?? ""}
+                    onValueChange={(val) => {
+                      setSelectedCharacterId(val);
+                      setCharacterLockEnabled(true);
+                    }}
+                  >
+                    <SelectTrigger className="h-8 w-56 text-xs bg-background font-semibold">
+                      <SelectValue placeholder="Pilih karakter terkunci" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {characters.map((c) => (
+                        <SelectItem key={c.id} value={c.id} className="text-xs">
+                          {c.name} ({c.gender})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+
+                {characters.length > 0 && (
+                  <Button
+                    size="sm"
+                    variant={characterLockEnabled ? "default" : "outline"}
+                    onClick={() => setCharacterLockEnabled((v) => !v)}
+                    className="h-8 text-xs font-semibold gap-1.5"
+                  >
+                    {characterLockEnabled ? (
+                      <Lock className="h-3.5 w-3.5" />
+                    ) : (
+                      <Unlock className="h-3.5 w-3.5" />
+                    )}
+                    {characterLockEnabled ? "Lock Aktif" : "Aktifkan Lock"}
+                  </Button>
+                )}
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setMainSection("character")}
+                  className="h-8 text-xs font-semibold gap-1.5 bg-background"
+                >
+                  <UserCheck className="h-3.5 w-3.5" />
+                  Atur Karakter
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+      {/* PANDUAN TAHAP DEMI TAHAP (KARAKTER -> FOTO KAMAR -> NANO BANANA 3 -> GOOGLE FLOW -> VO) */}
       {showGuide && (
         <Card className="border-primary/25 bg-card">
           <CardHeader className="p-4 sm:p-5 pb-3 border-b border-border/60">
@@ -512,19 +808,19 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
               <div className="space-y-0.5">
                 <CardTitle className="text-sm sm:text-base font-extrabold flex items-center gap-2">
                   <Video className="h-4 w-4 text-primary" />
-                  Panduan Produksi Tahap demi Tahap: Foto Kamar Asli → Storyboard → Google Flow → Voice Over
+                  Panduan Produksi 6 Tahap: Studio Karakter → Foto Kamar 9:16 → Nano Banana 3 → Google Flow → Voice Over
                 </CardTitle>
                 <p className="text-xs text-muted-foreground">
-                  Ikuti 5 tahap ini agar hasil video Google Flow tetap akurat mengikuti tata letak kamar asli kategori <strong>Standard</strong>, <strong>Deluxe</strong>, maupun <strong>VIP</strong>.
+                  Ikuti 6 tahap ini agar <strong>wajah &amp; dresscode karakter</strong> serta <strong>tata letak kamar asli (Standard / Deluxe / VIP)</strong> terkunci konsisten dari awal hingga akhir video.
                 </p>
               </div>
               <Badge variant="outline" className="w-fit text-[10px] font-bold">
-                3 Row × ≤ 10 Detik · 1–3 Scene/Row
+                2 Sheet Karakter + 1 Foto Kamar 9:16
               </Badge>
             </div>
           </CardHeader>
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3">
               {WORKFLOW_STEPS.map((item) => (
                 <div
                   key={item.step}
@@ -866,6 +1162,11 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                                 const sceneCopyKey = `scene-${idx}-${item.id}`;
                                 const isSceneCopied =
                                   copiedKey === sceneCopyKey;
+                                const finalScenePrompt =
+                                  applyCharacterLockToScenePrompt(
+                                    scene.prompt,
+                                    activeCharacter
+                                  );
                                 return (
                                   <div
                                     key={`${scene.header}-${idx}`}
@@ -885,6 +1186,18 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                                             Attach: {scene.attachFile}
                                           </span>
                                         )}
+                                        {activeCharacter && (
+                                          <>
+                                            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400/50 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-900 dark:text-emerald-200">
+                                              <Lock className="h-2.5 w-2.5 shrink-0" />
+                                              + Sheet 8-Sudut ({activeCharacter.name})
+                                            </span>
+                                            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400/50 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-900 dark:text-emerald-200">
+                                              <Lock className="h-2.5 w-2.5 shrink-0" />
+                                              + Sheet Tubuh &amp; Dresscode
+                                            </span>
+                                          </>
+                                        )}
                                       </div>
                                       <Button
                                         size="sm"
@@ -895,7 +1208,7 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                                         onClick={() =>
                                           triggerCopy(
                                             sceneCopyKey,
-                                            scene.prompt
+                                            finalScenePrompt
                                           )
                                         }
                                       >
@@ -910,7 +1223,7 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                                       </Button>
                                     </div>
                                     <pre className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground bg-background/80 rounded-lg border border-border/60 p-3">
-                                      {scene.prompt}
+                                      {finalScenePrompt}
                                     </pre>
                                   </div>
                                 );
@@ -982,23 +1295,35 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                       ].map((row) => {
                         const rowCopyKey = `vid-${row.key}-${item.id}`;
                         const isRowCopied = copiedKey === rowCopyKey;
+                        const finalVideoPrompt = applyCharacterLockToVideoPrompt(
+                          row.value,
+                          activeCharacter
+                        );
                         return (
                           <div
                             key={row.key}
                             className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                                <Clapperboard className="h-3.5 w-3.5 text-primary" />
-                                {row.label}
-                              </span>
-                              {row.value && (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                                  <Clapperboard className="h-3.5 w-3.5 text-primary" />
+                                  {row.label}
+                                </span>
+                                {activeCharacter && row.value && (
+                                  <Badge className="bg-emerald-700 text-white border-emerald-700 text-[10px] gap-1">
+                                    <Lock className="h-2.5 w-2.5" />
+                                    {activeCharacter.name}
+                                  </Badge>
+                                )}
+                              </div>
+                              {finalVideoPrompt && (
                                 <Button
                                   size="sm"
                                   variant={isRowCopied ? "default" : "outline"}
                                   className="h-7 text-xs gap-1 font-semibold"
                                   onClick={() =>
-                                    triggerCopy(rowCopyKey, row.value)
+                                    triggerCopy(rowCopyKey, finalVideoPrompt)
                                   }
                                 >
                                   {isRowCopied ? (
@@ -1010,9 +1335,9 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                                 </Button>
                               )}
                             </div>
-                            {row.value ? (
+                            {finalVideoPrompt ? (
                               <pre className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground bg-background/80 rounded-lg border border-border/60 p-3">
-                                {row.value}
+                                {finalVideoPrompt}
                               </pre>
                             ) : (
                               <p className="text-xs text-muted-foreground italic">
@@ -1119,6 +1444,8 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
             );
           })}
         </div>
+      )}
+        </>
       )}
 
       {/* MODAL TAMBAH / EDIT PAKET */}

@@ -2,6 +2,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { resolveTenantSlugFromIdentifier } from "@/lib/knowledgeLoader";
 import type {
   B2BPartnerItem,
+  CharacterGender,
+  CharacterProfileItem,
   ClientBriefItem,
   CsReplyScriptItem,
   GeneratedContentItem,
@@ -2029,4 +2031,143 @@ export async function deleteGeneratedContentFromSupabase(
   id: string
 ): Promise<boolean> {
   return deleteTenantRow("generated_contents", tenantSlug, id);
+}
+
+/* ==========================================================================
+ * CHARACTER PROFILES (Master-Only — 8-Angle Face & Full-Body Dresscode Lock)
+ * ========================================================================== */
+
+function mapCharacterProfileRow(
+  row: Record<string, unknown>
+): CharacterProfileItem {
+  const gender: CharacterGender = row.gender === "Pria" ? "Pria" : "Wanita";
+  return {
+    id: String(row.id),
+    tenantSlug: row.tenant_slug as TenantSlug,
+    name: String(row.name ?? ""),
+    gender,
+    ageLabel: String(row.age_label ?? "24 tahun"),
+    heightLabel: String(row.height_label ?? (gender === "Pria" ? "174 cm" : "163 cm")),
+    faceDescription: String(row.face_description ?? ""),
+    hairDescription: String(row.hair_description ?? ""),
+    bodyPreset: String(row.body_preset ?? "Proporsional"),
+    bodyDescription: String(row.body_description ?? ""),
+    dresscodePreset: String(row.dresscode_preset ?? "Smart Casual"),
+    dresscodeDescription: String(row.dresscode_description ?? ""),
+    head8AnglePrompt: String(row.head_8angle_prompt ?? ""),
+    bodyDresscodePrompt: String(row.body_dresscode_prompt ?? ""),
+    characterLockSnippet: String(row.character_lock_snippet ?? ""),
+    isLockedDefault: Boolean(row.is_locked_default),
+    createdAt: row.created_at ? String(row.created_at) : undefined,
+    updatedAt: row.updated_at ? String(row.updated_at) : undefined,
+  };
+}
+
+export async function fetchCharacterProfilesFromSupabase(
+  tenantSlug: TenantSlug
+): Promise<CharacterProfileItem[] | null> {
+  const rows = await fetchTenantRows("character_profiles", tenantSlug, [
+    { column: "is_locked_default", ascending: false },
+    { column: "updated_at", ascending: false },
+  ]);
+  return rows ? rows.map(mapCharacterProfileRow) : null;
+}
+
+export async function upsertCharacterProfileToSupabase(
+  tenantSlug: TenantSlug,
+  item: {
+    id?: string;
+    name: string;
+    gender: CharacterGender;
+    ageLabel: string;
+    heightLabel: string;
+    faceDescription: string;
+    hairDescription: string;
+    bodyPreset: string;
+    bodyDescription: string;
+    dresscodePreset: string;
+    dresscodeDescription: string;
+    head8AnglePrompt: string;
+    bodyDresscodePrompt: string;
+    characterLockSnippet: string;
+    isLockedDefault?: boolean;
+  }
+): Promise<CharacterProfileItem | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  const name = item.name.trim();
+  const head8AnglePrompt = item.head8AnglePrompt.trim();
+  const bodyDresscodePrompt = item.bodyDresscodePrompt.trim();
+  if (!name || !head8AnglePrompt || !bodyDresscodePrompt) return null;
+
+  if (item.isLockedDefault) {
+    await supabase
+      .from("character_profiles")
+      .update({ is_locked_default: false })
+      .eq("tenant_slug", tenantSlug);
+  }
+
+  const payload = {
+    tenant_slug: tenantSlug,
+    name,
+    gender: item.gender,
+    age_label: item.ageLabel.trim() || "24 tahun",
+    height_label:
+      item.heightLabel.trim() || (item.gender === "Pria" ? "174 cm" : "163 cm"),
+    face_description: item.faceDescription.trim(),
+    hair_description: item.hairDescription.trim(),
+    body_preset: item.bodyPreset.trim() || "Proporsional",
+    body_description: item.bodyDescription.trim(),
+    dresscode_preset: item.dresscodePreset.trim() || "Smart Casual",
+    dresscode_description: item.dresscodeDescription.trim(),
+    head_8angle_prompt: head8AnglePrompt,
+    body_dresscode_prompt: bodyDresscodePrompt,
+    character_lock_snippet: item.characterLockSnippet.trim(),
+    is_locked_default: Boolean(item.isLockedDefault),
+  };
+
+  const query =
+    item.id && isUuid(item.id)
+      ? supabase
+          .from("character_profiles")
+          .update(payload)
+          .eq("id", item.id)
+          .eq("tenant_slug", tenantSlug)
+          .select("*")
+          .single()
+      : supabase
+          .from("character_profiles")
+          .insert(payload)
+          .select("*")
+          .single();
+
+  const { data, error } = await query;
+  if (error || !data) return null;
+  return mapCharacterProfileRow(data as Record<string, unknown>);
+}
+
+export async function setLockedCharacterProfileInSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  if (!isSupabaseConfigured() || !isUuid(id)) return false;
+  const reset = await supabase
+    .from("character_profiles")
+    .update({ is_locked_default: false })
+    .eq("tenant_slug", tenantSlug);
+  if (reset.error) return false;
+
+  const lock = await supabase
+    .from("character_profiles")
+    .update({ is_locked_default: true })
+    .eq("tenant_slug", tenantSlug)
+    .eq("id", id);
+  return !lock.error;
+}
+
+export async function deleteCharacterProfileFromSupabase(
+  tenantSlug: TenantSlug,
+  id: string
+): Promise<boolean> {
+  return deleteTenantRow("character_profiles", tenantSlug, id);
 }
