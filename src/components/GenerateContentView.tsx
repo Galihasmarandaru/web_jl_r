@@ -112,9 +112,9 @@ const WORKFLOW_STEPS = [
   },
   {
     step: "4",
-    title: "Generate Video Google Flow (9:16 · 1080p)",
+    title: "Generate Video Google Flow (Frames to Video · 9:16)",
     description:
-      "Set Ratio 9:16 (1080×1920) di Google Flow → Ingredients to Video → attach 1–3 gambar Hasil Scene sesuai badge di tiap Row, lalu tempel 1 Prompt utuh per Row (maks 10 detik, kamera statis tripod).",
+      "WAJIB pilih Frames to Video (JANGAN Ingredients to Video agar posisi ruang tidak bergeser!). Masukkan 1 Hasil Scene sebagai Start Frame per sub-clip, lalu klik Copy Clip untuk gerak orang saja di ruang yang 100% diam.",
   },
   {
     step: "5",
@@ -149,11 +149,45 @@ function applyCharacterLockToVideoPrompt(
   character: CharacterProfileItem | null
 ): string {
   if (!character || !rawPrompt.trim()) return rawPrompt;
-  const lockHeader = `LOCKED CHARACTER & DRESSCODE (MATCH ATTACHED SCENE KEYFRAME IMAGES):
-Subject MUST remain 100% consistent with: ${character.characterLockSnippet} (preserve exact face, hair from every angle, body build ${character.bodyPreset}, and outfit ${character.dresscodePreset} identical to the attached edited Scene images with zero morphing).
+  // Di Google Flow Frames to Video, visual karakter & ruangan SUDAH terkunci 100% di Start Frame.
+  // Cukup guard 1 baris ringkas agar Veo tidak menggambar ulang ruangan/baju.
+  const lockLine = `Keep the exact person (${character.gender === "Pria" ? "Indonesian man" : "Indonesian woman"}, ${character.dresscodePreset}) and exact room layout from the first frame 100% unchanged.`;
+  return `${lockLine} ${rawPrompt.trim()}`;
+}
 
-`;
-  return `${lockHeader}${rawPrompt}`;
+interface ParsedFlowClip {
+  clipLabel: string;
+  startSceneNumber: number | null;
+  endSceneNumber: number | null;
+  durationLabel: string;
+  prompt: string;
+}
+
+function parseFlowClipPrompts(raw: string): ParsedFlowClip[] {
+  const regex =
+    /===\s*([^=\n]+?)\s*===\s*\nPROMPT:\s*\n([\s\S]*?)(?=\n===\s*[^=\n]+?\s*===|$)/g;
+  const clips: ParsedFlowClip[] = [];
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(raw)) !== null) {
+    const header = match[1]?.trim() ?? "";
+    const prompt = match[2]?.trim() ?? "";
+    if (!header || !prompt) continue;
+
+    const parts = header.split("|").map((p) => p.trim());
+    const clipLabel = parts[0] || `CLIP ${clips.length + 1}`;
+    const startMatch = header.match(/Start\s*Frame\s*:\s*(?:Hasil\s*)?Scene\s*(\d+)/i);
+    const endMatch = header.match(/End\s*Frame\s*:\s*(?:Hasil\s*)?Scene\s*(\d+)/i);
+    const durMatch = header.match(/\|\s*(\d+(?:[.,]\d+)?\s*(?:s|dtk))\s*$/i);
+
+    clips.push({
+      clipLabel,
+      startSceneNumber: startMatch ? Number(startMatch[1]) : null,
+      endSceneNumber: endMatch ? Number(endMatch[1]) : null,
+      durationLabel: durMatch ? durMatch[1].trim() : "",
+      prompt,
+    });
+  }
+  return clips;
 }
 
 interface ParsedScenePrompt {
@@ -912,7 +946,7 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
               <div className="space-y-0.5">
                 <span className="font-bold">Tips Akurasi 99% Pixel Asli (Direct Photo Edit · Zero Layout Shift): </span>
                 <span>
-                  Gunakan foto dari folder <strong>vertical-9x16/</strong> (1 foto = 1 kali generate <strong>Direct Photo Edit</strong> di <strong>Nano Banana 3</strong>, tanpa grid &amp; tanpa teks) agar 99% pixel ruangan asli tidak bergeser sedikit pun — hanya orang yang masuk. Lalu attach 1–3 gambar <strong>Hasil Scene</strong> per Row ke <strong>Google Flow (Ingredients to Video)</strong> sesuai urutan di kotak lampiran dengan kamera tripod statis.
+                  Gunakan foto dari folder <strong>vertical-9x16/</strong> (1 foto = 1 kali generate <strong>Direct Photo Edit</strong> di <strong>Nano Banana 3</strong>, tanpa grid &amp; tanpa teks) agar 99% pixel ruangan asli tidak bergeser sedikit pun. Di <strong>Google Flow</strong>, <strong>WAJIB pilih mode Frames to Video (Start Frame = 1 Hasil Scene, JANGAN Ingredients to Video)</strong> agar Frame 0 mengunci 100% posisi sofa, partisi TV, kulkas, &amp; ruangan — hanya orang yang bergerak.
                 </span>
               </div>
             </div>
@@ -1337,15 +1371,16 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                       })()}
                     </TabsContent>
 
-                    {/* TAB 3: PROMPT GOOGLE FLOW (3 ROW) */}
+                    {/* TAB 3: PROMPT GOOGLE FLOW (3 ROW — FRAMES TO VIDEO PER SUB-CLIP) */}
                     <TabsContent value="video" className="mt-0 space-y-3">
-                      <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+                      <div className="rounded-lg border border-amber-300/80 bg-amber-50/70 dark:bg-amber-950/25 dark:border-amber-800/60 px-3.5 py-2.5 text-[11px] text-amber-950 dark:text-amber-100 flex flex-wrap items-center justify-between gap-2">
                         <span>
-                          Buka <strong>Google Flow → Ingredients to Video</strong> (<strong>Ratio 9:16 Portrait · 1080×1920</strong>),
-                          unggah gambar <strong>Hasil Scene dari Nano Banana 3</strong> sesuai urutan di kotak lampiran tiap Row (maks 3 gambar per Row), lalu klik <strong>Copy Prompt</strong> untuk 1 video utuh per Row (≤ 10 detik, kamera statis).
+                          <strong>WAJIB di Google Flow:</strong> Pilih mode{" "}
+                          <strong>Frames to Video</strong> (<strong>Ratio 9:16 Portrait · 1080×1920</strong>) —{" "}
+                          <strong>JANGAN pakai Ingredients to Video</strong> karena akan menggeser tata letak ruangan (mis. sofa pindah ke depan TV). Masukkan <strong>1 gambar Hasil Scene</strong> ke kotak <strong>Start Frame (First Frame)</strong> per sub-clip, lalu klik <strong>Copy Clip</strong> (prompt pendek khusus gerak orang di ruang yang 100% diam), lalu sambung di CapCut.
                         </span>
                         <Badge className="bg-sky-700 text-white border-sky-700 text-[10px] font-bold shrink-0">
-                          Ingredients to Video · 9:16 · 1080×1920
+                          Frames to Video · Start Frame Only · 9:16
                         </Badge>
                       </div>
 
@@ -1358,30 +1393,26 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                             {
                               key: "row1",
                               rowNumber: 1 as const,
-                              label: "Row 1 · 00:00–00:10 (Clip 1 · Maks 10 dtk)",
+                              label: "Row 1 · 00:00–00:10 (Segmen VO 1 · Total ≤ 10 dtk)",
                               value: item.row1VideoPrompt,
                             },
                             {
                               key: "row2",
                               rowNumber: 2 as const,
-                              label: "Row 2 · 00:10–00:20 (Clip 2 · Maks 10 dtk)",
+                              label: "Row 2 · 00:10–00:20 (Segmen VO 2 · Total ≤ 10 dtk)",
                               value: item.row2VideoPrompt,
                             },
                             {
                               key: "row3",
                               rowNumber: 3 as const,
-                              label: "Row 3 · 00:20–00:30 (Clip 3 · Maks 10 dtk)",
+                              label: "Row 3 · 00:20–00:30 (Segmen VO 3 · Total ≤ 10 dtk)",
                               value: item.row3VideoPrompt,
                             },
                           ] as const
                         ).map((row) => {
                           const rowCopyKey = `vid-${row.key}-${item.id}`;
                           const isRowCopied = copiedKey === rowCopyKey;
-                          const finalVideoPrompt =
-                            applyCharacterLockToVideoPrompt(
-                              row.value,
-                              activeCharacter
-                            );
+                          const parsedClips = parseFlowClipPrompts(row.value);
                           const attachScenes = getRowAttachScenes(
                             parsedScenesForVideo,
                             row.rowNumber,
@@ -1391,7 +1422,7 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                           return (
                             <div
                               key={row.key}
-                              className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2.5"
+                              className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-3"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex flex-wrap items-center gap-1.5">
@@ -1399,16 +1430,25 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                                     <Clapperboard className="h-3.5 w-3.5 text-primary" />
                                     {row.label}
                                   </span>
-                                  {attachScenes.length > 0 && (
+                                  {parsedClips.length > 0 ? (
                                     <Badge
                                       variant="secondary"
                                       className="text-[10px] font-bold"
                                     >
-                                      {attachScenes.length} Gambar:{" "}
-                                      {attachScenes
-                                        .map((s) => `Scene ${s.sceneNumber}`)
-                                        .join(", ")}
+                                      {parsedClips.length} Sub-Clip (Frames to Video)
                                     </Badge>
+                                  ) : (
+                                    attachScenes.length > 0 && (
+                                      <Badge
+                                        variant="secondary"
+                                        className="text-[10px] font-bold"
+                                      >
+                                        {attachScenes.length} Gambar:{" "}
+                                        {attachScenes
+                                          .map((s) => `Scene ${s.sceneNumber}`)
+                                          .join(", ")}
+                                      </Badge>
+                                    )
                                   )}
                                   {activeCharacter && row.value && (
                                     <Badge className="bg-emerald-700 text-white border-emerald-700 text-[10px] gap-1">
@@ -1417,7 +1457,9 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                                     </Badge>
                                   )}
                                 </div>
-                                {finalVideoPrompt && (
+
+                                {/* Fallback copy button jika format lama tanpa sub-clip */}
+                                {parsedClips.length === 0 && row.value && (
                                   <Button
                                     size="sm"
                                     variant={
@@ -1425,7 +1467,13 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                                     }
                                     className="h-7 text-xs gap-1 font-semibold"
                                     onClick={() =>
-                                      triggerCopy(rowCopyKey, finalVideoPrompt)
+                                      triggerCopy(
+                                        rowCopyKey,
+                                        applyCharacterLockToVideoPrompt(
+                                          row.value,
+                                          activeCharacter
+                                        )
+                                      )
                                     }
                                   >
                                     {isRowCopied ? (
@@ -1438,43 +1486,140 @@ export function GenerateContentView({ tenant }: { tenant: TenantProfile }) {
                                 )}
                               </div>
 
-                              {/* DAFTAR GAMBAR HASIL SCENE YANG WAJIB DI-ATTACH */}
-                              {attachScenes.length > 0 && (
-                                <div className="rounded-lg border border-primary/25 bg-primary/5 p-2.5 space-y-1.5">
-                                  <div className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
-                                    <ImageIcon className="h-3.5 w-3.5 text-primary shrink-0" />
-                                    Gambar Hasil Nano Banana 3 yang Wajib Di-attach ke Google Flow (Urut):
-                                  </div>
-                                  <div className="flex flex-wrap gap-1.5">
-                                    {attachScenes.map((sc, sIdx) => (
-                                      <span
-                                        key={`${row.key}-sc-${sc.sceneNumber}`}
-                                        className="inline-flex flex-wrap items-center gap-1 rounded-md border border-primary/30 bg-background px-2 py-1 text-[11px] text-foreground shadow-2xs"
-                                      >
-                                        <span className="font-extrabold text-primary">
-                                          Gambar {sIdx + 1}: Hasil Scene{" "}
-                                          {sc.sceneNumber}
-                                        </span>
-                                        {sc.timeRange && (
-                                          <span className="text-[10px] text-muted-foreground">
-                                            ({sc.timeRange})
-                                          </span>
-                                        )}
-                                        {sc.sourceLabel && (
-                                          <span className="text-[10px] font-mono text-muted-foreground">
-                                            · {sc.sourceLabel}
-                                          </span>
-                                        )}
-                                      </span>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
+                              {/* MODE UTAMA: SUB-CLIP FRAMES TO VIDEO (1 HASIL SCENE = 1 START FRAME) */}
+                              {parsedClips.length > 0 ? (
+                                <div className="space-y-2.5">
+                                  {parsedClips.map((clip, cIdx) => {
+                                    const clipCopyKey = `vid-${row.key}-clip-${cIdx}-${item.id}`;
+                                    const isClipCopied =
+                                      copiedKey === clipCopyKey;
+                                    const startSceneMeta =
+                                      clip.startSceneNumber !== null
+                                        ? parsedScenesForVideo.find(
+                                            (s) =>
+                                              s.sceneNumber ===
+                                              clip.startSceneNumber
+                                          )
+                                        : undefined;
+                                    const startSourceShort = startSceneMeta
+                                      ? getShortAttachLabel(
+                                          startSceneMeta.attachFile
+                                        )
+                                      : "";
+                                    const finalClipPrompt =
+                                      applyCharacterLockToVideoPrompt(
+                                        clip.prompt,
+                                        activeCharacter
+                                      );
 
-                              {finalVideoPrompt ? (
-                                <pre className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground bg-background/80 rounded-lg border border-border/60 p-3">
-                                  {finalVideoPrompt}
-                                </pre>
+                                    return (
+                                      <div
+                                        key={`${row.key}-${clip.clipLabel}-${cIdx}`}
+                                        className="rounded-lg border border-border bg-background/90 p-3 space-y-2"
+                                      >
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                            <Badge
+                                              variant="outline"
+                                              className="text-[10px] font-extrabold"
+                                            >
+                                              {clip.clipLabel}
+                                              {clip.durationLabel
+                                                ? ` · ${clip.durationLabel}`
+                                                : ""}
+                                            </Badge>
+
+                                            {clip.startSceneNumber !== null && (
+                                              <span className="inline-flex flex-wrap items-center gap-1 rounded-md border border-primary/35 bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-foreground">
+                                                <ImageIcon className="h-3 w-3 text-primary shrink-0" />
+                                                <span>
+                                                  Start Frame: Hasil Scene{" "}
+                                                  {clip.startSceneNumber}
+                                                </span>
+                                                {startSourceShort && (
+                                                  <span className="text-[10px] font-mono font-normal text-muted-foreground">
+                                                    ({startSourceShort})
+                                                  </span>
+                                                )}
+                                              </span>
+                                            )}
+
+                                            {clip.endSceneNumber !== null && (
+                                              <span className="inline-flex items-center gap-1 rounded-md border border-sky-400/50 bg-sky-500/10 px-2 py-0.5 text-[11px] font-bold text-sky-900 dark:text-sky-200">
+                                                <ImageIcon className="h-3 w-3 shrink-0" />
+                                                End Frame: Hasil Scene{" "}
+                                                {clip.endSceneNumber}
+                                              </span>
+                                            )}
+                                          </div>
+
+                                          <Button
+                                            size="sm"
+                                            variant={
+                                              isClipCopied
+                                                ? "default"
+                                                : "outline"
+                                            }
+                                            className="h-7 text-xs gap-1 font-semibold shrink-0"
+                                            onClick={() =>
+                                              triggerCopy(
+                                                clipCopyKey,
+                                                finalClipPrompt
+                                              )
+                                            }
+                                          >
+                                            {isClipCopied ? (
+                                              <Check className="h-3.5 w-3.5" />
+                                            ) : (
+                                              <Copy className="h-3.5 w-3.5" />
+                                            )}
+                                            {isClipCopied
+                                              ? "Tersalin"
+                                              : `Copy ${clip.clipLabel}`}
+                                          </Button>
+                                        </div>
+
+                                        <pre className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground bg-muted/40 rounded-md border border-border/60 p-2.5">
+                                          {finalClipPrompt}
+                                        </pre>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : row.value ? (
+                                <>
+                                  {attachScenes.length > 0 && (
+                                    <div className="rounded-lg border border-primary/25 bg-primary/5 p-2.5 space-y-1.5">
+                                      <div className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
+                                        <ImageIcon className="h-3.5 w-3.5 text-primary shrink-0" />
+                                        Start Frame (Hasil Nano Banana 3):
+                                      </div>
+                                      <div className="flex flex-wrap gap-1.5">
+                                        {attachScenes.map((sc) => (
+                                          <span
+                                            key={`${row.key}-sc-${sc.sceneNumber}`}
+                                            className="inline-flex flex-wrap items-center gap-1 rounded-md border border-primary/30 bg-background px-2 py-1 text-[11px] text-foreground"
+                                          >
+                                            <span className="font-extrabold text-primary">
+                                              Hasil Scene {sc.sceneNumber}
+                                            </span>
+                                            {sc.sourceLabel && (
+                                              <span className="text-[10px] font-mono text-muted-foreground">
+                                                · {sc.sourceLabel}
+                                              </span>
+                                            )}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+                                  <pre className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-foreground bg-background/80 rounded-lg border border-border/60 p-3">
+                                    {applyCharacterLockToVideoPrompt(
+                                      row.value,
+                                      activeCharacter
+                                    )}
+                                  </pre>
+                                </>
                               ) : (
                                 <p className="text-xs text-muted-foreground italic">
                                   Belum diisi. Klik Edit untuk menambahkan prompt
